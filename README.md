@@ -5,10 +5,11 @@ Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo c
 ## Results so far
 
 - [Answer table](report/answer_table.md): the 12 questions, each with its query
-- [Data quality](report/data_quality.md): issues, rows affected, fixes and the row waterfall
+- [Decision](report/decision.md): what each option is worth, how many night stores to run, stop rules and risks
+- [Data quality](report/data_quality.md): issues, rows affected, fixes, the row waterfall and what each mistake would have done
 - [Unit economics](report/unit_economics.md): why nights lose money, break-even and fee scenarios ([build-up by city and hour band](report/unit_economics.csv))
 - [Experiment readout](report/experiment.md): free delivery versus control
-- [Bonus](report/bonus.md): daytime ordering and the 4-week night forecast
+- [Bonus](report/bonus.md): daytime ordering and the 4-week night forecast, with and without the store plan
 - [Plan](docs/PLAN.md) and [AI log](docs/AI_LOG.md)
 
 - **[Live dashboard and "ask the data" chat](https://zippto-night-owl-mihir.streamlit.app)**
@@ -39,7 +40,7 @@ PYTHONPATH=src .venv/bin/python -m zippto.analyse
 .venv/bin/python -m pytest
 ```
 
-The download step checks the dataset's SHA-256. The tests recompute all 12 answers in pandas, separately from the SQL.
+The download step checks the dataset's SHA-256. The tests recompute all 12 answers in pandas, separately from the SQL. GitHub runs the same steps on every push ([workflow](.github/workflows/tests.yml)).
 
 ## Run the dashboard
 

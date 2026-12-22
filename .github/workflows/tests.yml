@@ -1,0 +1,28 @@
+name: tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m zippto.download
+      - run: python -m zippto.pipeline
+      - run: python -m zippto.analyse
+      - name: The answer table must match the committed one
+        run: git diff --exit-code report/answer_table.md
+      - run: python -m pytest -q

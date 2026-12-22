@@ -1,43 +1,20 @@
 # Zippto Night Owl: solution plan
 
-Status: Days 1 and 2 are done, and the dashboard and chat are deployed (private until submission). The report and memo are not written yet. Final figures are in `report/`; the numbers below are the early estimates.
+Status: Days 1 to 3 are done and the dashboard is deployed (private until submission). The report, memo and walkthrough practice are left.
 
-## 1. What the data says so far
+## 1. Results
 
-**Working recommendation: end free delivery, keep nights in Bengaluru, give Mumbai a time-boxed trial at the paid fee, and pause Gurugram and Hyderabad unless their store cost can be roughly halved.**
+Final figures live in the generated files, so they are not repeated here: [decision](../report/decision.md), [answer table](../report/answer_table.md), [unit economics](../report/unit_economics.md), [experiment](../report/experiment.md), [bonus](../report/bonus.md).
 
-- Night orders lose money: **-₹21.52 per order**, against **+₹97.17** for day orders. Total night loss over 8 weeks is about ₹6.3 lakh.
-- The loss is fixed cost. A night order earns ₹48.71 before the ₹2,300 store-night cost, so volume decides the outcome.
-- Free delivery raised night orders per user by 14.9%, but cut night contribution per user by ₹12.48 (31%), before store cost.
-- The lift fades from +37% in week 1 to 0% in week 8. That is a novelty effect, not a habit.
+**Recommendation: end free night delivery and run fewer night stores. 3 each in Bengaluru and Mumbai now, and a trial of 2 each in Hyderabad and Gurugram with a stop rule.**
 
-What would happen if every user paid the ₹25 fee (control behaviour scaled to all users):
+An earlier version kept 4 stores per city and paused two cities. The [AI log](AI_LOG.md) explains why that changed.
 
-| City | Orders per store-night | Break-even | Margin per order | After refund leakage |
-|---|---|---|---|---|
-| Bengaluru | 42.6 | 37.2 | +₹7.90 | +₹4.88 |
-| Mumbai | 36.7 | 37.1 | -₹0.74 | -₹3.71 |
-| Hyderabad | 21.5 | 36.3 | -₹43.85 | -₹46.02 |
-| Gurugram | 21.1 | 37.7 | -₹47.92 | -₹50.94 |
+## 2. What the analysis had to settle
 
-This is a projection. It assumes control users' behaviour holds for everyone once the free offer ends. Confidence intervals are still to be added.
-
-## 2. Draft answers
-
-| # | Question | Draft answer |
-|---|---|---|
-| 1 | Delivered orders after cleaning | 316,981 |
-| 2 | Net GMV since launch | Bengaluru ₹32,123,771.74; Mumbai ₹29,164,027.49; Gurugram ₹17,017,372.66; Hyderabad ₹16,815,852.52 |
-| 3 | Night share of orders | 16.89% |
-| 4 | AOV, night / day | ₹475.08 / ₹575.30 |
-| 5 | On-time, night / day | 80.31% / 66.58% |
-| 6 | Contribution per order, night / day | -₹21.52 / +₹97.17 |
-| 7 | Most negative city | Hyderabad (-₹52.14); Gurugram is close at -₹50.65 |
-| 8 | Night repeat rate | 85.72% |
-| 9 | Refund rate, night / day | 2.72% / 1.81% |
-| 10 | Duplicate rows removed | 3,702 |
-| 11 | Raw rows in UTC | 102,224 |
-| 12 | Night orders per assigned user | Free 0.7467, control 0.6501, lift +14.9% |
+- Are nights losing money because of each order, or because of the fixed store cost? The fixed cost.
+- Does free delivery pay for itself, and does its effect last? No to both.
+- Can the fixed cost be cut without losing the orders? Probably. The data supports it but has no delivery distances, so the plan starts as a 4-week trial.
 
 ## 3. Data issues and the cleaning rule
 
@@ -63,16 +40,7 @@ Rows overlap across issues, so the report will show a step-by-step waterfall tha
 
 ## 5. Experiment readout
 
-| Check (per assigned user) | Free | Control | Difference (95% CI) | p |
-|---|---|---|---|---|
-| Group sizes | 21,098 | 20,902 | balanced | 0.34 |
-| Orders before launch | 3.408 | 3.414 | -0.007 (-0.065 to 0.052) | 0.83 |
-| Night conversion | 21.53% | 21.18% | +0.35 pp (-0.43 to 1.14) | 0.38 |
-| Night orders | 0.747 | 0.650 | +0.097 (0.067 to 0.126) | <0.001 |
-| Night contribution before store cost | ₹27.82 | ₹40.30 | -₹12.48 (-14.16 to -10.80) | <0.001 |
-| Day orders | 3.454 | 3.421 | +0.033 (-0.026 to 0.091) | 0.28 |
-
-Still to do: bootstrap intervals, pre-period variance reduction (CUPED), AOV with user-clustered errors, a formal test of the weekly decline, correction for multiple metrics, city-level effects, and minimum detectable effect. The readout will also state what could make it wrong: spillover between users, only 8 weeks of data, and a week-8 estimate that is less precise than the overall one.
+Done: group-size and balance checks, conversion, frequency (all users and night buyers), AOV, margin, weekly lift and weekly margin, correction for multiple metrics, pre-period adjustment, city effects, smallest detectable effect and limits. See [the readout](../report/experiment.md).
 
 ## 6. Build
 
@@ -86,8 +54,8 @@ Still to do: bootstrap intervals, pre-period variance reduction (CUPED), AOV wit
 
 ```
 sql/        01_staging, 02_clean, 03_marts, answers/q01..q12
-src/        pipeline, experiment, forecast, ask_data
-app/        Streamlit dashboard
+src/        pipeline, unit economics, experiment, day orders, forecast, stores
+app/        Streamlit dashboard and chat
 tests/      data, answers, margin, statistics
 report/     report PDF, one-page CFO memo, answer table
 docs/       plan, AI log
@@ -109,7 +77,7 @@ The dashboard reads small pre-aggregated files. Repeat rate needs customer-level
 | Bonus | up to 30 | All three items below |
 
 **Bonus**
-- *Do night users order more by day?* First look says no: their day orders went from 3.454 to 3.439 per user, while other users went from 3.399 to 3.437. To be tested with difference-in-differences; night users chose themselves, so this is not causal proof.
+- *Do night users order more by day?* No sign of it, using difference-in-differences. Night users chose themselves, so this is not causal proof.
 - *4-week night forecast* by city, backtested against simple baselines, with intervals. Eight weeks of history is short, so intervals will be wide. Scenarios with and without free delivery.
 - *Ask the data chat* over a fixed set of defined metrics, showing the SQL it ran. Works without an API key.
 
