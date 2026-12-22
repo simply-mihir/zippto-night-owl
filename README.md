@@ -1,0 +1,45 @@
+# Zippto Night Owl
+
+Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo cleans 16 weeks of orders, builds the unit economics and reads out the free-delivery experiment.
+
+## Results so far
+
+- [Answer table](report/answer_table.md): the 12 questions, each with its query
+- [Data quality](report/data_quality.md): issues, rows affected, fixes and the row waterfall
+- [Unit economics](report/unit_economics.csv): margin build-up per order by city and hour band
+- [Plan](docs/PLAN.md) and [AI log](docs/AI_LOG.md)
+
+Still to come: experiment readout, forecast, dashboard, report and CFO memo.
+
+## Reproduce
+
+Needs Python 3.12. Run from the repo root.
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+```bash
+PYTHONPATH=src .venv/bin/python -m zippto.download
+```
+
+```bash
+PYTHONPATH=src .venv/bin/python -m zippto.pipeline
+```
+
+```bash
+.venv/bin/python -m pytest
+```
+
+The download step checks the dataset's SHA-256. The tests recompute all 12 answers in pandas, separately from the SQL.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `sql/01_staging.sql` | Typed raw tables, no rows dropped |
+| `sql/02_clean.sql` | IST timestamps, canonical city, one row per order |
+| `sql/03_marts.sql` | Order fact, store-night fact, unit economics, data quality |
+| `sql/answers/` | One query per business question |
+| `src/zippto/` | Download and pipeline |
+| `tests/` | Data checks, answer checks, margin checks |

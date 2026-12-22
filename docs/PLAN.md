@@ -1,6 +1,6 @@
 # Zippto Night Owl: solution plan
 
-Status: data profiled, headline numbers prototyped twice (SQLite and DuckDB). Nothing below is built yet unless marked done.
+Status: Day 1 is done (pipeline, cleaning, 12 answers, tests). The experiment, bonus, dashboard, report and memo are not built yet.
 
 ## 1. What the data says so far
 
