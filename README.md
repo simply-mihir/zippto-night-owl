@@ -11,7 +11,9 @@ Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo c
 - [Bonus](report/bonus.md): daytime ordering and the 4-week night forecast
 - [Plan](docs/PLAN.md) and [AI log](docs/AI_LOG.md)
 
-Still to come: dashboard, "ask the data" chat, report and CFO memo.
+- Dashboard and "ask the data" chat: in `app/`, live link to be added after deployment
+
+Still to come: report and CFO memo.
 
 ## Reproduce
 
@@ -39,6 +41,16 @@ PYTHONPATH=src .venv/bin/python -m zippto.analyse
 
 The download step checks the dataset's SHA-256. The tests recompute all 12 answers in pandas, separately from the SQL.
 
+## Run the dashboard
+
+The app reads small files in `app/data`, so it does not need the raw download.
+
+```bash
+.venv/bin/streamlit run app/streamlit_app.py
+```
+
+The dashboard and the chat share one set of metric definitions, `app/metrics.py`, which the tests compare with the answer table. The chat uses fixed rules, not a language model: it needs no API key, shows its SQL, and refuses a question if it does not recognise a word.
+
 ## Layout
 
 | Path | Contents |
@@ -48,5 +60,6 @@ The download step checks the dataset's SHA-256. The tests recompute all 12 answe
 | `sql/03_marts.sql` | Order fact, store-night fact, unit economics, data quality |
 | `sql/answers/` | One query per business question |
 | `src/zippto/` | Download, pipeline and analyses |
+| `app/` | Streamlit dashboard, chat and the data files they read |
 | `report/tables/` | Analysis results as CSV and JSON |
-| `tests/` | Data checks, answer checks, margin checks, statistical checks |
+| `tests/` | Data checks, answer checks, margin checks, statistical checks, app checks |

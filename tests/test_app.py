@@ -1,0 +1,122 @@
+"""The dashboard and chat must show the same numbers as the answer table."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+import ask
+import metrics as m
+from zippto.pipeline import answer
+
+APP = str(Path(__file__).parents[1] / "app" / "streamlit_app.py")
+NIGHT, DAY = (m.NIGHT_BAND,), tuple(b for b in m.BANDS if b != m.NIGHT_BAND)
+
+
+@pytest.fixture(scope="session")
+def app_con():
+    return m.connect()
+
+
+def by(app_con, dimension, **filters):
+    return m.query(app_con, m.Filters(**filters), dimension).data.set_index("dim")
+
+
+def test_metrics_match_the_answer_table(con, app_con):
+    period = by(app_con, "period")
+    for number, metric in ((4, "aov"), (5, "on_time"), (6, "margin_per_order"), (9, "refund_rate")):
+        for name, value in answer(con, number)[1]:
+            assert period.loc[name.capitalize(), metric] == pytest.approx(value, abs=0.006)
+    assert m.query(app_con, m.Filters(weeks=(1, 16))).data["orders"].iloc[0] == answer(con, 1)[1][0][0]
+    cities = by(app_con, "city")
+    for _, city, value in answer(con, 2)[1]:
+        assert cities.loc[city, "net_gmv"] == pytest.approx(float(value), abs=0.01)
+    night = by(app_con, "city", bands=NIGHT)
+    for city, value in answer(con, 7)[1]:
+        assert night.loc[city, "margin_per_order"] == pytest.approx(value, abs=0.006)
+    assert period.loc["Night", "repeat_rate"] == pytest.approx(answer(con, 8)[1][0][0], abs=0.006)
+
+
+@pytest.mark.parametrize("dimension", ["city", "store", "week", "hour_band", "period"])
+def test_every_breakdown_adds_up_to_the_total(app_con, dimension):
+    total = m.query(app_con, m.Filters()).data.iloc[0]
+    parts = by(app_con, dimension)
+    for metric in ("orders", "gmv", "margin_total"):
+        assert parts[metric].sum() == pytest.approx(total[metric])
+
+
+def test_group_view_leaves_out_store_cost_and_says_so(con, app_con):
+    result = m.query(app_con, m.Filters(bands=NIGHT, group="control"))
+    assert not result.store_cost_included
+    expected = con.execute("SELECT avg(margin_before_store) FROM fct_orders WHERE is_night AND experiment_group = 'control'").fetchone()[0]
+    assert result.data["margin_per_order"].iloc[0] == pytest.approx(expected, abs=1e-3)
+
+
+def test_store_cost_follows_the_filters(app_con):
+    one_week = m.query(app_con, m.Filters(cities=("Mumbai",), bands=NIGHT, weeks=(9, 9)))
+    before = app_con.execute("SELECT sum(margin_before_store) FROM orders WHERE is_night AND city = 'Mumbai' AND week_no = 9").fetchone()[0]
+    assert one_week.data["margin_total"].iloc[0] == pytest.approx(before - 4 * 7 * 2300)
+    day = m.query(app_con, m.Filters(bands=DAY)).data["margin_per_order"].iloc[0]
+    assert day == pytest.approx(97.17, abs=0.006)
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("Which city has the worst night margin per order?", "Hyderabad: -₹52.14"),
+    ("Which city loses the most money at night?", "Gurugram: -₹2.65 lakh"),
+    ("Repeat rate for night orders", "85.72%"),
+    ("how many customers ordered at night", "8,968"),
+    ("GMV before launch", "₹8.26 cr"),
+    ("night margin for the control group", "₹61.99"),
+    ("best week for GMV", "Week 9"),
+    ("Did free delivery work?", "14.9%"),
+])
+def test_chat_answers(app_con, question, expected):
+    reply = ask.answer(app_con, question)
+    assert reply.understood and expected in reply.text
+
+
+@pytest.mark.parametrize("question", [
+    "AOV in Delhi", "why is margin low", "orders in week 20", "orders in week 0", "weather forecast", "drop table orders", "", "???",
+    "GMV and AOV by city", "orders and GMV by city", "night orders by city by week", "how many orders were late", "forecast for Pune",
+    "margin excluding Mumbai", "orders not in Mumbai", "AOV under 500", "GMV in October",
+])
+def test_chat_refuses_what_it_cannot_answer(app_con, question):
+    assert not ask.answer(app_con, question).understood
+
+
+def test_chat_examples_all_work(app_con):
+    assert all(ask.answer(app_con, q).understood for q in ask.EXAMPLES)
+
+
+def values(at):
+    return {x.label: x.value for x in at.metric}
+
+
+def test_app_runs_and_filters_change_the_numbers():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert values(at)["Orders"] == "173,726"
+    at.multiselect(key="bands").set_value([m.NIGHT_BAND]).run()
+    assert not at.exception
+    assert (values(at)["Orders"], values(at)["Margin per order"]) == ("29,343", "-₹21.52")
+    at.selectbox(key="group").set_value("control").run()
+    assert values(at)["Margin per order, before store cost"] == "₹61.99"
+    for split in ("city", "period", "group"):
+        at.selectbox(key="split").set_value(split).run()
+        assert not at.exception
+
+
+def test_drill_down_and_empty_selection():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.selectbox(key="drill_city").set_value("Mumbai").run()
+    at.selectbox(key="drill_store").set_value("SMUM06").run()
+    assert not at.exception
+    at.multiselect(key="bands").set_value([m.NIGHT_BAND]).run()
+    assert not at.exception and any("do not open at night" in i.value for i in at.info)
+    at.select_slider(key="weeks").set_value((1, 3)).run()
+    assert not at.exception and any("No delivered orders" in i.value for i in at.info)
+
+
+def test_chat_box_in_the_app():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.chat_input(key="question").set_value("AOV by city at night").run()
+    assert not at.exception and any("Average order value" in x.value for x in at.markdown)

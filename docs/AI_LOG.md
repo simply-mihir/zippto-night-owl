@@ -4,7 +4,7 @@ Kept during the build as raw material for M7. Only things that actually happened
 
 ## Where AI helped
 - Profiled the raw files and found that duplicates cross the two source systems.
-- Wrote the SQL pipeline, the 12 queries, the statistical analyses and the tests.
+- Wrote the SQL pipeline, the 12 queries, the statistical analyses, the dashboard, the chat and the tests.
 
 ## How it was checked
 - The answers were computed in SQLite, then DuckDB, then pandas in the test suite. All three agree.
@@ -19,6 +19,8 @@ Kept during the build as raw material for M7. Only things that actually happened
 | Profiling | A query used a `night` column that did not exist on that table, and the script stopped before the later checks | The run failed with an error | Reran the missed checks |
 | Pipeline | The SQL loader treated the `$` in the regex `-R$` as a template placeholder | The first build failed | Plain text replacement of `${raw}` |
 | **Forecast (use this one)** | The forecast said Bengaluru would lose about Rs 77,000 over 4 weeks if everyone paid the fee. The correct figure is a gain of about Rs 33,000. The code asked pandas for columns `[False, True]`, meaning control and free. Pandas read that as a filter mask and returned only the free column, so every scenario used the free-delivery margin (about Rs 38 per order) instead of the paid margin (about Rs 62). | No error was raised. The result contradicted the separate margin analysis, which had Bengaluru making money at the paid fee | Margins are now picked by name, a shape check guards the function, and `tests/test_analyses.py` ties the forecast margin to the margin analysis |
+| Dashboard | The first trend chart zoomed in so far that Rs 1 of weekly noise looked like a real swing in margin | Looking at the page in a browser; every test had passed | The axis now always shows at least 10% of the value |
+| Chat | A question naming two numbers, such as "GMV and AOV by city", would have answered only the first | Reviewing the question rules after a round of trial questions | The chat now refuses and asks for one number at a time |
 
 The forecast bug matters most: it ran cleanly, looked plausible, and would have reversed the recommendation for Bengaluru.
 

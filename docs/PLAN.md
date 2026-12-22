@@ -1,6 +1,6 @@
 # Zippto Night Owl: solution plan
 
-Status: Days 1 and 2 are done (pipeline, 12 answers, unit economics, experiment, daytime ordering, forecast). The dashboard, chat, report and memo are not built yet. Final figures are in `report/`; the numbers below are the early estimates.
+Status: Days 1 and 2 are done, and the dashboard and chat are built but not deployed. The report and memo are not written yet. Final figures are in `report/`; the numbers below are the early estimates.
 
 ## 1. What the data says so far
 
@@ -111,7 +111,7 @@ The dashboard reads small pre-aggregated files. Repeat rate needs customer-level
 **Bonus**
 - *Do night users order more by day?* First look says no: their day orders went from 3.454 to 3.439 per user, while other users went from 3.399 to 3.437. To be tested with difference-in-differences; night users chose themselves, so this is not causal proof.
 - *4-week night forecast* by city, backtested against simple baselines, with intervals. Eight weeks of history is short, so intervals will be wide. Scenarios with and without free delivery.
-- *Ask the data chat* over a fixed set of defined metrics, showing the SQL it ran. Works without an API key; an LLM can be added as an optional layer with read-only access.
+- *Ask the data chat* over a fixed set of defined metrics, showing the SQL it ran. Works without an API key.
 
 ## 8. Schedule
 
