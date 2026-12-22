@@ -1,0 +1,134 @@
+"""Bonus: 4-week night demand forecast by city, with a rolling-origin backtest."""
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+
+HORIZON, SIMULATIONS = 28, 2000
+ORIGINS = (28, 35, 42, 49)
+FEE_PAID, FREE = "Everyone pays Rs 25", "Everyone gets free delivery"
+AS_RUN = "Offer stays as is (half free)"
+
+
+def load(con, users) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """Counts shaped city x group x night (group 0 = control, 1 = free) and users shaped city x group."""
+    cities = sorted(users["city"].unique())
+    daily = con.execute("""SELECT city, experiment_group = 'free_delivery' AS free,
+        date_diff('day', DATE '2026-09-28', order_date) AS day, count(*) AS n
+        FROM fct_orders WHERE is_night GROUP BY ALL""").df()
+    counts = np.zeros((len(cities), 2, 56))
+    counts[daily["city"].map(cities.index), daily["free"].astype(int), daily["day"]] = daily["n"]
+    size = np.array([[((users["city"] == c) & (users["free"] == f)).sum() for f in (False, True)] for c in cities], dtype=float)
+    return counts, size, cities
+
+
+def decay_rates(theta, base, days):
+    """Free-group rate = control rate x (1 + A exp(-day / tau)); A and tau are shared by all cities."""
+    lift = 1 + np.exp(theta[0]) * np.exp(-days / np.exp(theta[1]))
+    return np.stack([np.repeat(base[:, None], len(days), 1), base[:, None] * lift], axis=1)
+
+
+def fit_decay(counts, size):
+    days = np.arange(counts.shape[2])
+
+    def profile(theta):
+        """For a given lift curve, each city's Poisson base rate has a closed form."""
+        lift = 1 + np.exp(theta[0]) * np.exp(-days / np.exp(theta[1]))
+        return counts.sum(axis=(1, 2)) / (size[:, 0] * len(days) + size[:, 1] * lift.sum())
+
+    def loss(theta):
+        mu = decay_rates(theta, profile(theta), days) * size[:, :, None]
+        return (mu - counts * np.log(mu)).sum()
+    best = minimize(loss, [np.log(0.4), np.log(20)], method="L-BFGS-B", bounds=[(-5, 1), (np.log(2), np.log(400))])
+    return best.x, profile(best.x)
+
+
+def predict(name, counts, size, horizon):
+    """Expected city x group x night counts for the next `horizon` nights."""
+    n = counts.shape[2]
+    if name == "Same night last week":
+        return counts[:, :, n - 7 + np.arange(horizon) % 7]
+    if name == "Average of last 14 nights":
+        return np.repeat(counts[:, :, -14:].mean(axis=2, keepdims=True), horizon, 2)
+    if name == "Average of all nights":
+        return np.repeat(counts.mean(axis=2, keepdims=True), horizon, 2)
+    theta, base = fit_decay(counts, size)
+    return decay_rates(theta, base, np.arange(n, n + horizon)) * size[:, :, None]
+
+
+MODELS = ("Same night last week", "Average of last 14 nights", "Average of all nights", "Control rate + decaying lift")
+
+
+def simulate(counts, size, future, rng, sims=SIMULATIONS):
+    """Refit on parametric-bootstrap histories, then add Poisson night-to-night noise. Rates per user."""
+    theta, base = fit_decay(counts, size)
+    fitted = decay_rates(theta, base, np.arange(counts.shape[2])) * size[:, :, None]
+    refits = [fit_decay(rng.poisson(fitted), size) for _ in range(200)]
+    return np.stack([decay_rates(*refits[i % len(refits)], future) for i in range(sims)])
+
+
+def backtest(counts, size, seed=17):
+    rng, rows, covered = np.random.default_rng(seed), [], []
+    for origin in ORIGINS:
+        horizon = min(HORIZON, counts.shape[2] - origin)
+        train, actual = counts[:, :, :origin], counts[:, :, origin:origin + horizon].sum(axis=1)
+        for name in MODELS:
+            forecast = predict(name, train, size, horizon).sum(axis=1)
+            rows.append({"origin_night": origin, "horizon": horizon, "model": name,
+                         "abs_error": np.abs(forecast - actual).sum(), "actual": actual.sum(),
+                         "total_abs_error": np.abs(forecast.sum(axis=1) - actual.sum(axis=1)).sum()})
+        rates = simulate(train, size, np.arange(origin, origin + horizon), rng, 1000)
+        draws = rng.poisson((rates * size[None, :, :, None]).sum(axis=2))
+        lo, hi = np.quantile(draws, [0.1, 0.9], axis=0)
+        covered.append((actual >= lo) & (actual <= hi))
+    detail = pd.DataFrame(rows)
+    grouped = detail.groupby("model")[["abs_error", "total_abs_error", "actual"]].sum()
+    summary = pd.DataFrame({"nightly_error_pct": 100 * grouped["abs_error"] / grouped["actual"],
+                            "city_total_error_pct": 100 * grouped["total_abs_error"] / grouped["actual"]})
+    return summary.sort_values("city_total_error_pct").reset_index(), detail, float(np.concatenate([c.ravel() for c in covered]).mean())
+
+
+def project(counts, size, cities, unit, seed=19):
+    """unit = margin per order before store cost, city x group."""
+    rng, future = np.random.default_rng(seed), np.arange(56, 56 + HORIZON)
+    rates = simulate(counts, size, future, rng)
+    assert unit.shape == size.shape, "need one margin per city and group"
+    everyone = size.sum(axis=1)
+    weights = {AS_RUN: size, FEE_PAID: np.stack([everyone, 0 * everyone], 1), FREE: np.stack([0 * everyone, everyone], 1)}
+    summary, nightly = [], []
+    for name, assigned in weights.items():
+        orders = rng.poisson(rates * assigned[None, :, :, None])
+        margin = (orders.sum(axis=3) * unit[None]).sum(axis=2) - 4 * HORIZON * 2300
+        per_night = orders.sum(axis=2)
+        for i, city in enumerate(cities):
+            total = per_night[:, i].sum(axis=1)
+            lo, hi = np.quantile(total, [0.1, 0.9])
+            mlo, mhi = np.quantile(margin[:, i], [0.1, 0.9])
+            summary.append({"scenario": name, "city": city, "orders": total.mean(), "lo80": lo, "hi80": hi,
+                            "orders_per_store_night": total.mean() / (4 * HORIZON),
+                            "margin": margin[:, i].mean(), "margin_lo80": mlo, "margin_hi80": mhi})
+            for d in range(HORIZON):
+                nlo, nhi = np.quantile(per_night[:, i, d], [0.1, 0.9])
+                nightly.append({"scenario": name, "city": city, "date": pd.Timestamp("2026-11-23") + pd.Timedelta(days=d),
+                                "orders": per_night[:, i, d].mean(), "lo80": nlo, "hi80": nhi})
+    return pd.DataFrame(summary), pd.DataFrame(nightly)
+
+
+def unit_margins(users, cities) -> np.ndarray:
+    """Margin per night order before store cost, city x group (0 = control, 1 = free).
+
+    Built cell by cell: df.loc[:, [False, True]] is read as a boolean mask, not as two column labels.
+    """
+    totals = users.groupby(["city", "free"])[["night_margin", "night_orders"]].sum()
+    unit = totals["night_margin"] / totals["night_orders"]
+    return np.array([[unit[(city, False)], unit[(city, True)]] for city in cities])
+
+
+def run(con, users) -> dict:
+    counts, size, cities = load(con, users)
+    unit = unit_margins(users, cities)
+    summary, detail, coverage = backtest(counts, size)
+    theta, _ = fit_decay(counts, size)
+    projection, nightly = project(counts, size, cities, unit)
+    return {"backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+            "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
+            "forecast": projection, "forecast_nightly": nightly}
