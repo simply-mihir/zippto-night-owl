@@ -176,3 +176,12 @@ def test_app_picks_up_new_result_files_without_a_restart(tmp_path):
     scalars.write_text(json.dumps(new))
     at.run()
     assert not at.exception
+
+
+def test_app_reloads_helper_modules_left_over_from_an_older_version(monkeypatch):
+    """Simulates the live server holding an old charts module that lacks a function the new page calls."""
+    import charts
+    monkeypatch.delattr(charts, "return_rates")
+    monkeypatch.setattr(charts, "loaded_stamp", 0, raising=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception

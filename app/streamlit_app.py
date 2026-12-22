@@ -1,5 +1,7 @@
 """Zippto Night Owl dashboard: streamlit run app/streamlit_app.py"""
+import importlib
 import json
+import threading
 from pathlib import Path
 
 import pandas as pd
@@ -9,10 +11,28 @@ import ask
 import charts
 import metrics as m
 
+
+
+@st.cache_resource
+def reload_lock() -> threading.Lock:
+    return threading.Lock()
+
+
+def refresh_modules() -> None:
+    """After an update the live server can pair a new page with old helper modules still in memory. Reload any whose file changed."""
+    with reload_lock():
+        for module in (m, charts, ask):  # metrics first, because the other two use it
+            stamp = Path(module.__file__).stat().st_mtime_ns
+            if getattr(module, "loaded_stamp", None) != stamp:
+                importlib.reload(module)
+                module.loaded_stamp = stamp
+
+
 REPORT = Path(__file__).resolve().parents[1] / "report"
 TABLES = REPORT / "tables"
 
 st.set_page_config(page_title="Zippto Night Owl", page_icon=":material/dark_mode:", layout="wide")
+refresh_modules()
 
 
 def version(*paths: Path) -> tuple:
@@ -21,7 +41,7 @@ def version(*paths: Path) -> tuple:
 
 
 def data_version() -> tuple:
-    return version(*sorted(m.DATA.glob("*.parquet")))
+    return version(*sorted(m.DATA.glob("*.parquet")), Path(m.__file__))
 
 
 @st.cache_resource(max_entries=1)
