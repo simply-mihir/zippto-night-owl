@@ -1,0 +1,7 @@
+metric,method,diff,lo,hi
+night_orders,Difference in means,0.0966,0.0670,0.1262
+night_orders,User bootstrap,0.0962,0.0673,0.1267
+night_orders,Covariate adjusted,0.0968,0.0672,0.1264
+night_margin,Difference in means,-12.4774,-14.1554,-10.7994
+night_margin,User bootstrap,-12.5003,-14.1988,-10.8156
+night_margin,Covariate adjusted,-12.4782,-14.1566,-10.7999

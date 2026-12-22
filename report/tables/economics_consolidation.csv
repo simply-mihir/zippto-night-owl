@@ -1,0 +1,17 @@
+city,night_stores,demand_needed_pct,orders_per_store_if_all_kept
+Bengaluru,4,87.2289,42.6446
+Bengaluru,3,65.4216,56.8594
+Bengaluru,2,43.6144,85.2891
+Bengaluru,1,21.8072,170.5782
+Mumbai,4,101.1954,36.6986
+Mumbai,3,75.8965,48.9315
+Mumbai,2,50.5977,73.3972
+Mumbai,1,25.2988,146.7945
+Hyderabad,4,169.2905,21.4706
+Hyderabad,3,126.9679,28.6275
+Hyderabad,2,84.6453,42.9413
+Hyderabad,1,42.3226,85.8825
+Gurugram,4,178.4566,21.1012
+Gurugram,3,133.8424,28.1349
+Gurugram,2,89.2283,42.2024
+Gurugram,1,44.6141,84.4048

@@ -1,0 +1,17 @@
+origin_night,horizon,model,abs_error,actual,total_abs_error
+28,28,Same night last week,1350.0000,14280.0000,242.0000
+28,28,Average of last 14 nights,1033.7143,14280.0000,430.0000
+28,28,Average of all nights,1163.7857,14280.0000,783.0000
+28,28,Control rate + decaying lift,1040.1411,14280.0000,321.5185
+35,21,Same night last week,1070.0000,10742.0000,290.0000
+35,21,Average of last 14 nights,776.7143,10742.0000,220.0000
+35,21,Average of all nights,836.4857,10742.0000,418.6000
+35,21,Control rate + decaying lift,834.8711,10742.0000,332.3251
+42,14,Same night last week,541.0000,7105.0000,169.0000
+42,14,Average of last 14 nights,534.0000,7105.0000,110.0000
+42,14,Average of all nights,578.8095,7105.0000,307.6667
+42,14,Control rate + decaying lift,554.4936,7105.0000,149.9131
+49,7,Same night last week,377.0000,3538.0000,133.0000
+49,7,Average of last 14 nights,304.0000,3538.0000,119.0000
+49,7,Average of all nights,287.0000,3538.0000,148.4286
+49,7,Control rate + decaying lift,294.2927,3538.0000,101.4818

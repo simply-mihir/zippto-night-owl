@@ -1,0 +1,5 @@
+city,store_nights,avg_orders,profitable_nights,profitable_pct,total_margin
+Bengaluru,224,44.9554,98,43.7500,-17815.7228
+Mumbai,224,40.0580,42,18.7500,-84421.5806
+Hyderabad,224,22.5938,1,0.4464,-263896.1744
+Gurugram,224,23.3884,0,0.0000,-265379.9518

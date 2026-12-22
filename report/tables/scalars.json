@@ -1,0 +1,93 @@
+{
+ "experiment_novelty": {
+  "slope_difference": {
+   "treatment": -0.0029082,
+   "control": 0.000466463,
+   "diff": -0.00337466,
+   "lo": -0.00425391,
+   "hi": -0.00249541,
+   "se": 0.000448603,
+   "p": 5.36997e-14
+  },
+  "own_trend": {
+   "free": {
+    "slope": -0.0029082,
+    "p": 2.80198e-18
+   },
+   "control": {
+    "slope": 0.000466463,
+    "p": 0.1204
+   }
+  },
+  "weeks_1_2": {
+   "treatment": 0.20874,
+   "control": 0.158262,
+   "diff": 0.0504778,
+   "lo": 0.0399237,
+   "hi": 0.0610319,
+   "se": 0.00538484,
+   "p": 6.97913e-21,
+   "lift": 0.31895,
+   "lift_lo": 0.245026,
+   "lift_hi": 0.397264
+  },
+  "weeks_7_8": {
+   "treatment": 0.172196,
+   "control": 0.166109,
+   "diff": 0.00608791,
+   "lo": -0.00382472,
+   "hi": 0.0160005,
+   "se": 0.00505756,
+   "p": 0.228696,
+   "lift": 0.0366502,
+   "lift_lo": -0.0223552,
+   "lift_hi": 0.0992168
+  }
+ },
+ "experiment_city_heterogeneity_p": 0.320891,
+ "experiment_economics": {
+  "lift_needed_to_pay_back": 0.66366,
+  "fee_given_up_per_user": -16.2532,
+  "margin_from_extra_orders_per_user": 3.59829,
+  "mix_per_user": 0.177552,
+  "net_per_user": -12.4774,
+  "cost_over_8_weeks": 263248.0
+ },
+ "experiment_minimum_detectable_lift": 0.0651151,
+ "day_orders_never_night_users": {
+  "users": 33032,
+  "before": 3.39913,
+  "after": 3.4373
+ },
+ "day_orders_placebo_before_launch": {
+  "treatment": 0.00345674,
+  "control": -0.00254299,
+  "diff": 0.00599972,
+  "lo": -0.0373004,
+  "hi": 0.0492998,
+  "se": 0.0220923,
+  "p": 0.785948
+ },
+ "day_orders_offer_effect_on_day_orders": {
+  "treatment": 3.45393,
+  "control": 3.4213,
+  "diff": 0.0326299,
+  "lo": -0.0259759,
+  "hi": 0.0912356,
+  "se": 0.0299014,
+  "p": 0.275164,
+  "lift": 0.00953728,
+  "lift_lo": -0.00752647,
+  "lift_hi": 0.0268944
+ },
+ "day_orders_day_orders_per_extra_night_order": {
+  "estimate": 0.337865,
+  "lo": -0.25521,
+  "hi": 1.02501
+ },
+ "forecast_coverage_of_80pct_interval": 0.803571,
+ "forecast_decay": {
+  "starting_lift": 0.352893,
+  "half_life_days": 17.647
+ }
+}

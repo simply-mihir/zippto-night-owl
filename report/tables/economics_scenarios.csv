@@ -1,0 +1,9 @@
+scenario,city,orders_per_store_night,margin_before_store,break_even_orders,margin_per_order,lo,hi,share_of_draws_positive,after_refunds,after_refunds_lo,after_refunds_hi,total_8_weeks
+Everyone pays Rs 25,Bengaluru,42.6446,61.8307,37.1984,7.8965,4.6652,10.8968,1.0000,4.8826,1.5377,7.8285,75430.2037
+Everyone pays Rs 25,Mumbai,36.6986,61.9323,37.1373,-0.7403,-5.0283,2.7971,0.3380,-3.7139,-7.9911,-0.1744,-6085.7459
+Everyone pays Rs 25,Hyderabad,21.4706,63.2777,36.3477,-43.8454,-52.2153,-36.5595,0.0000,-46.0237,-54.2382,-38.8576,-210871.0988
+Everyone pays Rs 25,Gurugram,21.1012,61.0785,37.6565,-47.9200,-56.6261,-40.5290,0.0000,-50.9416,-59.5500,-43.5252,-226502.2753
+Everyone gets free delivery,Bengaluru,47.2228,38.3711,59.9409,-10.3341,-13.2658,-7.6657,0.0000,-13.1771,-16.1312,-10.4559,-109313.6898
+Everyone gets free delivery,Mumbai,43.3475,36.4655,63.0734,-16.5941,-19.8640,-13.6886,0.0000,-19.4891,-22.7299,-16.5661,-161126.1853
+Everyone gets free delivery,Gurugram,25.7179,36.4919,63.0277,-52.9400,-59.7070,-46.4988,0.0000,-55.6153,-62.3844,-49.1892,-304977.0061
+Everyone gets free delivery,Hyderabad,23.7181,37.3099,61.6458,-59.6626,-67.7970,-52.8716,0.0000,-62.5113,-70.4782,-55.6368,-316978.1591

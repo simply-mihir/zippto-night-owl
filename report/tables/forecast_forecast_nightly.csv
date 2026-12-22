@@ -1,0 +1,337 @@
+scenario,city,date,orders,lo80,hi80
+Offer stays as is (half free),Bengaluru,2026-11-23,171.4615,155.0000,189.0000
+Offer stays as is (half free),Bengaluru,2026-11-24,170.9760,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-11-25,170.5225,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-11-26,170.3500,154.0000,187.0000
+Offer stays as is (half free),Bengaluru,2026-11-27,170.5005,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-11-28,170.6930,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-11-29,170.7410,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-11-30,170.3835,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-12-01,170.9260,154.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-12-02,170.4695,155.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-12-03,170.0095,153.0000,188.0000
+Offer stays as is (half free),Bengaluru,2026-12-04,170.0355,153.0000,187.0000
+Offer stays as is (half free),Bengaluru,2026-12-05,169.3500,152.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-06,169.6010,152.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-07,169.8060,154.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-08,169.4315,152.9000,187.0000
+Offer stays as is (half free),Bengaluru,2026-12-09,169.7475,153.0000,187.0000
+Offer stays as is (half free),Bengaluru,2026-12-10,169.6280,153.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-11,169.0925,152.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-12,169.3360,154.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-13,169.5850,153.0000,187.0000
+Offer stays as is (half free),Bengaluru,2026-12-14,169.3240,153.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-15,169.1005,152.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-16,169.2265,152.0000,187.0000
+Offer stays as is (half free),Bengaluru,2026-12-17,168.3735,152.0000,185.0000
+Offer stays as is (half free),Bengaluru,2026-12-18,169.2630,152.0000,187.0000
+Offer stays as is (half free),Bengaluru,2026-12-19,169.3260,153.0000,186.0000
+Offer stays as is (half free),Bengaluru,2026-12-20,168.4355,152.0000,186.0000
+Offer stays as is (half free),Gurugram,2026-11-23,89.0310,77.0000,102.0000
+Offer stays as is (half free),Gurugram,2026-11-24,89.2155,77.0000,102.0000
+Offer stays as is (half free),Gurugram,2026-11-25,89.0385,77.0000,102.0000
+Offer stays as is (half free),Gurugram,2026-11-26,88.3400,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-11-27,88.5600,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-11-28,88.6835,77.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-11-29,88.7145,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-11-30,88.4975,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-01,88.5400,76.9000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-02,88.3515,77.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-03,88.7025,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-04,88.4275,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-05,88.3035,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-06,88.4485,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-07,88.2580,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-08,88.3685,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-09,88.3460,77.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-10,88.4515,77.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-11,88.2815,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-12,88.2470,76.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-13,87.8805,75.0000,101.0000
+Offer stays as is (half free),Gurugram,2026-12-14,87.9610,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-15,87.9170,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-16,87.8155,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-17,87.7400,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-18,87.8850,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-19,88.2920,76.0000,100.0000
+Offer stays as is (half free),Gurugram,2026-12-20,88.0830,76.0000,100.0000
+Offer stays as is (half free),Hyderabad,2026-11-23,85.8800,74.0000,98.1000
+Offer stays as is (half free),Hyderabad,2026-11-24,85.7160,73.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-11-25,85.5755,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-11-26,85.9155,74.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-11-27,85.6050,74.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-11-28,85.9775,74.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-11-29,85.8570,74.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-11-30,85.4375,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-01,85.7835,74.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-12-02,85.0645,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-03,85.4125,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-04,85.1150,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-05,85.3330,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-06,85.3275,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-07,85.1420,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-08,85.1220,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-09,85.3930,73.0000,98.0000
+Offer stays as is (half free),Hyderabad,2026-12-10,84.8900,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-11,85.0545,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-12,84.8910,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-13,85.1535,74.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-14,84.8540,74.0000,96.0000
+Offer stays as is (half free),Hyderabad,2026-12-15,85.1945,74.0000,97.1000
+Offer stays as is (half free),Hyderabad,2026-12-16,84.7845,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-17,84.6780,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-18,84.7445,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-19,84.6140,73.0000,97.0000
+Offer stays as is (half free),Hyderabad,2026-12-20,85.0375,73.0000,98.0000
+Offer stays as is (half free),Mumbai,2026-11-23,152.2155,136.0000,168.0000
+Offer stays as is (half free),Mumbai,2026-11-24,152.1785,136.0000,169.0000
+Offer stays as is (half free),Mumbai,2026-11-25,151.4040,136.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-11-26,152.0715,136.0000,168.0000
+Offer stays as is (half free),Mumbai,2026-11-27,151.9370,136.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-11-28,151.7385,137.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-11-29,151.9130,136.0000,169.0000
+Offer stays as is (half free),Mumbai,2026-11-30,151.7560,137.0000,168.0000
+Offer stays as is (half free),Mumbai,2026-12-01,151.3135,135.0000,168.0000
+Offer stays as is (half free),Mumbai,2026-12-02,151.6160,136.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-03,151.3265,135.0000,168.0000
+Offer stays as is (half free),Mumbai,2026-12-04,150.9080,136.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-05,150.4900,135.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-06,151.2710,136.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-07,150.5185,135.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-08,150.8930,135.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-09,150.6185,134.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-10,150.6145,135.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-11,150.5725,135.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-12,150.3420,135.0000,166.1000
+Offer stays as is (half free),Mumbai,2026-12-13,150.8770,135.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-14,150.7780,135.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-15,150.6025,134.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-16,150.2810,135.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-17,150.3750,134.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-18,150.7215,134.0000,167.0000
+Offer stays as is (half free),Mumbai,2026-12-19,149.9240,134.0000,166.0000
+Offer stays as is (half free),Mumbai,2026-12-20,150.4245,134.0000,166.0000
+Everyone pays Rs 25,Bengaluru,2026-11-23,167.6270,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-11-24,167.7770,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-11-25,167.9215,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-11-26,167.7405,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-11-27,167.8545,152.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-11-28,167.9805,152.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-11-29,167.4360,151.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-11-30,167.7035,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-01,167.7405,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-02,168.4045,152.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-03,167.7450,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-04,167.5890,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-05,167.8385,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-06,167.8840,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-07,167.3140,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-08,167.5170,151.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-12-09,167.6565,151.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-12-10,168.1340,152.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-11,167.8075,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-12,168.3225,152.0000,186.0000
+Everyone pays Rs 25,Bengaluru,2026-12-13,167.2805,151.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-12-14,168.2600,152.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-12-15,167.7305,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-16,167.4380,150.0000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-12-17,168.0790,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-18,167.8280,151.9000,184.0000
+Everyone pays Rs 25,Bengaluru,2026-12-19,168.0615,151.0000,185.0000
+Everyone pays Rs 25,Bengaluru,2026-12-20,168.1170,152.0000,185.0000
+Everyone pays Rs 25,Gurugram,2026-11-23,87.4025,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-11-24,87.4280,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-11-25,87.3300,76.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-11-26,87.1180,76.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-11-27,87.3525,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-11-28,87.1085,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-11-29,87.5295,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-11-30,87.6000,76.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-01,87.5520,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-02,87.4210,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-12-03,87.2910,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-04,87.5745,76.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-05,87.6275,76.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-06,87.4880,76.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-07,86.9740,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-12-08,87.4505,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-09,87.4040,75.9000,99.1000
+Everyone pays Rs 25,Gurugram,2026-12-10,87.0650,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-12-11,87.4130,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-12,87.3640,76.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-13,87.0545,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-12-14,87.5030,75.0000,99.1000
+Everyone pays Rs 25,Gurugram,2026-12-15,87.2995,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-16,87.1070,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-17,87.5435,75.0000,100.0000
+Everyone pays Rs 25,Gurugram,2026-12-18,87.1650,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-12-19,87.2870,75.0000,99.0000
+Everyone pays Rs 25,Gurugram,2026-12-20,87.2230,75.0000,100.0000
+Everyone pays Rs 25,Hyderabad,2026-11-23,84.3185,73.0000,97.0000
+Everyone pays Rs 25,Hyderabad,2026-11-24,84.4895,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-11-25,84.1995,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-11-26,84.4405,73.0000,97.0000
+Everyone pays Rs 25,Hyderabad,2026-11-27,84.3520,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-11-28,84.0160,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-11-29,84.2455,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-11-30,84.3510,72.9000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-01,84.7075,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-02,84.5055,72.0000,97.0000
+Everyone pays Rs 25,Hyderabad,2026-12-03,84.2650,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-04,84.2050,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-05,84.3245,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-06,83.9285,72.9000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-07,84.0475,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-08,84.3415,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-09,84.2705,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-10,84.3310,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-11,84.3770,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-12,84.3180,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-13,83.9920,72.9000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-14,84.0725,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-15,84.2865,73.0000,97.0000
+Everyone pays Rs 25,Hyderabad,2026-12-16,84.1075,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-17,84.1775,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-18,84.2825,72.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-19,84.1590,73.0000,96.0000
+Everyone pays Rs 25,Hyderabad,2026-12-20,84.3130,73.0000,96.0000
+Everyone pays Rs 25,Mumbai,2026-11-23,149.3960,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-11-24,149.3500,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-11-25,149.3130,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-11-26,149.3070,133.0000,165.1000
+Everyone pays Rs 25,Mumbai,2026-11-27,149.1165,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-11-28,149.3055,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-11-29,149.3350,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-11-30,149.1345,133.0000,166.0000
+Everyone pays Rs 25,Mumbai,2026-12-01,149.0460,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-02,149.2820,134.0000,166.0000
+Everyone pays Rs 25,Mumbai,2026-12-03,149.1640,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-04,149.1080,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-05,149.2075,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-06,149.0425,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-07,149.5610,133.0000,166.0000
+Everyone pays Rs 25,Mumbai,2026-12-08,149.7925,134.0000,166.0000
+Everyone pays Rs 25,Mumbai,2026-12-09,149.4315,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-10,148.9020,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-11,149.3615,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-12,149.2025,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-13,149.4575,134.0000,166.0000
+Everyone pays Rs 25,Mumbai,2026-12-14,149.2840,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-15,149.6675,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-16,149.3655,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-17,149.3265,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-18,149.3395,133.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-19,149.3980,134.0000,165.0000
+Everyone pays Rs 25,Mumbai,2026-12-20,149.2880,134.0000,165.0000
+Everyone gets free delivery,Bengaluru,2026-11-23,174.6155,158.0000,191.0000
+Everyone gets free delivery,Bengaluru,2026-11-24,174.1355,158.0000,192.0000
+Everyone gets free delivery,Bengaluru,2026-11-25,173.7550,156.0000,191.0000
+Everyone gets free delivery,Bengaluru,2026-11-26,173.7205,156.0000,190.0000
+Everyone gets free delivery,Bengaluru,2026-11-27,173.5285,156.0000,191.0000
+Everyone gets free delivery,Bengaluru,2026-11-28,173.5825,157.0000,191.0000
+Everyone gets free delivery,Bengaluru,2026-11-29,172.6035,156.0000,190.0000
+Everyone gets free delivery,Bengaluru,2026-11-30,172.8420,155.9000,190.0000
+Everyone gets free delivery,Bengaluru,2026-12-01,172.7870,156.0000,189.0000
+Everyone gets free delivery,Bengaluru,2026-12-02,171.7455,156.0000,189.0000
+Everyone gets free delivery,Bengaluru,2026-12-03,172.4590,155.0000,190.0000
+Everyone gets free delivery,Bengaluru,2026-12-04,172.0835,155.0000,189.0000
+Everyone gets free delivery,Bengaluru,2026-12-05,171.2140,155.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-06,171.8115,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-07,171.9115,156.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-08,171.5870,155.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-09,171.0535,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-10,171.3705,155.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-11,171.0460,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-12,170.7840,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-13,170.8990,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-14,170.8290,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-15,170.5485,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-16,170.3975,153.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-17,170.2775,154.0000,187.0000
+Everyone gets free delivery,Bengaluru,2026-12-18,170.8530,154.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-19,170.4940,153.0000,188.0000
+Everyone gets free delivery,Bengaluru,2026-12-20,170.4515,153.9000,187.0000
+Everyone gets free delivery,Gurugram,2026-11-23,90.6585,78.0000,103.0000
+Everyone gets free delivery,Gurugram,2026-11-24,90.5740,78.0000,103.0000
+Everyone gets free delivery,Gurugram,2026-11-25,90.6790,79.0000,103.0000
+Everyone gets free delivery,Gurugram,2026-11-26,90.3195,78.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-11-27,90.0210,78.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-11-28,89.6685,77.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-11-29,89.9945,78.0000,103.0000
+Everyone gets free delivery,Gurugram,2026-11-30,89.9435,78.0000,103.0000
+Everyone gets free delivery,Gurugram,2026-12-01,89.8875,78.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-02,90.1270,78.0000,103.0000
+Everyone gets free delivery,Gurugram,2026-12-03,89.5945,78.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-04,89.6135,77.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-05,89.5320,78.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-06,89.8160,77.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-07,89.4560,77.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-08,89.6720,78.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-09,89.0230,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-10,88.8070,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-11,88.9480,77.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-12,89.1575,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-13,89.0750,76.0000,102.0000
+Everyone gets free delivery,Gurugram,2026-12-14,88.8410,76.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-15,88.7350,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-16,88.9330,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-17,88.5495,77.0000,100.0000
+Everyone gets free delivery,Gurugram,2026-12-18,88.5185,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-19,88.5045,77.0000,101.0000
+Everyone gets free delivery,Gurugram,2026-12-20,88.4840,77.0000,101.0000
+Everyone gets free delivery,Hyderabad,2026-11-23,87.2775,76.0000,100.0000
+Everyone gets free delivery,Hyderabad,2026-11-24,87.9915,76.0000,100.0000
+Everyone gets free delivery,Hyderabad,2026-11-25,87.5045,76.0000,100.0000
+Everyone gets free delivery,Hyderabad,2026-11-26,87.4155,76.0000,100.0000
+Everyone gets free delivery,Hyderabad,2026-11-27,87.2800,75.0000,100.0000
+Everyone gets free delivery,Hyderabad,2026-11-28,86.8885,75.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-11-29,86.5995,75.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-11-30,86.6895,75.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-12-01,86.8690,75.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-12-02,86.5225,74.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-12-03,86.7005,75.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-12-04,86.0650,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-05,86.5490,75.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-12-06,86.1565,74.0000,99.0000
+Everyone gets free delivery,Hyderabad,2026-12-07,86.2180,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-08,85.8070,75.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-09,85.8555,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-10,86.0080,74.0000,97.0000
+Everyone gets free delivery,Hyderabad,2026-12-11,86.0545,75.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-12,85.8225,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-13,86.0195,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-14,85.5450,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-15,85.3270,74.0000,97.0000
+Everyone gets free delivery,Hyderabad,2026-12-16,85.5235,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-17,85.3685,74.0000,97.0000
+Everyone gets free delivery,Hyderabad,2026-12-18,85.4820,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-19,86.1005,74.0000,98.0000
+Everyone gets free delivery,Hyderabad,2026-12-20,85.5105,74.0000,98.0000
+Everyone gets free delivery,Mumbai,2026-11-23,155.1650,139.0000,171.0000
+Everyone gets free delivery,Mumbai,2026-11-24,154.9380,139.0000,171.0000
+Everyone gets free delivery,Mumbai,2026-11-25,154.6990,139.0000,171.0000
+Everyone gets free delivery,Mumbai,2026-11-26,154.1005,138.0000,171.0000
+Everyone gets free delivery,Mumbai,2026-11-27,154.1145,138.0000,170.0000
+Everyone gets free delivery,Mumbai,2026-11-28,153.8665,138.0000,170.0000
+Everyone gets free delivery,Mumbai,2026-11-29,154.1610,139.0000,170.0000
+Everyone gets free delivery,Mumbai,2026-11-30,153.6020,138.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-01,153.2665,137.0000,170.0000
+Everyone gets free delivery,Mumbai,2026-12-02,153.6600,138.0000,170.0000
+Everyone gets free delivery,Mumbai,2026-12-03,153.0075,137.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-04,153.1995,138.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-05,153.2005,137.0000,170.0000
+Everyone gets free delivery,Mumbai,2026-12-06,152.5350,136.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-07,152.9275,136.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-08,153.0190,137.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-09,152.2015,136.0000,168.0000
+Everyone gets free delivery,Mumbai,2026-12-10,152.3855,136.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-11,152.1535,136.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-12,152.4505,136.0000,168.0000
+Everyone gets free delivery,Mumbai,2026-12-13,152.4625,136.0000,169.0000
+Everyone gets free delivery,Mumbai,2026-12-14,151.9380,136.0000,168.0000
+Everyone gets free delivery,Mumbai,2026-12-15,151.6380,136.0000,167.0000
+Everyone gets free delivery,Mumbai,2026-12-16,151.7655,136.0000,168.0000
+Everyone gets free delivery,Mumbai,2026-12-17,151.4655,136.0000,168.0000
+Everyone gets free delivery,Mumbai,2026-12-18,151.6455,136.0000,168.0000
+Everyone gets free delivery,Mumbai,2026-12-19,150.8375,135.0000,167.0000
+Everyone gets free delivery,Mumbai,2026-12-20,150.8315,135.0000,167.0000
