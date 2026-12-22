@@ -7,7 +7,7 @@ Kept during the build as raw material for M7. Only things that actually happened
 - Wrote the SQL pipeline, the 12 queries, the statistical analyses, the store plan, the dashboard, the chat and the tests.
 
 ## How it was checked
-- The answers were computed in SQLite, then DuckDB, then pandas in the test suite. All three agree.
+- The answers were computed in SQLite, then DuckDB, then pandas in the test suite, then in plain Python with no project code (`tests/verify_answers.py`). All agree.
 - The row waterfall must reconcile at every step, or the tests fail.
 - The experiment method is run on 1,000 random reshuffles of the groups. It should flag about 5% of them, and does.
 - The forecast model is checked on simulated data where the true answer is known.
@@ -23,6 +23,7 @@ Kept during the build as raw material for M7. Only things that actually happened
 | Chat | A question naming two numbers, such as "GMV and AOV by city", would have answered only the first | Reviewing the question rules after a round of trial questions | The chat now refuses and asks for one number at a time |
 | Deployment | The ignore rule for raw data, `data/`, also matched `app/data`, so the files the live app needs were left out of the repo | Running the app from a fresh clone with only its own packages; it worked on the development machine | The rule is now `/data/` |
 | Live update | After an update, three tabs of the live app failed. The server had kept the previous results file in memory, so new pages read old data | Opening each tab on the live app; it worked locally and every test had passed | Cached results are now tied to the file they came from, and a test swaps the file while the app is running |
+| Headline figure | The first write-up of the store plan led with its best case, Rs 4.05 lakh, which assumes every order moves and ignores refunds | A second review requested before writing the memo | The memo and report lead with the range after refunds: Rs 53,898 if half move, Rs 3.27 lakh if all do |
 | **Recommendation (use this one)** | The AI treated 4 night stores per city as fixed. It advised a Mumbai trial at a loss and pausing Hyderabad and Gurugram, worth about Rs 69,000 over 8 weeks. It had looked at running fewer stores, but only as a side note for two cities. | A request to check whether the solution could be improved. Every test had passed, because the numbers were right and the question was too narrow | The decision now compares 1 to 4 stores in every city. The recommended plan is worth about Rs 4.05 lakh if the closed stores' orders move, and Rs 1.19 lakh if half do |
 | Chat | 40 new questions showed at least 3 wrong answers. "What percent of orders are at night?" gave 29,343 instead of 16.89%, because words like "percent" were skipped as filler | Asking questions the rules were not written for | Words that change the calculation now select a different one or cause a refusal, and the failed questions are tests |
 

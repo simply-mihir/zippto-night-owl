@@ -25,4 +25,5 @@ jobs:
       - run: python -m zippto.analyse
       - name: The answer table must match the committed one
         run: git diff --exit-code report/answer_table.md
+      - run: python tests/verify_answers.py
       - run: python -m pytest -q

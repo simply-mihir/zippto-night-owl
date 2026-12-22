@@ -1,6 +1,6 @@
 # Zippto Night Owl: solution plan
 
-Status: Days 1 to 3 are done and the dashboard is deployed (private until submission). The report, memo and walkthrough practice are left.
+Status: all deliverables are built. The repo and dashboard become public at submission.
 
 ## 1. Results
 
