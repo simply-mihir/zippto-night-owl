@@ -68,6 +68,19 @@ def test_store_cost_follows_the_filters(app_con):
     ("night margin for the control group", "₹61.99"),
     ("best week for GMV", "Week 9"),
     ("Did free delivery work?", "14.9%"),
+    ("What percent of orders are at night?", "16.89%"),
+    ("What percent of orders are at night in Mumbai?", "16.83%"),
+    ("What percent of night orders are in Mumbai?", "30.58%"),
+    ("What % of customers come back at night?", "85.72%"),
+    ("What percent of GMV is refunded at night?", "2.72%"),
+    ("What are the total refunds in Mumbai?", "₹5.86 lakh"),
+    ("How many repeat customers at night?", "7,687"),
+    ("Is Bengaluru more profitable than Mumbai at night?", "by city"),
+    ("Is AOV higher at night?", "by period"),
+    ("Orders by experiment group", "by experiment group"),
+    ("What is the average delivery time at night?", "12.5 minutes"),
+    ("Which city should we close?", "fewer night stores"),
+    ("Do night users order more in the day?", "No sign of it"),
 ])
 def test_chat_answers(app_con, question, expected):
     reply = ask.answer(app_con, question)
@@ -78,6 +91,8 @@ def test_chat_answers(app_con, question, expected):
     "AOV in Delhi", "why is margin low", "orders in week 20", "orders in week 0", "weather forecast", "drop table orders", "", "???",
     "GMV and AOV by city", "orders and GMV by city", "night orders by city by week", "how many orders were late", "forecast for Pune",
     "margin excluding Mumbai", "orders not in Mumbai", "AOV under 500", "GMV in October",
+    "average orders by city", "total AOV", "GMV per customer", "orders per night in Mumbai", "how many refunds were there", "median order value",
+    "is AOV higher", "percent of customers in Mumbai", "orders from new customers",
 ])
 def test_chat_refuses_what_it_cannot_answer(app_con, question):
     assert not ask.answer(app_con, question).understood
@@ -120,3 +135,26 @@ def test_chat_box_in_the_app():
     at = AppTest.from_file(APP, default_timeout=60).run()
     at.chat_input(key="question").set_value("AOV by city at night").run()
     assert not at.exception and any("Average order value" in x.value for x in at.markdown)
+
+
+def test_store_planner_matches_the_analysis():
+    import pandas as pd
+    from zippto.stores import PLAN
+    tables = Path(APP).parents[1] / "report" / "tables"
+    base, options, plans = (pd.read_csv(tables / f"stores_{n}.csv") for n in ("city_base", "options", "plans"))
+    best = options.iloc[-1]
+    assert m.store_plan(base, PLAN, 1.0)["value"].sum() == pytest.approx(best["value"], abs=1)
+    assert m.store_plan(base, PLAN, 0.5)["value"].sum() == pytest.approx(best["value_half_kept"], abs=1)
+    assert m.store_plan(base, dict.fromkeys(PLAN, 0), 1.0)["value"].sum() == 0
+    two = m.store_plan(base, dict.fromkeys(PLAN, 2), 0.0).set_index("city")["value"]
+    expected = plans[plans["stores"].eq(2)].set_index("city")["value_none_kept"]
+    assert (two - expected).abs().max() < 1
+
+
+def test_planner_in_the_app():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    before = values(at)["8-week night margin"]
+    at.slider(key="plan_kept").set_value(50).run()
+    assert not at.exception and values(at)["8-week night margin"] != before
+    at.slider(key="plan_Bengaluru").set_value(1).run()
+    assert not at.exception and at.warning

@@ -15,7 +15,9 @@ FIRST_WEEK, LAUNCH_WEEK, LAST_WEEK = 1, 9, 16
 METRICS = {
     "orders": "Orders", "gmv": "GMV", "net_gmv": "Net GMV", "aov": "Average order value",
     "margin_per_order": "Margin per order", "margin_total": "Total margin", "repeat_rate": "Repeat rate",
-    "on_time": "On-time", "refund_rate": "Refund rate", "customers": "Customers",
+    "on_time": "On-time", "refund_rate": "Refund rate", "refund_amount": "Refunds", "customers": "Customers",
+    "repeat_customers": "Customers with 2 or more orders", "orders_per_customer": "Orders per customer",
+    "delivery_minutes": "Average delivery time", "discount_rate": "Discounts as a share of GMV",
 }
 DIMENSIONS = {
     "city": ("City", "city"), "store": ("Store", "store_id"), "week": ("Week", "week_no"),
@@ -81,17 +83,20 @@ def query(con: duckdb.DuckDBPyConnection, f: Filters, by: str | None = None) -> 
     cost_key = {None: "'All'", "period": "'Night'", "hour_band": f"'{NIGHT_BAND}'", "group": "''"}.get(by) or DIMENSIONS[by][1]
     sql = f"""WITH o AS (SELECT *, {expression} AS dim FROM orders WHERE {where}),
 customer_counts AS (SELECT dim, customer_id, count(*) AS n FROM o GROUP BY ALL),
-repeats AS (SELECT dim, count(*) AS customers, 100.0 * count(*) FILTER (n >= 2) / count(*) AS repeat_rate
+repeats AS (SELECT dim, count(*) AS customers, 100.0 * count(*) FILTER (n >= 2) / count(*) AS repeat_rate,
+                   count(*) FILTER (n >= 2) AS repeat_customers
             FROM customer_counts GROUP BY dim),
 costs AS (SELECT {cost_key} AS dim, sum(store_cost) AS store_cost FROM store_nights WHERE {cost_where} GROUP BY 1),
 totals AS (SELECT dim, count(*) AS orders, sum(gmv)::DOUBLE AS gmv, sum(gmv - refund_amount)::DOUBLE AS net_gmv,
                   sum(refund_amount)::DOUBLE AS refunds, sum(margin_before_store) AS margin,
-                  100.0 * count(*) FILTER (is_on_time) / count(*) AS on_time
+                  100.0 * count(*) FILTER (is_on_time) / count(*) AS on_time,
+                  avg(delivered_minutes) AS delivery_minutes, sum(discount)::DOUBLE AS discounts
            FROM o GROUP BY dim)
 SELECT dim, orders, customers, gmv, net_gmv, gmv / orders AS aov,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
-       repeat_rate, on_time, 100.0 * refunds / gmv AS refund_rate
+       repeat_rate, on_time, 100.0 * refunds / gmv AS refund_rate, refunds AS refund_amount,
+       repeat_customers, orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
 FROM totals JOIN repeats USING (dim) LEFT JOIN costs USING (dim) ORDER BY dim"""
     data = con.cursor().execute(sql, values).df()
     if by == "group":
@@ -111,6 +116,21 @@ def stores(con: duckdb.DuckDBPyConnection, city: str) -> list[str]:
     return [r[0] for r in con.cursor().execute("SELECT DISTINCT store_id FROM orders WHERE city = ? ORDER BY 1", [city]).fetchall()]
 
 
+def store_plan(base: pd.DataFrame, stores: dict[str, int], kept: float, fee: float = 25) -> pd.DataFrame:
+    """8-week night margin per city for a chosen number of stores. `kept` is the share of closed stores' orders that move.
+    A fee other than Rs 25 changes the margin on each order; it does not model lost orders."""
+    t = base[["city", "orders", "margin", "margin_after_refunds"]].copy()
+    t["stores"] = t["city"].map(stores)
+    share = t["stores"] / 4
+    served = (share + kept * (1 - share)).where(t["stores"] > 0, 0.0)
+    cost, extra = t["stores"] * 56 * 2300, t["orders"] * (fee - 25)
+    t["value"] = (t["margin"] + extra) * served - cost
+    t["value_after_refunds"] = (t["margin_after_refunds"] + extra) * served - cost
+    t["orders"] = t["orders"] * served
+    t["orders_per_store_night"] = (t["orders"] / 56 / t["stores"]).where(t["stores"] > 0)
+    return t[["city", "stores", "orders", "orders_per_store_night", "value", "value_after_refunds"]]
+
+
 def rupees(value: float, decimals: int = 2) -> str:
     sign, size = "-" if value < 0 else "", abs(value)
     if size >= 1e7:
@@ -123,8 +143,12 @@ def rupees(value: float, decimals: int = 2) -> str:
 def show(metric: str, value: float) -> str:
     if pd.isna(value):
         return "-"
-    if metric in ("gmv", "net_gmv", "aov", "margin_per_order", "margin_total"):
+    if metric in ("gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
-    if metric in ("repeat_rate", "on_time", "refund_rate"):
+    if metric in ("repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"
+    if metric == "orders_per_customer":
+        return f"{value:.2f}"
+    if metric == "delivery_minutes":
+        return f"{value:.1f} minutes"
     return f"{value:,.0f}"

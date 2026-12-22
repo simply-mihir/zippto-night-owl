@@ -8,8 +8,8 @@ INK, MUTED, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 COLOURS = {"Bengaluru": BLUE, "Mumbai": ORANGE, "Gurugram": AQUA, "Hyderabad": YELLOW,
            "Free delivery": BLUE, "Control": ORANGE, "Night": BLUE, "Day": ORANGE}
-MONEY = {"gmv", "net_gmv", "aov", "margin_per_order", "margin_total"}
-PERCENT = {"repeat_rate", "on_time", "refund_rate"}
+MONEY = {"gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"}
+PERCENT = {"repeat_rate", "on_time", "refund_rate", "discount_rate"}
 
 
 def week_start(week: int) -> pd.Timestamp:
@@ -134,4 +134,44 @@ def forecast(history: pd.DataFrame, future: pd.DataFrame) -> go.Figure:
     fig.update_layout(hovermode="x unified")
     fig.update_xaxes(showgrid=False, tickformat="%-d %b")
     fig.update_yaxes(rangemode="tozero", title="Orders per night")
+    return fig
+
+
+def margin_heatmap(build_up: pd.DataFrame) -> go.Figure:
+    grid = build_up.pivot(index="city", columns="hour_band", values="contribution_margin").reindex(m.CITIES[::-1])
+    limit = float(grid.abs().to_numpy().max())
+    fig = go.Figure(go.Heatmap(z=grid.values, x=list(grid.columns), y=list(grid.index), zmin=-limit, zmax=limit, xgap=2, ygap=2, showscale=False,
+                               colorscale=[[0, ORANGE], [0.5, "#f0f0f0"], [1, BLUE]],
+                               text=[[m.rupees(v) for v in row] for row in grid.values], texttemplate="%{text}", textfont=dict(color=INK, size=14),
+                               hovertemplate="<b>%{text}</b> per order<br>%{y}, %{x}<extra></extra>"))
+    _style(fig, height=260)
+    fig.update_xaxes(showgrid=False, side="top")
+    fig.update_yaxes(showgrid=False)
+    return fig
+
+
+def options(table: pd.DataFrame) -> go.Figure:
+    """8-week margin of each option, with 95% ranges."""
+    t = table.iloc[::-1]
+    fig = go.Figure(go.Scatter(x=t["value"], y=t["option"], mode="markers+text", marker=dict(size=11, color=BLUE),
+                               error_x=dict(type="data", symmetric=False, array=t["hi"] - t["value"], arrayminus=t["value"] - t["lo"], color=BLUE, thickness=2, width=0),
+                               text=[m.rupees(v) for v in t["value"]], textposition="top center", textfont_color=INK, cliponaxis=False,
+                               customdata=[f"{m.rupees(a)} to {m.rupees(b)}" for a, b in zip(t["lo"], t["hi"])],
+                               hovertemplate="<b>%{text}</b><br>95% range %{customdata}<extra></extra>"))
+    _style(fig, height=340)
+    fig.add_vline(x=0, line=dict(color=MUTED, width=1))
+    low, high = t["lo"].min(), t["hi"].max()
+    fig.update_xaxes(range=[low - 0.1 * (high - low), high + 0.1 * (high - low)], tickformat="~s", title=None)
+    fig.update_yaxes(ticksuffix="  ")
+    return fig
+
+
+def weekly_margin(table: pd.DataFrame) -> go.Figure:
+    fig = go.Figure(go.Scatter(x=[f"Week {w}" for w in table["week"]], y=table["diff"], mode="lines+markers", line=dict(width=2, color=BLUE),
+                               marker=dict(size=8), error_y=dict(type="data", symmetric=False, array=table["hi"] - table["diff"],
+                                                                 arrayminus=table["diff"] - table["lo"], color=BLUE, thickness=2, width=0),
+                               customdata=[m.rupees(v) for v in table["diff"]], hovertemplate="<b>%{customdata}</b> per user, %{x}<extra></extra>"))
+    _style(fig, height=280)
+    fig.add_hline(y=0, line=dict(color=MUTED, width=1))
+    fig.update_xaxes(showgrid=False)
     return fig

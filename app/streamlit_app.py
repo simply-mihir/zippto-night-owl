@@ -131,20 +131,64 @@ def drill_down(filters: m.Filters) -> None:
     st.dataframe(orders, hide_index=True, width="stretch", height=300)
 
 
-def decision() -> None:
-    st.markdown("#### End free night delivery. Keep nights in Bengaluru, trial Mumbai at the paid fee, and pause Gurugram and Hyderabad.")
-    st.markdown("**Margin per night order if one fee policy applied to everyone**")
-    st.caption("Lines show 95% ranges. Assumes users who had free delivery would behave like the control group once charged.")
-    table = saved("economics_scenarios")
-    plot(charts.scenarios(table), "scenarios")
-    paid = table[table["scenario"].str.contains("pays")]
-    st.dataframe(paid[["city", "orders_per_store_night", "break_even_orders", "margin_per_order", "after_refunds"]].round(2).rename(columns={
-        "city": "City", "orders_per_store_night": "Orders per store-night", "break_even_orders": "Break-even orders",
-        "margin_per_order": "Margin per order (₹)", "after_refunds": "After refunds (₹)"}), hide_index=True, width="stretch",
-        column_config={name: st.column_config.NumberColumn(format="%.2f") for name in
-                       ("Orders per store-night", "Break-even orders", "Margin per order (₹)", "After refunds (₹)")})
+def margin() -> None:
+    st.markdown("#### Every city makes money by day and loses money at night.")
+    st.markdown("**Contribution margin per order by city and hour band, weeks 9 to 16**")
+    st.caption("After store cost and before refunds. No orders fall between 04:00 and 06:00.")
+    build_up = saved("economics_build_up")
+    plot(charts.margin_heatmap(build_up), "margin_heatmap")
+    st.markdown("**How each margin is built (₹ per order)**")
+    st.caption("Net revenue = 22% × (GMV − discount) + delivery fee. Margin = net revenue − rider − packaging − store cost.")
+    names = {"hour_band": "Hour band", "city": "City", "orders": "Orders", "gmv": "GMV", "discount": "Discount", "delivery_fee": "Fee",
+             "net_revenue": "Net revenue", "rider_cost": "Rider", "packaging_cost": "Packaging", "store_cost": "Store cost",
+             "contribution_margin": "Margin", "refund_margin_leak": "Refund leakage"}
+    st.dataframe(build_up[list(names)].rename(columns=names), hide_index=True, width="stretch", height=460, column_config={
+        n: st.column_config.NumberColumn(format="localized" if n == "Orders" else "%.2f") for n in list(names.values())[2:]})
     st.markdown("**Why a night order earns less than a day order**")
     plot(charts.waterfall(saved("economics_gap")), "gap")
+
+
+def store_planner() -> None:
+    st.subheader("Night store planner")
+    st.caption("Choose how many of the 4 night stores stay open in each city. Values cover 8 weeks and assume every user pays the fee.")
+    plan = {"Bengaluru": 3, "Mumbai": 3, "Hyderabad": 2, "Gurugram": 2}
+    stores = {city: column.slider(city, 0, 4, plan[city], key=f"plan_{city}") for city, column in zip(plan, st.columns(4))}
+    left, right = st.columns(2)
+    kept = left.slider("Closed stores' orders that move to open ones", 0, 100, 100, 5, format="%d%%", key="plan_kept") / 100
+    fee = right.slider("Delivery fee", 15, 45, 25, 5, format="₹%d", key="plan_fee", help="Assumes no orders are lost at a higher fee. A test should check that.")
+    result = m.store_plan(saved("stores_city_base"), stores, kept, fee)
+    tiles = st.container(horizontal=True, gap="medium")
+    tiles.metric("8-week night margin", m.rupees(result["value"].sum()), width="content")
+    tiles.metric("After refunds", m.rupees(result["value_after_refunds"].sum()), width="content")
+    tiles.metric("Orders per week", f"{result['orders'].sum() / 8:,.0f}", width="content")
+    st.dataframe(result.rename(columns={"city": "City", "stores": "Night stores", "orders": "Orders", "orders_per_store_night": "Orders per store-night",
+                                        "value": "Margin (₹)", "value_after_refunds": "After refunds (₹)"}).round(0), hide_index=True, width="stretch",
+                 column_config={n: st.column_config.NumberColumn(format="localized") for n in ("Orders", "Orders per store-night", "Margin (₹)", "After refunds (₹)")})
+    if result["orders_per_store_night"].max() > 66:
+        st.warning("At least one city would average more orders per store-night than any store has handled so far (66). The data cannot say whether a store could cope.")
+
+
+def decision() -> None:
+    options = saved("stores_options")
+    today, best = options.iloc[0], options.iloc[-1]
+    st.markdown("#### End free night delivery and run fewer night stores: 3 each in Bengaluru and Mumbai, and a trial of 2 each in Hyderabad and Gurugram.")
+    st.markdown(f"This turns an 8-week loss of {m.rupees(-today.value)} into a projected gain of **{m.rupees(best.value)}**, or {m.rupees(best.after_refunds)} after refunds, "
+                f"if the closed stores' orders move to the open ones. If only half of them move, the gain is {m.rupees(best.value_half_kept)}.")
+    st.markdown("**8-week night margin for each option (₹)**")
+    st.caption("Lines show 95% ranges. Only \"Today\" is what happened. The others assume everyone behaves like the control group, who paid ₹25.")
+    plot(charts.options(options), "options")
+    st.markdown("**Why fewer stores should work**")
+    s = scalars()
+    shut, busy = s["stores_closed_store_users"], s["stores_busy_effect"]
+    st.markdown(f"""- Customers return to the same night store about 25% of the time, which is what chance gives with 4 stores.
+- Users whose usual daytime store is shut at night order almost as often at night ({shut['treatment']:.2f} against {shut['control']:.2f} orders each).
+- Ten extra orders in a store-night go with only a {-100 * busy['per_10_orders']:.1f} point drop in on-time.
+- Delivery distance is not in the data, so run this for 4 weeks and watch on-time and orders per store before making it permanent.""")
+    store_planner()
+    with st.expander("All 4 stores open: margin per night order under each fee policy"):
+        plot(charts.scenarios(saved("economics_scenarios")), "scenarios")
+    with st.expander("Full reasoning: every store count, stop rules, next experiment and risks"):
+        st.markdown((REPORT / "decision.md").read_text().split("\n", 1)[1])
 
     st.subheader("4-week night forecast")
     left, right, _ = st.columns([2, 2, 4])
@@ -157,7 +201,8 @@ def decision() -> None:
     plot(charts.forecast(history, future), "forecast")
     line = saved("forecast_forecast").query("scenario == @scenario and city == @city").iloc[0]
     st.markdown(f"**{line.orders:,.0f} night orders** expected from 23 November to 20 December (80% range {line.lo80:,.0f} to {line.hi80:,.0f}), "
-                f"with a margin of **{m.rupees(line.margin)}** after store cost and before refunds.")
+                f"with a margin of **{m.rupees(line.margin)}** after store cost and before refunds, "
+                "with all 4 night stores in the city open.")
 
 
 def experiment() -> None:
@@ -174,6 +219,11 @@ def experiment() -> None:
     st.markdown("**Weekly lift in night orders per assigned user, free delivery versus control**")
     st.caption("Lines show 95% ranges. All 42,000 assigned users are counted, including those who never ordered at night.")
     plot(charts.lift(saved("experiment_weekly"), money["lift_needed_to_pay_back"]), "lift")
+    st.markdown("**Change in night margin per assigned user, by week (₹)**")
+    st.caption("The offer lost money every week, and the loss grew as the extra orders faded.")
+    plot(charts.weekly_margin(saved("experiment_weekly_margin")), "weekly_margin")
+    buyers = saved("experiment_night_buyers").iloc[0]
+    st.markdown(f"Among people who ordered at night, free delivery users placed **{buyers.treatment:.2f}** orders each and control users **{buyers.control:.2f}**.")
     st.markdown("**Main effects**")
     effects = main.reset_index().assign(p_holm=lambda d: d["p_holm"].map(lambda p: "<0.001" if p < 0.001 else f"{p:.2f}"))
     st.dataframe(effects[["metric", "treatment", "control", "diff", "lo", "hi", "p_holm"]].rename(columns={
@@ -201,7 +251,7 @@ def show_answer(reply: ask.Answer, key: str) -> None:
 
 
 def chat() -> None:
-    st.markdown("Ask about orders, GMV, AOV, margin, repeat rate, on-time or refunds. "
+    st.markdown("Ask about orders, GMV, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
     history = st.session_state.setdefault("chat", [])
     picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")
@@ -221,7 +271,7 @@ def chat() -> None:
 
 st.title("Zippto Night Owl")
 st.caption("Midnight-to-4 AM delivery: 316,981 delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
-pages = (("Dashboard", dashboard), ("Decision", decision), ("Experiment", experiment), ("Ask the data", chat),
+pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment), ("Ask the data", chat),
          ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
 for tab, (_, render) in zip(st.tabs([name for name, _ in pages]), pages):
     with tab:
