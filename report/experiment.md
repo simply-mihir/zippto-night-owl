@@ -29,6 +29,15 @@ Account age differs by about 3 days and stays just significant after correction.
 
 The offer did not significantly change how many users order at night. Those who did order at night ordered more often. AOV compares orders placed after assignment, so read it as descriptive.
 
+## Frequency among people who order at night
+
+| Metric | Free | Control | Difference | 95% low | 95% high | p |
+| --- | --- | --- | --- | --- | --- | --- |
+| Night orders per night buyer | 3.47 | 3.07 | 0.3982 | 0.3291 | 0.4673 | <0.001 |
+| Share of night buyers with 2 or more | 0.8811 | 0.8326 | 0.0485 | 0.0341 | 0.0630 | <0.001 |
+
+This compares only users who ordered at night. The offer could affect who they are, so treat it as descriptive.
+
 ## Why it loses money
 
 | Per assigned user, 8 weeks | INR |
@@ -68,6 +77,21 @@ To pay back, the offer needs a 66% lift. Its best week reached 37%. Over 8 weeks
 - The gap shrank by 0.0034 orders per user each week (p <0.001).
 - Only the free group moved. The control trend is flat (p = 0.12).
 - Weeks 7 and 8 together: 3.7% lift (-2.2% to 9.9%). A small lasting lift is possible; one large enough to pay back is not.
+
+### Weekly margin effect
+
+| Week | Free | Control | Margin difference per user | 95% low | 95% high |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 3.97 | 4.74 | -0.7677 | -1.20 | -0.3317 |
+| 2 | 3.84 | 5.01 | -1.18 | -1.61 | -0.7396 |
+| 3 | 3.51 | 5.26 | -1.76 | -2.19 | -1.33 |
+| 4 | 3.37 | 4.87 | -1.50 | -1.92 | -1.08 |
+| 5 | 3.31 | 4.96 | -1.65 | -2.08 | -1.22 |
+| 6 | 3.47 | 5.10 | -1.63 | -2.06 | -1.20 |
+| 7 | 3.22 | 5.05 | -1.83 | -2.25 | -1.41 |
+| 8 | 3.14 | 5.31 | -2.17 | -2.59 | -1.74 |
+
+The offer lost money in every week. The loss per user grew from 0.77 in week 1 to 2.17 in week 8, because the extra orders faded and the fee was still being given up.
 
 ## By city
 

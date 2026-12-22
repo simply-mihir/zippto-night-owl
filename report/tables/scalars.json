@@ -89,5 +89,35 @@
  "forecast_decay": {
   "starting_lift": 0.352893,
   "half_life_days": 17.647
+ },
+ "stores_closed_store_users": {
+  "users_shut": 9949,
+  "users_open": 13578,
+  "treatment": 0.691426,
+  "control": 0.697231,
+  "diff": -0.00580454,
+  "lo": -0.0458065,
+  "hi": 0.0341974,
+  "se": 0.0204095,
+  "p": 0.776101,
+  "lift": -0.00832513,
+  "lift_lo": -0.0638796,
+  "lift_hi": 0.0505262
+ },
+ "stores_busy_effect": {
+  "per_10_orders": -0.007791,
+  "lo": -0.0151976,
+  "hi": -0.000384443,
+  "busiest_store_night": 66
+ },
+ "stores_fee_test": {
+  "users_per_arm": 13507,
+  "margin_per_order_at_25": 61.8777,
+  "extra_fee": 10.0,
+  "gain_per_user_if_no_orders_lost": 6.57893,
+  "order_loss_that_cancels_gain": 0.139125,
+  "smallest_detectable_margin_change_per_user": 3.36131,
+  "stop_hyderabad": 38.0,
+  "stop_gurugram": 40.0
  }
 }

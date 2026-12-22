@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from scipy import stats as sps
 
-from zippto import day_orders, economics, experiment, forecast
+from zippto import day_orders, economics, experiment, forecast, stores
 from zippto.pipeline import RAW, answer
 from zippto.stats import bootstrap_sums, mean_difference
 from zippto.users import user_table
@@ -111,3 +111,43 @@ def test_day_order_result_matches_direct_calculation(con, users):
     r = day_orders.run(con, users)["groups"].iloc[0]
     change = (users["day_orders"] - users["pre_orders"]).groupby(users["night_orders"] > 0).mean()
     assert r["did_vs_never"] == pytest.approx(change[True] - change[False])
+
+
+def test_store_plan_matches_the_margin_analysis(users, scenarios):
+    """Four open stores must give the same totals as the fee scenarios, which are computed separately."""
+    base, _ = stores.city_base(users)
+    paid = scenarios[scenarios["scenario"].str.contains("pays")].set_index("city")
+    for r in base.itertuples():
+        value = stores.plan_value(r.margin, 4, 0.0)
+        assert value == pytest.approx(stores.plan_value(r.margin, 4, 1.0))
+        assert value / r.orders == pytest.approx(paid.loc[r.city, "margin_per_order"], abs=0.01)
+
+
+def test_store_break_even_share_really_breaks_even(users):
+    base, draws = stores.city_base(users)
+    table, margins = stores.plans(base, draws), base.set_index("city")["margin"]
+    for r in table[table["kept_to_break_even"].between(0, 1)].itertuples():
+        assert float(stores.plan_value(margins[r.city], r.stores, r.kept_to_break_even)) == pytest.approx(0, abs=1e-6)
+    for r in table[table["kept_to_beat_four_stores"].between(0.001, 1)].itertuples():
+        four = stores.plan_value(margins[r.city], 4, 1.0)
+        assert float(stores.plan_value(margins[r.city], r.stores, r.kept_to_beat_four_stores)) == pytest.approx(four, abs=1e-6)
+
+
+def test_store_evidence_matches_independent_pandas(con, users, clean):
+    night = clean[clean["post"] & clean["night"]].sort_values(["customer_id", "ist", "order_id"])
+    previous = night.groupby("customer_id")["store_id"].shift()
+    same = night["store_id"].eq(previous)[previous.notna()].groupby(night["true_city"]).mean()
+    ours = stores.loyalty(con).set_index("city")["same_store_share"]
+    assert ours.to_dict() == pytest.approx(same.to_dict())
+
+    day = clean[~clean["night"]].groupby(["customer_id", "store_id"]).size().rename("n").reset_index()
+    top = day[day["n"].eq(day.groupby("customer_id")["n"].transform("max"))].drop_duplicates("customer_id", keep=False)
+    is_open = top.set_index("customer_id")["store_id"].isin(clean.loc[clean["night"], "store_id"].unique())
+    orders = night.groupby("customer_id").size().reindex(is_open.index, fill_value=0)
+    result = stores.closed_store_users(con, users)
+    assert (result["users_shut"], result["users_open"]) == ((~is_open).sum(), is_open.sum())
+    assert (result["treatment"], result["control"]) == pytest.approx((orders[~is_open].mean(), orders[is_open].mean()))
+
+
+def test_weekly_margin_effects_add_up_to_the_total(users):
+    assert experiment.weekly_margin(users)["diff"].sum() == pytest.approx(experiment.economics(users)["net_per_user"])

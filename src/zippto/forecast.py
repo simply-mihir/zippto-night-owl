@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
+from zippto.stores import PLAN
+
 HORIZON, SIMULATIONS = 28, 2000
 ORIGINS = (28, 35, 42, 49)
 FEE_PAID, FREE = "Everyone pays Rs 25", "Everyone gets free delivery"
@@ -123,6 +125,17 @@ def unit_margins(users, cities) -> np.ndarray:
     return np.array([[unit[(city, False)], unit[(city, True)]] for city in cities])
 
 
+def plan_forecast(projection: pd.DataFrame, plan: dict[str, int]) -> pd.DataFrame:
+    """Paid-fee forecast with fewer stores open. Assumes the closed stores' orders move to the open ones."""
+    paid = projection[projection["scenario"].eq(FEE_PAID)].copy()
+    paid["night_stores"] = paid["city"].map(plan)
+    saved = (4 - paid["night_stores"]) * HORIZON * 2300
+    for column in ("margin", "margin_lo80", "margin_hi80"):
+        paid[column] += saved
+    paid["orders_per_store_night"] = paid["orders"] / paid["night_stores"] / HORIZON
+    return paid[["city", "night_stores", "orders", "lo80", "hi80", "orders_per_store_night", "margin", "margin_lo80", "margin_hi80"]]
+
+
 def run(con, users) -> dict:
     counts, size, cities = load(con, users)
     unit = unit_margins(users, cities)
@@ -131,4 +144,4 @@ def run(con, users) -> dict:
     projection, nightly = project(counts, size, cities, unit)
     return {"backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
-            "forecast": projection, "forecast_nightly": nightly}
+            "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

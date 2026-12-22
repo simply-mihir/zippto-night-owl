@@ -32,17 +32,6 @@ def scenarios(users: pd.DataFrame, seed: int = 7) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(["scenario", "margin_per_order"], ascending=[False, False]).reset_index(drop=True)
 
 
-def consolidation(scenario: pd.DataFrame) -> pd.DataFrame:
-    """Share of today's paid-fee demand that must survive if a city runs fewer night stores."""
-    rows = []
-    for r in scenario[scenario["scenario"].str.contains("pays")].itertuples():
-        for stores in (4, 3, 2, 1):
-            rows.append({"city": r.city, "night_stores": stores,
-                         "demand_needed_pct": 100 * r.break_even_orders * stores / (r.orders_per_store_night * STORES_PER_CITY),
-                         "orders_per_store_if_all_kept": r.orders_per_store_night * STORES_PER_CITY / stores})
-    return pd.DataFrame(rows)
-
-
 def gap(con) -> pd.DataFrame:
     """Walk from day margin to night margin, one component at a time."""
     f = con.execute("""SELECT is_night, avg(gmv)::DOUBLE gmv, avg(discount)::DOUBLE discount, avg(delivery_fee)::DOUBLE fee,
@@ -66,5 +55,5 @@ def store_nights(con) -> pd.DataFrame:
 
 
 def run(con, users) -> dict:
-    s = scenarios(users)
-    return {"gap": gap(con), "store_nights": store_nights(con), "scenarios": s, "consolidation": consolidation(s)}
+    build_up = con.execute("SELECT * FROM mart_unit_economics ORDER BY hour_band, city").df()
+    return {"gap": gap(con), "store_nights": store_nights(con), "scenarios": scenarios(users), "build_up": build_up}

@@ -56,6 +56,15 @@ def secondary(users) -> pd.DataFrame:
     return pd.DataFrame(results).T.rename_axis("metric").reset_index()
 
 
+def night_buyers(users) -> pd.DataFrame:
+    """Frequency among users who ordered at night. Descriptive: who ends up in this group could depend on the offer."""
+    buyers = users[users["night_orders"] > 0]
+    results = {"Night orders per night buyer": mean_difference(*split(buyers, "night_orders")),
+               "Share of night buyers with 2 or more": mean_difference(
+                   *split(buyers.assign(x=(buyers["night_orders"] >= 2).astype(float)), "x"))}
+    return pd.DataFrame(results).T.rename_axis("metric").reset_index()
+
+
 def robustness(users, seed: int = 11) -> pd.DataFrame:
     """Same effects under a user bootstrap and with pre-launch covariates (regression-adjusted CUPED)."""
     rng = np.random.default_rng(seed)
@@ -81,6 +90,10 @@ def robustness(users, seed: int = 11) -> pd.DataFrame:
 
 def weekly(users) -> pd.DataFrame:
     return pd.DataFrame([{"week": w, **mean_difference(*split(users, f"night_w{w}"))} for w in WEEKS])
+
+
+def weekly_margin(users) -> pd.DataFrame:
+    return pd.DataFrame([{"week": w, **mean_difference(*split(users, f"margin_w{w}"))} for w in WEEKS])
 
 
 def novelty(users) -> dict:
@@ -119,6 +132,7 @@ def run(con, users) -> dict:
     cities, heterogeneity = by_city(users)
     se = float(primary_table.loc[1, "se"])
     return {"randomisation": randomisation(users), "primary": primary_table, "secondary": secondary(users),
+            "night_buyers": night_buyers(users), "weekly_margin": weekly_margin(users),
             "robustness": robustness(users), "weekly": weekly(users), "novelty": novelty(users), "by_city": cities,
             "city_heterogeneity_p": heterogeneity, "economics": economics(users),
             "minimum_detectable_lift": 2.8016 * se / float(primary_table.loc[1, "control"])}

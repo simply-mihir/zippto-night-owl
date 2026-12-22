@@ -3,8 +3,9 @@ import json
 
 import duckdb
 import pandas as pd
+from scipy.stats import poisson
 
-from zippto import day_orders, economics, experiment, forecast
+from zippto import day_orders, economics, experiment, forecast, stores
 from zippto.pipeline import REPORT, build, markdown_table
 from zippto.users import user_table
 
@@ -57,11 +58,77 @@ def economics_report(r) -> str:
 - Gurugram and Hyderabad lose money under either policy.
 - Assumption: users who had free delivery would behave like the control group once charged.
 
-## Fewer night stores
+The fix for this fixed cost is fewer stores, not fewer cities: see [the decision](decision.md).
 
-Share of paid-fee demand that must survive to break even. Whether one store can handle the volume, and still deliver on time, is not in the data.
+## Full build-up by city and hour band
 
-{table(r["consolidation"], {"city": "City", "night_stores": "Night stores", "demand_needed_pct": "Demand needed %", "orders_per_store_if_all_kept": "Orders per store if all kept"})}
+Every figure is INR per order. Net revenue = 22% x (GMV - discount) + delivery fee. Margin = net revenue - rider - packaging - store.
+
+{table(r["build_up"], {"hour_band": "Hour band", "city": "City", "orders": "Orders", "gmv": "GMV", "discount": "Discount", "delivery_fee": "Fee", "net_revenue": "Net revenue", "rider_cost": "Rider", "packaging_cost": "Packaging", "store_cost": "Store", "contribution_margin": "Margin", "refund_margin_leak": "Refund leakage"})}
+
+Every day band is profitable in every city. Every city loses money at night. No orders fall between 04:00 and 06:00.
+"""
+
+
+def pct(value: float) -> str:
+    return "-" if pd.isna(value) else "none" if value <= 0 else "not possible" if value > 1 else f"{value:.0%}"
+
+
+def decision_report(r) -> str:
+    o, p = r["options"].set_index("option"), r["plans"]
+    best, today = o.loc["Recommended: 3 + 3 stores, trial 2 + 2"], o.iloc[0]
+    at = {(x.city, x.stores): x for x in p.itertuples()}
+    shut, busy, fee = r["closed_store_users"], r["busy_effect"], r["fee_test"]
+    shown = p.assign(**{c: p[c].map(pct) for c in ("kept_to_break_even", "kept_to_break_even_after_refunds", "kept_to_beat_four_stores")})
+    return f"""# The decision
+
+{HEADER}
+**End free night delivery and serve the same demand from fewer night stores.** Run 3 stores each in Bengaluru and Mumbai now. Trial 2 each in Hyderabad and Gurugram, with a stop rule.
+
+That turns an 8-week loss of {-today.value:,.0f} into a projected gain of {best.value:,.0f} ({best.lo:,.0f} to {best.hi:,.0f}), or {best.after_refunds:,.0f} after refunds, if the closed stores' orders move to the open ones.
+
+## What each option is worth over 8 weeks
+
+{table(r["options"], {"option": "Option", "night_stores": "Night stores", "value": "Margin", "lo": "95% low", "hi": "95% high", "value_half_kept": "If half the closed stores' orders are lost", "after_refunds": "After refunds"})}
+
+Only the first row is what happened. The others assume everyone behaves like the control group, which paid Rs 25. The ranges cover sampling error, not that assumption.
+
+## Why fewer stores should work
+
+{table(r["loyalty"], {"city": "City", "repeat_orders": "Repeat night orders", "same_store_share": "From the same store as last time", "expected_by_chance": "Expected by chance"})}
+
+- **No store loyalty.** Customers return to the same night store about a quarter of the time, which is what chance gives with 4 stores.
+- **Demand moves.** Users whose usual daytime store is shut at night placed {shut["treatment"]:.3f} night orders each, against {shut["control"]:.3f} for users whose store is open (difference {shut["lift"]:.1%}, 95% range {shut["lift_lo"]:.1%} to {shut["lift_hi"]:.1%}). This compares users, not a real closure, so the first weeks of the change are the real test.
+- **Busier nights are barely slower.** Each 10 extra orders in a store-night goes with a {100 * busy["per_10_orders"]:.1f} point change in on-time share ({100 * busy["lo"]:.2f} to {100 * busy["hi"]:.2f}). Bengaluru at 3 stores would average {at[("Bengaluru", 3)].orders_per_store_night:.0f}, and about {poisson.sf(busy["busiest_store_night"], at[("Bengaluru", 3)].orders_per_store_night):.0%} of its store-nights would pass the current record of {busy["busiest_store_night"]}.
+
+## Every store count
+
+{table(shown, {"city": "City", "stores": "Night stores", "orders_per_store_night": "Orders per store-night", "value_all_kept": "Margin if all orders move", "lo": "95% low", "hi": "95% high", "value_half_kept": "If half move", "value_none_kept": "If none move", "after_refunds_all_kept": "After refunds, all move", "kept_to_break_even": "Must move to break even", "kept_to_break_even_after_refunds": "Same, after refunds", "kept_to_beat_four_stores": "Must move to beat 4 stores"})}
+
+- Mumbai: 3 stores beat 4 even if none of the closed store's orders move.
+- Bengaluru: 3 stores beat 4 if {pct(at[("Bengaluru", 3)].kept_to_beat_four_stores)} of them move.
+- Hyderabad and Gurugram: {pct(at[("Hyderabad", 2)].kept_to_break_even)} and {pct(at[("Gurugram", 2)].kept_to_break_even)} must move just to break even, so these are trials.
+- Even fewer stores look better on paper, but would average more orders than the busiest store-night on record ({busy["busiest_store_night"]}). The data cannot say whether a store could cope.
+
+## Trial and stop rule
+
+Run each change for 4 weeks. Go back, or close the city at night, if orders per open store fall below the after-refund break-even: about {fee["stop_hyderabad"]:.0f} a night in Hyderabad and {fee["stop_gurugram"]:.0f} in Gurugram. In Bengaluru and Mumbai, watch on-time as well.
+
+## Next experiment: the fee, not a minimum basket
+
+{table(r["baskets"], {"basket": "Basket (INR, paid fee)", "orders": "Orders", "share_pct": "Share %", "margin_before_store": "Margin before store cost"})}
+
+- Only baskets under Rs 150 lose money before store cost, and they are {r["baskets"].iloc[0]["share_pct"]:.0f}% of orders. A minimum basket would change little.
+- Test Rs 25 against Rs 35 in Bengaluru and Mumbai, with {fee["users_per_arm"]:,} users in each group for 8 weeks.
+- If no orders are lost, margin rises by Rs {fee["gain_per_user_if_no_orders_lost"]:.2f} per user. The test can reliably detect a change of Rs {fee["smallest_detectable_margin_change_per_user"]:.2f}.
+- The higher fee loses if it cuts orders by more than {fee["order_loss_that_cancels_gain"]:.0%}.
+
+## What could make this wrong
+
+- Delivery distance is not in the data. Fewer stores may mean longer trips, higher rider cost and later deliveries.
+- Rider cost per order is held at Rs 58. A busier store could need more riders.
+- Users who had free delivery may react badly to a new fee, unlike the control group, who never had it free.
+- The no-loyalty pattern comes from how orders were assigned to stores. Confirm with operations that any store can serve any customer in its city.
 """
 
 
@@ -70,6 +137,8 @@ def experiment_report(r) -> str:
     orders, last = f.loc["Night orders per user"], n["weeks_7_8"]
     rand = r["randomisation"].assign(p=lambda d: d["p"].map(p_text), p_holm=lambda d: d["p_holm"].map(p_text))
     effects = {name: r[name].assign(p=r[name]["p"].map(lambda p: p_text(float(p)))) for name in ("primary", "secondary")}
+    buyers = r["night_buyers"].assign(p=r["night_buyers"]["p"].map(lambda p: p_text(float(p))))
+    margin = r["weekly_margin"]
     effects["primary"]["p_holm"] = effects["primary"]["p_holm"].map(p_text)
     return f"""# Experiment readout: free night delivery
 
@@ -89,6 +158,12 @@ Account age differs by about 3 days and stays just significant after correction.
 {table(effects["primary"], EFFECT | {"p_holm": "p, corrected"})}
 
 The offer did not significantly change how many users order at night. Those who did order at night ordered more often. AOV compares orders placed after assignment, so read it as descriptive.
+
+## Frequency among people who order at night
+
+{table(buyers, EFFECT)}
+
+This compares only users who ordered at night. The offer could affect who they are, so treat it as descriptive.
 
 ## Why it loses money
 
@@ -112,6 +187,12 @@ To pay back, the offer needs a {e["lift_needed_to_pay_back"]:.0%} lift. Its best
 - The gap shrank by {-n["slope_difference"]["diff"]:.4f} orders per user each week (p {p_text(n["slope_difference"]["p"])}).
 - Only the free group moved. The control trend is flat (p = {n["own_trend"]["control"]["p"]:.2f}).
 - Weeks 7 and 8 together: {last["lift"]:.1%} lift ({last["lift_lo"]:.1%} to {last["lift_hi"]:.1%}). A small lasting lift is possible; one large enough to pay back is not.
+
+### Weekly margin effect
+
+{table(margin, {"week": "Week", "treatment": "Free", "control": "Control", "diff": "Margin difference per user", "lo": "95% low", "hi": "95% high"})}
+
+The offer lost money in every week. The loss per user grew from {-margin["diff"].iloc[0]:.2f} in week 1 to {-margin["diff"].iloc[-1]:.2f} in week 8, because the extra orders faded and the fee was still being given up.
 
 ## By city
 
@@ -154,7 +235,13 @@ def bonus_report(day, fc) -> str:
 
 {table(fc["forecast"], {"scenario": "Scenario", "city": "City", "orders": "Orders", "lo80": "80% low", "hi80": "80% high", "orders_per_store_night": "Orders per store-night", "margin": "Margin", "margin_lo80": "Margin 80% low", "margin_hi80": "Margin 80% high"})}
 
-Margin is after store cost and before refunds.
+Margin is after store cost and before refunds, with all 16 night stores open.
+
+### With the recommended store plan
+
+{table(fc["plan"], {"city": "City", "night_stores": "Night stores", "orders": "Orders", "lo80": "80% low", "hi80": "80% high", "orders_per_store_night": "Orders per store-night", "margin": "Margin", "margin_lo80": "Margin 80% low", "margin_hi80": "Margin 80% high"})}
+
+Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
@@ -172,11 +259,14 @@ Four starting points, each forecasting up to 4 weeks ahead using only earlier ni
 def run_all(con) -> dict:
     users = user_table(con)
     return {"economics": economics.run(con, users), "experiment": experiment.run(con, users),
-            "day_orders": day_orders.run(con, users), "forecast": forecast.run(con, users)}
+            "day_orders": day_orders.run(con, users), "forecast": forecast.run(con, users),
+            "stores": stores.run(con, users)}
 
 
 def write(results) -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
+    for old in TABLES.glob("*.csv"):  # generated files only, so a renamed table leaves nothing stale behind
+        old.unlink()
     scalars = {}
     for section, parts in results.items():
         for name, value in parts.items():
@@ -188,6 +278,7 @@ def write(results) -> None:
     rounded = json.loads(text, parse_float=lambda x: float(f"{float(x):.6g}"))
     (TABLES / "scalars.json").write_text(json.dumps(rounded, indent=1) + "\n")
     (REPORT / "unit_economics.md").write_text(economics_report(results["economics"]))
+    (REPORT / "decision.md").write_text(decision_report(results["stores"]))
     (REPORT / "experiment.md").write_text(experiment_report(results["experiment"]))
     (REPORT / "bonus.md").write_text(bonus_report(results["day_orders"], results["forecast"]))
 

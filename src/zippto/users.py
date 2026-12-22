@@ -7,6 +7,7 @@ WEEKS = range(1, 9)
 
 def user_table(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     weekly = ", ".join(f"count(*) FILTER (is_night AND week_no = {w + 8}) AS night_w{w}" for w in WEEKS)
+    weekly += ", " + ", ".join(f"sum(margin_before_store) FILTER (is_night AND week_no = {w + 8}) AS margin_w{w}" for w in WEEKS)
     df = con.execute(f"""
         WITH o AS (
             SELECT customer_id, {weekly},

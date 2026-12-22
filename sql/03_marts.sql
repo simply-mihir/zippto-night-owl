@@ -81,3 +81,25 @@ UNION ALL SELECT 'Non-standard city spelling', count(*) FILTER (raw_city <> city
 UNION ALL SELECT 'Refund rows (negative GMV)', count(*) FILTER (status = 'REFUNDED'), 'Strip -R and join to the parent order' FROM raw_orders
 UNION ALL SELECT 'Test orders', count(*) FILTER (is_test), 'Drop is_test rows' FROM raw_orders
 UNION ALL SELECT 'Cancelled orders', count(*) FILTER (status = 'CANCELLED'), 'Exclude from delivered metrics' FROM raw_orders;
+
+-- M1: what each mistake would have done to a real number.
+CREATE OR REPLACE TABLE dq_impact AS
+WITH delivered AS (SELECT * FROM orders_dedup WHERE status = 'DELIVERED' AND NOT is_test),
+raw_time AS (SELECT replace(rtrim(raw_created_at, 'Z'), 'T', ' ')::TIMESTAMP AS t FROM delivered),
+night AS (SELECT * FROM fct_orders WHERE is_night)
+SELECT 'Leave UTC times as they are' AS mistake, 'Night orders since launch' AS number_affected,
+       (SELECT count(*) FROM raw_time, params WHERE hour(t) < 4 AND t >= launch_date)::DOUBLE AS with_mistake, (SELECT count(*) FROM night)::DOUBLE AS correct
+UNION ALL SELECT 'Remove no duplicates', 'Delivered orders',
+       (SELECT count(*) FROM orders_normalised WHERE status = 'DELIVERED' AND NOT is_test), (SELECT count(*) FROM fct_orders)
+UNION ALL SELECT 'Remove only exact-copy duplicates', 'Delivered orders',
+       (SELECT count(*) FROM (SELECT DISTINCT * FROM raw_orders) WHERE status = 'DELIVERED' AND NOT is_test), (SELECT count(*) FROM fct_orders)
+UNION ALL SELECT 'Keep test orders', 'Delivered orders',
+       (SELECT count(*) FROM orders_dedup WHERE status = 'DELIVERED'), (SELECT count(*) FROM fct_orders)
+UNION ALL SELECT 'Count cancelled orders', 'Delivered orders',
+       (SELECT count(*) FROM orders_dedup WHERE status IN ('DELIVERED', 'CANCELLED') AND NOT is_test), (SELECT count(*) FROM fct_orders)
+UNION ALL SELECT 'Keep raw city spellings', 'Number of cities', (SELECT count(DISTINCT raw_city) FROM raw_orders), (SELECT count(DISTINCT city) FROM fct_orders)
+UNION ALL SELECT 'Join refunds without removing -R', 'Refunds matched to an order',
+       (SELECT count(*) FROM orders_dedup r JOIN fct_orders f USING (order_id) WHERE r.status = 'REFUNDED'), (SELECT count(*) FROM refunds)
+UNION ALL SELECT 'Date refunds by their own time', 'Night refund rate %',
+       (SELECT round((100 * (SELECT sum(refund_amount) FROM refunds, params WHERE hour(refunded_ist) < 4 AND refunded_ist >= launch_date) / sum(gmv))::DOUBLE, 2) FROM night),
+       (SELECT round((100 * sum(refund_amount) / sum(gmv))::DOUBLE, 2) FROM night);
