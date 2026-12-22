@@ -93,6 +93,7 @@ def dashboard() -> None:
         for metric in ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time"):
             st.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]), width="content")
     st.caption("Repeat rate is the share of customers in this selection with 2 or more orders. "
+               "On-time is judged against the promise, which is 15 minutes at night and 10 by day, so the two are not like for like. "
                + ("Margin is after night store cost and before refunds." if cost_included else
                   "Night store cost cannot be split between experiment groups, so margin is shown before it."))
 
@@ -169,6 +170,9 @@ def margin() -> None:
              "contribution_margin": "Margin", "refund_margin_leak": "Refund leakage"}
     st.dataframe(build_up[list(names)].rename(columns=names), hide_index=True, width="stretch", height=460, column_config={
         n: st.column_config.NumberColumn(format="localized" if n == "Orders" else "%.2f") for n in list(names.values())[2:]})
+    promo = scalars()["habit_promo"]
+    st.markdown(f"**NIGHT15 promo:** baskets are no bigger with it (₹{promo['basket_with']:.0f} against ₹{promo['basket_without']:.0f}). "
+                f"Ending it could save up to {m.rupees(promo['saving_if_no_orders_lost'])} over 8 weeks if no orders are lost, so test it first.")
     st.markdown("**Why a night order earns less than a day order**")
     plot(charts.waterfall(saved("economics_gap")), "gap")
 
@@ -197,10 +201,10 @@ def decision() -> None:
     options = saved("stores_options")
     today, best = options.iloc[0], options.iloc[-1]
     st.markdown("#### End free night delivery and run fewer night stores: 3 each in Bengaluru and Mumbai, and a trial of 2 each in Hyderabad and Gurugram.")
-    st.markdown(f"This turns an 8-week loss of {m.rupees(-today.value)} into a projected gain of **{m.rupees(best.value)}**, or {m.rupees(best.after_refunds)} after refunds, "
-                f"if the closed stores' orders move to the open ones. If only half of them move, the gain is {m.rupees(best.value_half_kept)}.")
+    st.markdown(f"Over 8 weeks and after refunds, this turns a loss of {m.rupees(-today.after_refunds)} into a projected gain of **{m.rupees(best.after_refunds_half_kept)}** if half the closed "
+                f"stores' orders move to the open ones, and **{m.rupees(best.after_refunds)}** if all of them do. Before refunds, as in the chart, the gain is {m.rupees(best.value_half_kept)} to {m.rupees(best.value)}.")
     st.markdown("**8-week night margin for each option (₹)**")
-    st.caption("Lines show 95% ranges. Only \"Today\" is what happened. The others assume everyone behaves like the control group, who paid ₹25.")
+    st.caption("Before refunds, with all closed stores' orders kept. Lines show 95% ranges. Only \"Today\" is what happened. The others assume everyone behaves like the control group, who paid ₹25.")
     plot(charts.options(options), "options")
     st.markdown("**Why fewer stores should work**")
     s = scalars()
@@ -249,6 +253,12 @@ def experiment() -> None:
     plot(charts.weekly_margin(saved("experiment_weekly_margin")), "weekly_margin")
     buyers = saved("experiment_night_buyers").iloc[0]
     st.markdown(f"Among people who ordered at night, free delivery users placed **{buyers.treatment:.2f}** orders each and control users **{buyers.control:.2f}**.")
+    st.markdown("**Did nights build a habit? Share of night buyers who ordered again, by weeks later**")
+    ba, early = s["habit_before_after"], s["habit_early_buyers"]
+    st.caption("A growing habit would climb and a fad would fall. The control line stays roughly flat, which points to a steady group of regulars.")
+    plot(charts.return_rates(saved("habit_return_rates")), "return_rates")
+    st.markdown(f"There is no clear sign that free delivery created more regulars: early buyers placed {early['treatment']:.2f} orders each in weeks 7 and 8 with it and {early['control']:.2f} without. "
+                f"Night orders look like extra business, because day orders held at about {ba['day_orders_per_week_after']:,.0f} a week, against {ba['day_orders_per_week_before']:,.0f} before launch.")
     st.markdown("**Main effects**")
     effects = main.reset_index().assign(p_holm=lambda d: d["p_holm"].map(lambda p: "<0.001" if p < 0.001 else f"{p:.2f}"))
     st.dataframe(effects[["metric", "treatment", "control", "diff", "lo", "hi", "p_holm"]].rename(columns={

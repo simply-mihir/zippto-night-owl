@@ -145,6 +145,7 @@ def test_store_planner_matches_the_analysis():
     best = options.iloc[-1]
     assert m.store_plan(base, PLAN, 1.0)["value"].sum() == pytest.approx(best["value"], abs=1)
     assert m.store_plan(base, PLAN, 0.5)["value"].sum() == pytest.approx(best["value_half_kept"], abs=1)
+    assert m.store_plan(base, PLAN, 0.5)["value_after_refunds"].sum() == pytest.approx(best["after_refunds_half_kept"], abs=1)
     assert m.store_plan(base, dict.fromkeys(PLAN, 0), 1.0)["value"].sum() == 0
     two = m.store_plan(base, dict.fromkeys(PLAN, 2), 0.0).set_index("city")["value"]
     expected = plans[plans["stores"].eq(2)].set_index("city")["value_none_kept"]

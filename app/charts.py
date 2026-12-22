@@ -150,6 +150,21 @@ def margin_heatmap(build_up: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def return_rates(table: pd.DataFrame) -> go.Figure:
+    names = {"Free": "Free delivery", "Control": "Control"}
+    fig = go.Figure()
+    for key, name in names.items():
+        part = table[table["group"].eq(key)]
+        fig.add_scatter(x=part["weeks_later"], y=100 * part["return_rate"], name=name, mode="lines+markers",
+                        line=dict(width=2, color=COLOURS[name]), marker=dict(size=8, line=dict(width=2, color=SURFACE)),
+                        hovertemplate="<b>%{y:.1f}%</b> " + name + "<extra></extra>")
+    _style(fig, height=280, legend=True)
+    fig.update_layout(hovermode="x unified")
+    fig.update_xaxes(showgrid=False, dtick=1, title="Weeks later")
+    fig.update_yaxes(range=[0, 50], ticksuffix="%")
+    return fig
+
+
 def options(table: pd.DataFrame) -> go.Figure:
     """8-week margin of each option, with 95% ranges."""
     t = table.iloc[::-1]
