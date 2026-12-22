@@ -158,3 +158,20 @@ def test_planner_in_the_app():
     assert not at.exception and values(at)["8-week night margin"] != before
     at.slider(key="plan_Bengaluru").set_value(1).run()
     assert not at.exception and at.warning
+
+
+def test_app_picks_up_new_result_files_without_a_restart(tmp_path):
+    """The live server keeps its cache when an update arrives, so old results must not outlive their file."""
+    import json, shutil
+    root = Path(APP).parents[1]
+    for folder in ("app", "report"):
+        shutil.copytree(root / folder, tmp_path / folder, ignore=shutil.ignore_patterns("__pycache__"))
+    scalars = tmp_path / "report" / "tables" / "scalars.json"
+    new = json.loads(scalars.read_text())
+    old = {k: v for k, v in new.items() if not k.startswith("stores_")}
+    scalars.write_text(json.dumps(old))
+    at = AppTest.from_file(str(tmp_path / "app" / "streamlit_app.py"), default_timeout=60).run()
+    assert at.exception  # the old file really is missing what the new page needs
+    scalars.write_text(json.dumps(new))
+    at.run()
+    assert not at.exception

@@ -15,25 +15,50 @@ TABLES = REPORT / "tables"
 st.set_page_config(page_title="Zippto Night Owl", page_icon=":material/dark_mode:", layout="wide")
 
 
-@st.cache_resource
-def connection():
+def version(*paths: Path) -> tuple:
+    """Changes when a file changes. The live server keeps its cache across updates, so every cache is keyed on this."""
+    return tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in paths)
+
+
+def data_version() -> tuple:
+    return version(*sorted(m.DATA.glob("*.parquet")))
+
+
+@st.cache_resource(max_entries=1)
+def _connection(key: tuple):
     return m.connect()
 
 
+def connection():
+    return _connection(data_version())
+
+
 @st.cache_data
-def saved(name: str) -> pd.DataFrame:
+def _saved(name: str, key: tuple) -> pd.DataFrame:
     return pd.read_csv(TABLES / f"{name}.csv")
 
 
+def saved(name: str) -> pd.DataFrame:
+    return _saved(name, version(TABLES / f"{name}.csv"))
+
+
 @st.cache_data
-def scalars() -> dict:
+def _scalars(key: tuple) -> dict:
     return json.loads((TABLES / "scalars.json").read_text())
 
 
+def scalars() -> dict:
+    return _scalars(version(TABLES / "scalars.json"))
+
+
 @st.cache_data
-def run(filters: m.Filters, by: str | None = None):
+def _run(filters: m.Filters, by: str | None, key: tuple):
     result = m.query(connection(), filters, by)
     return result.data, result.store_cost_included
+
+
+def run(filters: m.Filters, by: str | None = None):
+    return _run(filters, by, data_version())
 
 
 def plot(figure, key: str) -> None:
