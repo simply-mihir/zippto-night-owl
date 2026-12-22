@@ -1,6 +1,6 @@
 # Zippto Night Owl: solution plan
 
-Status: Days 1 and 2 are done, and the dashboard and chat are built but not deployed. The report and memo are not written yet. Final figures are in `report/`; the numbers below are the early estimates.
+Status: Days 1 and 2 are done, and the dashboard and chat are deployed (private until submission). The report and memo are not written yet. Final figures are in `report/`; the numbers below are the early estimates.
 
 ## 1. What the data says so far
 

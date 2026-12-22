@@ -64,8 +64,9 @@ def dashboard() -> None:
         return
     row = total.iloc[0]
     margin_name = "Margin per order" if cost_included else "Margin per order, before store cost"
-    for column, metric in zip(st.columns(6), ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time")):
-        column.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]))
+    with st.container(horizontal=True, gap="medium"):  # wraps on narrow screens instead of cutting numbers off
+        for metric in ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time"):
+            st.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]), width="content")
     st.caption("Repeat rate is the share of customers in this selection with 2 or more orders. "
                + ("Margin is after night store cost and before refunds." if cost_included else
                   "Night store cost cannot be split between experiment groups, so margin is shown before it."))
@@ -165,11 +166,11 @@ def experiment() -> None:
     main = saved("experiment_primary").set_index("metric")
     orders, conversion = main.loc["Night orders per user"], main.loc["Night conversion (share of users)"]
     st.markdown("#### Free delivery brought more night orders, but lost money, and the effect faded.")
-    a, b, c, d = st.columns(4)
-    a.metric("Lift in night orders per user", f"{orders.lift:+.1%}", help=f"95% range {orders.lift_lo:.1%} to {orders.lift_hi:.1%}")
-    b.metric("Change in night margin per user", m.rupees(money["net_per_user"]))
-    c.metric("Lift in weeks 7 and 8", f"{late['lift']:+.1%}", help=f"95% range {late['lift_lo']:.1%} to {late['lift_hi']:.1%}")
-    d.metric("Change in night conversion", f"{100 * conversion['diff']:+.2f} pts", help=f"Not significant, p = {conversion.p:.2f}")
+    tiles = st.container(horizontal=True, gap="medium")
+    tiles.metric("Lift in night orders per user", f"{orders.lift:+.1%}", width="content", help=f"95% range {orders.lift_lo:.1%} to {orders.lift_hi:.1%}")
+    tiles.metric("Change in night margin per user", width="content", value=m.rupees(money["net_per_user"]))
+    tiles.metric("Lift in weeks 7 and 8", f"{late['lift']:+.1%}", width="content", help=f"95% range {late['lift_lo']:.1%} to {late['lift_hi']:.1%}")
+    tiles.metric("Change in night conversion", f"{100 * conversion['diff']:+.2f} pts", width="content", help=f"Not significant, p = {conversion.p:.2f}")
     st.markdown("**Weekly lift in night orders per assigned user, free delivery versus control**")
     st.caption("Lines show 95% ranges. All 42,000 assigned users are counted, including those who never ordered at night.")
     plot(charts.lift(saved("experiment_weekly"), money["lift_needed_to_pay_back"]), "lift")

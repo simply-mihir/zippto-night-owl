@@ -11,7 +11,7 @@ Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo c
 - [Bonus](report/bonus.md): daytime ordering and the 4-week night forecast
 - [Plan](docs/PLAN.md) and [AI log](docs/AI_LOG.md)
 
-- Dashboard and "ask the data" chat: in `app/`, live link to be added after deployment
+- **[Live dashboard and "ask the data" chat](https://zippto-night-owl-mihir.streamlit.app)**
 
 Still to come: report and CFO memo.
 
