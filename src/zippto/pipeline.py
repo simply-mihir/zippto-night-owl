@@ -6,6 +6,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[2]
 RAW, SQL, REPORT = ROOT / "data" / "raw", ROOT / "sql", ROOT / "report"
 DB = ROOT / "data" / "zippto.duckdb"
+APP_DATA = ROOT / "app" / "data"
 
 
 def build(con: duckdb.DuckDBPyConnection, raw: Path = RAW) -> None:
@@ -41,10 +42,26 @@ def write_reports(con: duckdb.DuckDBPyConnection) -> None:
     con.execute("SELECT * FROM mart_unit_economics").df().round(2).to_csv(REPORT / "unit_economics.csv", index=False)
 
 
+def export_app_data(con: duckdb.DuckDBPyConnection) -> None:
+    """Write the small files the dashboard reads, so the live app needs no download or rebuild."""
+    APP_DATA.mkdir(parents=True, exist_ok=True)
+    queries = {
+        "orders": """SELECT order_id, customer_id, store_id, city, created_ist, week_no::UTINYINT AS week_no, hour_band,
+                is_night, experiment_group, gmv, discount, delivery_fee, refund_amount, is_on_time,
+                delivered_minutes::UTINYINT AS delivered_minutes, round(margin_before_store, 4) AS margin_before_store
+            FROM fct_orders ORDER BY created_ist, order_id""",
+        "store_nights": """SELECT store_id, city, night_date,
+                (date_diff('day', DATE '2026-08-03', night_date) // 7 + 1)::UTINYINT AS week_no, store_cost
+            FROM fct_store_nights ORDER BY night_date, store_id"""}
+    for name, query in queries.items():
+        con.execute(f"COPY ({query}) TO '{(APP_DATA / name).as_posix()}.parquet' (FORMAT parquet, COMPRESSION zstd)")
+
+
 def main() -> None:
     with duckdb.connect(str(DB)) as con:
         build(con)
         write_reports(con)
+        export_app_data(con)
         print(markdown_table(["step", "action", "removed", "remaining"], con.execute("SELECT * FROM dq_waterfall").fetchall()))
 
 

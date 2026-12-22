@@ -181,7 +181,7 @@ def write(results) -> None:
     for section, parts in results.items():
         for name, value in parts.items():
             if isinstance(value, pd.DataFrame):
-                value.to_csv(TABLES / f"{section}_{name}.csv", index=False, float_format="%.4f")
+                value.to_csv(TABLES / f"{section}_{name}.csv", index=False, float_format="%.6f")
             else:
                 scalars[f"{section}_{name}"] = value
     text = json.dumps(scalars, indent=1)
