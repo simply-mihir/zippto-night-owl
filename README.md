@@ -6,10 +6,12 @@ Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo c
 
 - [Answer table](report/answer_table.md): the 12 questions, each with its query
 - [Data quality](report/data_quality.md): issues, rows affected, fixes and the row waterfall
-- [Unit economics](report/unit_economics.csv): margin build-up per order by city and hour band
+- [Unit economics](report/unit_economics.md): why nights lose money, break-even and fee scenarios ([build-up by city and hour band](report/unit_economics.csv))
+- [Experiment readout](report/experiment.md): free delivery versus control
+- [Bonus](report/bonus.md): daytime ordering and the 4-week night forecast
 - [Plan](docs/PLAN.md) and [AI log](docs/AI_LOG.md)
 
-Still to come: experiment readout, forecast, dashboard, report and CFO memo.
+Still to come: dashboard, "ask the data" chat, report and CFO memo.
 
 ## Reproduce
 
@@ -28,6 +30,10 @@ PYTHONPATH=src .venv/bin/python -m zippto.pipeline
 ```
 
 ```bash
+PYTHONPATH=src .venv/bin/python -m zippto.analyse
+```
+
+```bash
 .venv/bin/python -m pytest
 ```
 
@@ -41,5 +47,6 @@ The download step checks the dataset's SHA-256. The tests recompute all 12 answe
 | `sql/02_clean.sql` | IST timestamps, canonical city, one row per order |
 | `sql/03_marts.sql` | Order fact, store-night fact, unit economics, data quality |
 | `sql/answers/` | One query per business question |
-| `src/zippto/` | Download and pipeline |
-| `tests/` | Data checks, answer checks, margin checks |
+| `src/zippto/` | Download, pipeline and analyses |
+| `report/tables/` | Analysis results as CSV and JSON |
+| `tests/` | Data checks, answer checks, margin checks, statistical checks |

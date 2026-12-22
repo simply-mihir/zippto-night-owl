@@ -1,6 +1,6 @@
 # Zippto Night Owl: solution plan
 
-Status: Day 1 is done (pipeline, cleaning, 12 answers, tests). The experiment, bonus, dashboard, report and memo are not built yet.
+Status: Days 1 and 2 are done (pipeline, 12 answers, unit economics, experiment, daytime ordering, forecast). The dashboard, chat, report and memo are not built yet. Final figures are in `report/`; the numbers below are the early estimates.
 
 ## 1. What the data says so far
 

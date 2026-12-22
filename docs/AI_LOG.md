@@ -4,11 +4,13 @@ Kept during the build as raw material for M7. Only things that actually happened
 
 ## Where AI helped
 - Profiled the raw files and found that duplicates cross the two source systems.
-- Wrote the SQL pipeline, the 12 queries and the tests.
+- Wrote the SQL pipeline, the 12 queries, the statistical analyses and the tests.
 
 ## How it was checked
 - The answers were computed in SQLite, then DuckDB, then pandas in the test suite. All three agree.
 - The row waterfall must reconcile at every step, or the tests fail.
+- The experiment method is run on 1,000 random reshuffles of the groups. It should flag about 5% of them, and does.
+- The forecast model is checked on simulated data where the true answer is known.
 - A test removes one store-night's orders and confirms its Rs 2,300 cost is still charged.
 
 ## Where AI was wrong
@@ -16,7 +18,12 @@ Kept during the build as raw material for M7. Only things that actually happened
 |---|---|---|---|
 | Profiling | A query used a `night` column that did not exist on that table, and the script stopped before the later checks | The run failed with an error | Reran the missed checks |
 | Pipeline | The SQL loader treated the `$` in the regex `-R$` as a template placeholder | The first build failed | Plain text replacement of `${raw}` |
+| **Forecast (use this one)** | The forecast said Bengaluru would lose about Rs 77,000 over 4 weeks if everyone paid the fee. The correct figure is a gain of about Rs 33,000. The code asked pandas for columns `[False, True]`, meaning control and free. Pandas read that as a filter mask and returned only the free column, so every scenario used the free-delivery margin (about Rs 38 per order) instead of the paid margin (about Rs 62). | No error was raised. The result contradicted the separate margin analysis, which had Bengaluru making money at the paid fee | Margins are now picked by name, a shape check guards the function, and `tests/test_analyses.py` ties the forecast margin to the margin analysis |
 
-Both were loud errors. Quiet mistakes in reasoning matter more and will be added if they come up.
+The forecast bug matters most: it ran cleanly, looked plausible, and would have reversed the recommendation for Bengaluru.
+
+## Judgement calls worth explaining
+- Account age differs slightly between the experiment groups (p = 0.04 after correction). The first write-up plan called the groups balanced. The report now shows the difference and an adjusted estimate.
+- The chosen forecast model is not the most accurate in the backtest. The report says so, and says why it is used.
 
 Limit: the same AI wrote all three calculations, so they catch coding slips, not a shared misreading of a definition. The definitions still need a human check against `questions.md`.
