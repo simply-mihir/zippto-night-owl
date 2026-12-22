@@ -46,3 +46,8 @@ def test_joins_keep_grain_and_leave_no_gaps(con):
     assert one(con, "SELECT count(*) FROM fct_orders WHERE rider_cost IS NULL OR experiment_group IS NULL OR city IS NULL") == 0
     assert con.execute("SELECT min(order_date) = any_value(period_start) AND max(order_date) = any_value(period_end) "
                        "FROM fct_orders, params").fetchone()[0]
+
+
+def test_no_issue_survives_cleaning_and_extra_checks_find_nothing(con):
+    assert con.execute("SELECT min(rows_before) > 0, max(rows_after) FROM dq_issues").fetchone() == (True, 0)
+    assert con.execute("SELECT count(*), sum(rows_found) FROM dq_checks").fetchone() == (10, 0)

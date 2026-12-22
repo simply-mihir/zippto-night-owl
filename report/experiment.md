@@ -93,6 +93,24 @@ To pay back, the offer needs a 66% lift. Its best week reached 37%. Over 8 weeks
 
 The offer lost money in every week. The loss per user grew from 0.77 in week 1 to 2.17 in week 8, because the extra orders faded and the fee was still being given up.
 
+## Did nights build a habit?
+
+**There is a steady group of night regulars, and no clear sign that free delivery enlarged it.**
+
+| Weeks later | Control: ordered again | Free: ordered again |
+| --- | --- | --- |
+| 1 | 30.9% | 33.4% |
+| 2 | 30.6% | 33.3% |
+| 3 | 30.6% | 32.7% |
+| 4 | 30.8% | 32.1% |
+| 5 | 31.4% | 32.0% |
+| 6 | 31.7% | 31.7% |
+| 7 | 33.5% | 30.5% |
+
+- Of control users who ordered in one night-week, 31% to 34% ordered again in any later week. The rate stays roughly flat. A growing habit would climb and a fad would fall.
+- Users who started in weeks 1 or 2 placed 0.77 orders each in weeks 7 and 8 with free delivery and 0.76 without (difference +0.006, -0.042 to 0.053). This compares users who chose to order, so it supports the weekly result above but does not prove it alone.
+- Night orders look like extra business. Day orders ran at 17,907 a week before launch and 18,048 after, with 3,668 night orders on top. This is before against after with no comparison group, so it is not proof.
+
 ## By city
 
 | City | Free | Control | Difference | 95% low | 95% high | Lift |
@@ -108,12 +126,12 @@ The cities do not differ significantly from each other (p = 0.32), so do not rea
 
 | Metric | Method | Difference | 95% low | 95% high |
 | --- | --- | --- | --- | --- |
-| night_orders | Difference in means | 0.0966 | 0.0670 | 0.1262 |
-| night_orders | User bootstrap | 0.0962 | 0.0673 | 0.1267 |
-| night_orders | Covariate adjusted | 0.0968 | 0.0672 | 0.1264 |
-| night_margin | Difference in means | -12.48 | -14.16 | -10.80 |
-| night_margin | User bootstrap | -12.50 | -14.20 | -10.82 |
-| night_margin | Covariate adjusted | -12.48 | -14.16 | -10.80 |
+| Night orders per user | Difference in means | 0.0966 | 0.0670 | 0.1262 |
+| Night orders per user | User bootstrap | 0.0962 | 0.0673 | 0.1267 |
+| Night orders per user | Covariate adjusted | 0.0968 | 0.0672 | 0.1264 |
+| Night margin per user (Rs) | Difference in means | -12.48 | -14.16 | -10.80 |
+| Night margin per user (Rs) | User bootstrap | -12.50 | -14.20 | -10.82 |
+| Night margin per user (Rs) | Covariate adjusted | -12.48 | -14.16 | -10.80 |
 
 The smallest lift this test could reliably detect (80% power) is 6.5% over the 8 weeks.
 

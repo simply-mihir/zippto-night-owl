@@ -5,7 +5,7 @@ import duckdb
 import pandas as pd
 from scipy.stats import poisson
 
-from zippto import day_orders, economics, experiment, forecast, stores
+from zippto import day_orders, economics, experiment, forecast, habit, stores
 from zippto.pipeline import REPORT, build, markdown_table
 from zippto.users import user_table
 
@@ -32,7 +32,7 @@ def p_text(p: float) -> str:
 EFFECT = {"metric": "Metric", "treatment": "Free", "control": "Control", "diff": "Difference", "lo": "95% low", "hi": "95% high", "p": "p"}
 
 
-def economics_report(r) -> str:
+def economics_report(r, promo) -> str:
     s = r["scenarios"]
     paid = s[s["scenario"].eq(forecast.FEE_PAID)].set_index("city")
     b, m = paid.loc["Bengaluru"], paid.loc["Mumbai"]
@@ -43,11 +43,11 @@ def economics_report(r) -> str:
 
 ## From day margin to night margin
 
-{table(r["gap"], {"step": "Step", "inr_per_order": "INR per order"})}
+{table(r["gap"].assign(inr_per_order=r["gap"]["inr_per_order"].map("{:+.2f}".format)), {"step": "Step", "inr_per_order": "INR per order"})}
 
 ## Store-nights that covered their own cost
 
-{table(r["store_nights"], {"city": "City", "store_nights": "Store-nights", "avg_orders": "Average orders", "profitable_nights": "Profitable", "profitable_pct": "Profitable %", "total_margin": "8-week margin"})}
+{table(r["store_nights"].assign(profitable_pct=r["store_nights"]["profitable_pct"].map("{:.1f}".format)), {"city": "City", "store_nights": "Store-nights", "avg_orders": "Average orders", "profitable_nights": "Profitable", "profitable_pct": "Profitable %", "total_margin": "8-week margin"})}
 
 ## If one fee policy applied to everyone
 
@@ -57,6 +57,12 @@ def economics_report(r) -> str:
 - Mumbai is too close to call: {m.margin_per_order:+.2f} ({m.lo:.2f} to {m.hi:.2f}). It leans to a loss after refunds ({m.after_refunds:+.2f}).
 - Gurugram and Hyderabad lose money under either policy.
 - Assumption: users who had free delivery would behave like the control group once charged.
+
+## The NIGHT15 promo
+
+- {promo["share_of_orders"]:.0%} of paid night orders use it. Their baskets are no bigger: Rs {promo["basket_with"]:.0f} against Rs {promo["basket_without"]:.0f} (95% range of the difference {promo["basket_diff_lo"]:.0f} to {promo["basket_diff_hi"]:.0f}).
+- Ending it would save up to Rs {promo["saving_if_no_orders_lost"]:,.0f} over 8 weeks if everyone pays the fee and no orders are lost. The saving is gone if {promo["promo_order_loss_that_cancels_saving"]:.0%} of promo orders disappear.
+- Promo use was not random, so test it before ending it. It is not counted in the plan's value.
 
 The fix for this fixed cost is fewer stores, not fewer cities: see [the decision](decision.md).
 
@@ -85,11 +91,11 @@ def decision_report(r) -> str:
 {HEADER}
 **End free night delivery and serve the same demand from fewer night stores.** Run 3 stores each in Bengaluru and Mumbai now. Trial 2 each in Hyderabad and Gurugram, with a stop rule.
 
-That turns an 8-week loss of {-today.value:,.0f} into a projected gain of {best.value:,.0f} ({best.lo:,.0f} to {best.hi:,.0f}), or {best.after_refunds:,.0f} after refunds, if the closed stores' orders move to the open ones.
+Over 8 weeks and after refunds, that turns a loss of {-today.after_refunds:,.0f} into a projected gain of {best.after_refunds_half_kept:,.0f} if half the closed stores' orders move to the open ones, and {best.after_refunds:,.0f} if all do. Before refunds, the measure used in question 6, the range is {best.value_half_kept:,.0f} to {best.value:,.0f}.
 
 ## What each option is worth over 8 weeks
 
-{table(r["options"], {"option": "Option", "night_stores": "Night stores", "value": "Margin", "lo": "95% low", "hi": "95% high", "value_half_kept": "If half the closed stores' orders are lost", "after_refunds": "After refunds"})}
+{table(r["options"], {"option": "Option", "night_stores": "Night stores", "value": "Margin", "lo": "95% low", "hi": "95% high", "value_half_kept": "If half the closed stores' orders are lost", "after_refunds": "After refunds", "after_refunds_half_kept": "After refunds, half lost"})}
 
 Only the first row is what happened. The others assume everyone behaves like the control group, which paid Rs 25. The ranges cover sampling error, not that assumption.
 
@@ -132,13 +138,17 @@ Run each change for 4 weeks. Go back, or close the city at night, if orders per 
 """
 
 
-def experiment_report(r) -> str:
+def experiment_report(r, h) -> str:
     e, n, f = r["economics"], r["novelty"], r["primary"].set_index("metric")
     orders, last = f.loc["Night orders per user"], n["weeks_7_8"]
     rand = r["randomisation"].assign(p=lambda d: d["p"].map(p_text), p_holm=lambda d: d["p_holm"].map(p_text))
     effects = {name: r[name].assign(p=r[name]["p"].map(lambda p: p_text(float(p)))) for name in ("primary", "secondary")}
     buyers = r["night_buyers"].assign(p=r["night_buyers"]["p"].map(lambda p: p_text(float(p))))
     margin = r["weekly_margin"]
+    returns = h["return_rates"].pivot(index="weeks_later", columns="group", values="return_rate").map("{:.1%}".format).reset_index()
+    ctl = h["return_rates"].query("group == 'Control'")["return_rate"]
+    early, ba = h["early_buyers"], h["before_after"]
+    checks = r["robustness"].replace({"metric": {"night_orders": "Night orders per user", "night_margin": "Night margin per user (Rs)"}})
     effects["primary"]["p_holm"] = effects["primary"]["p_holm"].map(p_text)
     return f"""# Experiment readout: free night delivery
 
@@ -194,6 +204,16 @@ To pay back, the offer needs a {e["lift_needed_to_pay_back"]:.0%} lift. Its best
 
 The offer lost money in every week. The loss per user grew from {-margin["diff"].iloc[0]:.2f} in week 1 to {-margin["diff"].iloc[-1]:.2f} in week 8, because the extra orders faded and the fee was still being given up.
 
+## Did nights build a habit?
+
+**There is a steady group of night regulars, and no clear sign that free delivery enlarged it.**
+
+{table(returns, {"weeks_later": "Weeks later", "Control": "Control: ordered again", "Free": "Free: ordered again"})}
+
+- Of control users who ordered in one night-week, {ctl.min():.0%} to {ctl.max():.0%} ordered again in any later week. The rate stays roughly flat. A growing habit would climb and a fad would fall.
+- Users who started in weeks 1 or 2 placed {early["treatment"]:.2f} orders each in weeks 7 and 8 with free delivery and {early["control"]:.2f} without (difference {early["diff"]:+.3f}, {early["lo"]:.3f} to {early["hi"]:.3f}). This compares users who chose to order, so it supports the weekly result above but does not prove it alone.
+- Night orders look like extra business. Day orders ran at {ba["day_orders_per_week_before"]:,.0f} a week before launch and {ba["day_orders_per_week_after"]:,.0f} after, with {ba["night_orders_per_week"]:,.0f} night orders on top. This is before against after with no comparison group, so it is not proof.
+
 ## By city
 
 {table(r["by_city"], {"city": "City", "treatment": "Free", "control": "Control", "diff": "Difference", "lo": "95% low", "hi": "95% high", "lift": "Lift"})}
@@ -202,7 +222,7 @@ The cities do not differ significantly from each other (p = {r["city_heterogenei
 
 ## Robustness
 
-{table(r["robustness"], {"metric": "Metric", "method": "Method", "diff": "Difference", "lo": "95% low", "hi": "95% high"})}
+{table(checks, {"metric": "Metric", "method": "Method", "diff": "Difference", "lo": "95% low", "hi": "95% high"})}
 
 The smallest lift this test could reliably detect (80% power) is {r["minimum_detectable_lift"]:.1%} over the 8 weeks.
 
@@ -260,7 +280,7 @@ def run_all(con) -> dict:
     users = user_table(con)
     return {"economics": economics.run(con, users), "experiment": experiment.run(con, users),
             "day_orders": day_orders.run(con, users), "forecast": forecast.run(con, users),
-            "stores": stores.run(con, users)}
+            "stores": stores.run(con, users), "habit": habit.run(con, users)}
 
 
 def write(results) -> None:
@@ -271,15 +291,15 @@ def write(results) -> None:
     for section, parts in results.items():
         for name, value in parts.items():
             if isinstance(value, pd.DataFrame):
-                value.to_csv(TABLES / f"{section}_{name}.csv", index=False, float_format="%.6f")
+                value.to_csv(TABLES / f"{section}_{name}.csv", index=False, float_format="%.8f")
             else:
                 scalars[f"{section}_{name}"] = value
     text = json.dumps(scalars, indent=1)
-    rounded = json.loads(text, parse_float=lambda x: float(f"{float(x):.6g}"))
+    rounded = json.loads(text, parse_float=lambda x: float(f"{float(x):.9g}"))
     (TABLES / "scalars.json").write_text(json.dumps(rounded, indent=1) + "\n")
-    (REPORT / "unit_economics.md").write_text(economics_report(results["economics"]))
+    (REPORT / "unit_economics.md").write_text(economics_report(results["economics"], results["habit"]["promo"]))
     (REPORT / "decision.md").write_text(decision_report(results["stores"]))
-    (REPORT / "experiment.md").write_text(experiment_report(results["experiment"]))
+    (REPORT / "experiment.md").write_text(experiment_report(results["experiment"], results["habit"]))
     (REPORT / "bonus.md").write_text(bonus_report(results["day_orders"], results["forecast"]))
 
 

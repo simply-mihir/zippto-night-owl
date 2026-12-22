@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from scipy import stats as sps
 
-from zippto import day_orders, economics, experiment, forecast, stores
+from zippto import day_orders, economics, experiment, forecast, habit, stores
 from zippto.pipeline import RAW, answer
 from zippto.stats import bootstrap_sums, mean_difference
 from zippto.users import user_table
@@ -151,3 +151,41 @@ def test_store_evidence_matches_independent_pandas(con, users, clean):
 
 def test_weekly_margin_effects_add_up_to_the_total(users):
     assert experiment.weekly_margin(users)["diff"].sum() == pytest.approx(experiment.economics(users)["net_per_user"])
+
+
+def test_return_rates_match_independent_pandas(users, clean):
+    groups = pd.read_csv(RAW / "experiment_assignment.csv").set_index("customer_id")["experiment_group"]
+    night = clean[clean["post"] & clean["night"]]
+    week = (night["ist"].dt.normalize() - pd.Timestamp("2026-09-28")).dt.days // 7
+    active = pd.crosstab(night["customer_id"], week).gt(0)
+    ours = habit.return_rates(users).set_index(["group", "weeks_later"])["return_rate"]
+    for name, label in (("Free", "free_delivery"), ("Control", "control")):
+        arm = active[active.index.map(groups) == label]
+        for gap in range(1, 8):
+            pairs = [(arm[w], arm[w + gap]) for w in range(8 - gap)]
+            expected = sum((a & b).sum() for a, b in pairs) / sum(a.sum() for a, _ in pairs)
+            assert ours[name, gap] == pytest.approx(expected)
+
+
+def test_return_rate_tells_regulars_from_a_growing_habit():
+    """On simulated users the measure must stay flat for stable regulars and climb when ordering grows."""
+    rng = np.random.default_rng(5)
+    regular = rng.random(20000) < 0.3
+    def simulate(rate_by_week):
+        frame = pd.DataFrame({f"night_w{w}": (regular & (rng.random(20000) < rate)).astype(float) for w, rate in enumerate(rate_by_week, 1)})
+        rates = habit.return_rates(frame.assign(free=np.arange(20000) % 2 == 0)).query("group == 'Control'")["return_rate"].to_numpy()
+        return rates[-1] - rates[0]
+    assert abs(simulate([0.3] * 8)) < 0.04
+    assert simulate(np.linspace(0.1, 0.6, 8)) > 0.15
+
+
+def test_before_after_and_promo_match_direct_calculation(con, users, clean):
+    ba, promo = habit.before_after(con, users), habit.promo(con, users)
+    day = clean[~clean["night"]]
+    assert ba["day_orders_per_week_before"] == (~day["post"]).sum() / 8 and ba["day_orders_per_week_after"] == day["post"].sum() / 8
+    groups = pd.read_csv(RAW / "experiment_assignment.csv").set_index("customer_id")["experiment_group"]
+    paid = clean[clean["post"] & clean["night"] & clean["customer_id"].map(groups).eq("control")]
+    used = paid["promo_code"].notna()
+    assert (promo["basket_with"], promo["basket_without"]) == pytest.approx((paid[used]["gmv"].mean(), paid[~used]["gmv"].mean()))
+    saving = 0.22 * paid["discount"].sum() * 42000 / groups.eq("control").sum()
+    assert promo["saving_if_no_orders_lost"] == pytest.approx(saving)

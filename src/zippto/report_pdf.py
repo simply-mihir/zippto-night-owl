@@ -1,0 +1,413 @@
+"""Build report/cfo_memo.pdf and report/zippto_report.pdf from the saved results: python -m zippto.report_pdf"""
+import io
+import json
+import textwrap
+from pathlib import Path
+
+import duckdb
+import matplotlib
+import pandas as pd
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from zippto.analyse import TABLES
+from zippto.pipeline import REPORT, SQL, answer, build, summary
+from zippto.stores import PLAN, plan_value
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+LIVE, REPO = "https://zippto-night-owl-mihir.streamlit.app", "https://github.com/simply-mihir/zippto-night-owl"
+INK, MUTED, GRID, BLUE, ORANGE = "#191919", "#666666", "#e6e6e6", "#257de0", "#f47230"
+WIDTH = A4[0] - 36 * mm - 12  # the page frame pads 6 points on each side
+plt.rcParams.update({"font.family": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 9, "text.color": INK, "axes.edgecolor": GRID,
+                     "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True})
+
+BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=9.5, leading=13.5, textColor=INK, spaceAfter=5)
+STYLES = {"title": ParagraphStyle("title", parent=BODY, fontName="Helvetica-Bold", fontSize=20, leading=25, spaceAfter=6),
+          "h1": ParagraphStyle("h1", parent=BODY, fontName="Helvetica-Bold", fontSize=14.5, leading=19, spaceBefore=12, spaceAfter=5),
+          "h2": ParagraphStyle("h2", parent=BODY, fontName="Helvetica-Bold", fontSize=10.5, leading=14, spaceBefore=7, spaceAfter=3),
+          "small": ParagraphStyle("small", parent=BODY, fontSize=8, leading=11, textColor=MUTED),
+          "bullet": ParagraphStyle("bullet", parent=BODY, leftIndent=11, bulletIndent=1, spaceAfter=3),
+          "cell": ParagraphStyle("cell", parent=BODY, fontSize=8, leading=10.2, spaceAfter=0),
+          "head": ParagraphStyle("head", parent=BODY, fontName="Helvetica-Bold", fontSize=8, leading=10.2, spaceAfter=0),
+          "code": ParagraphStyle("code", fontName="Courier", fontSize=6.6, leading=8.4, textColor=INK, spaceAfter=7)}
+for _name in ("cell", "head"):
+    STYLES[_name + "_r"] = ParagraphStyle(_name + "_r", parent=STYLES[_name], alignment=TA_RIGHT)
+
+
+def p(text, style=None):
+    return Paragraph(text, STYLES[style] if style else BODY)
+
+
+def bullets(*items):
+    return [Paragraph(item, STYLES["bullet"], bulletText="\u2022") for item in items]
+
+
+def rs(value: float, sign: bool = False) -> str:
+    size = abs(value)
+    text = f"Rs {size / 1e5:.2f} lakh" if size >= 1e5 else f"Rs {size:,.0f}" if size >= 1000 else f"Rs {size:.2f}"
+    return ("-" if value < 0 else "+" if sign else "") + text.replace(" ", "\u00a0")
+
+
+def grid(header, rows, widths, left=1):
+    """`left` columns are left-aligned text, the rest are right-aligned numbers."""
+    side = lambda i, name: STYLES[name if i < left else name + "_r"]
+    data = [[Paragraph(str(h), side(i, "head")) for i, h in enumerate(header)]]
+    data += [[Paragraph(str(c), side(i, "cell")) for i, c in enumerate(row)] for row in rows]
+    table = Table(data, colWidths=[w * WIDTH for w in widths], repeatRows=1)
+    table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.HexColor(INK)),
+                               ("LINEBELOW", (0, 1), (-1, -1), 0.4, colors.HexColor(GRID)), ("TOPPADDING", (0, 0), (-1, -1), 2.6),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6), ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3)]))
+    return [table, Spacer(1, 6)]
+
+
+def figure(fig):
+    buffer = io.BytesIO()
+    fig.savefig(buffer, dpi=200, bbox_inches="tight")
+    ratio = fig.get_size_inches()[1] / fig.get_size_inches()[0]
+    plt.close(fig)
+    buffer.seek(0)
+    image = Image(buffer)
+    image.drawWidth, image.drawHeight = WIDTH, WIDTH * image.imageHeight / image.imageWidth if image.imageWidth else WIDTH * ratio
+    return image
+
+
+class Data:
+    """Everything the documents quote, read from the files the analyses wrote."""
+    def __init__(self, con):
+        self.s = json.loads((TABLES / "scalars.json").read_text())
+        self.t = {f.stem: pd.read_csv(f) for f in TABLES.glob("*.csv")}
+        self.answers = {n: answer(con, n)[1] for n in range(1, 13)}
+        self.dq = {name: con.execute(f"SELECT * FROM {name}").fetchall() for name in ("dq_waterfall", "dq_issues", "dq_impact", "dq_checks")}
+        self.primary = self.t["experiment_primary"].set_index("metric")
+        self.orders = self.primary.loc["Night orders per user"]
+        self.options = self.t["stores_options"].set_index("option")
+        self.today, self.plan = self.t["stores_options"].iloc[0], self.t["stores_options"].iloc[-1]
+        self.start = self.options.loc["Bengaluru and Mumbai only, 3 stores each"]
+        gap = self.t["economics_gap"].set_index("step")["inr_per_order"]
+        self.gap, self.store_cost = gap, -gap["Night store cost"]
+        self.before_store = gap["Night margin per order"] + self.store_cost
+        base = self.t["stores_city_base"].set_index("city")
+        self.city_plan = [(c, n, float(plan_value(base.loc[c, "margin_after_refunds"], 4, 1)), float(plan_value(base.loc[c, "margin_after_refunds"], n, 0.5)),
+                           float(plan_value(base.loc[c, "margin_after_refunds"], n, 1))) for c, n in PLAN.items()]
+        self.kept = self.t["stores_plans"].set_index(["city", "stores"])["kept_to_break_even_after_refunds"]
+
+
+# ---------------------------------------------------------------- charts
+def chart_options(d):
+    t = d.t["stores_options"].iloc[::-1].reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(7.2, 2.5))
+    for i, r in t.iterrows():
+        half = r["after_refunds_half_kept"]
+        if pd.notna(half):
+            ax.plot([half, r["after_refunds"]], [i, i], color=BLUE, lw=2, zorder=2)
+            ax.plot(half, i, "o", ms=6, mfc="white", mec=BLUE, mew=1.6, zorder=3)
+        ax.plot(r["after_refunds"], i, "o", ms=7, color=BLUE, zorder=3)
+        ax.annotate(rs(r["after_refunds"]), (r["after_refunds"], i), xytext=(8, 0), textcoords="offset points", va="center", fontsize=8.5)
+    ax.axvline(0, color=MUTED, lw=0.9)
+    ax.set_yticks(range(len(t)), t["option"], color=INK)
+    ax.set_xlim(-800000, 480000)
+    ax.xaxis.set_major_formatter(lambda x, _: f"{x / 1e5:.0f}")
+    ax.set_xlabel("8-week night margin after refunds, Rs lakh. Filled: all closed stores' orders move. Hollow: half move.")
+    ax.grid(axis="y", visible=False)
+    return figure(fig)
+
+
+def chart_gap(d):
+    steps, total = list(d.gap.items()), 0.0
+    fig, ax = plt.subplots(figsize=(7.2, 2.5))
+    for i, (name, value) in enumerate(steps):
+        ends = i in (0, len(steps) - 1)
+        low, high = (min(0, value), max(0, value)) if ends else (min(total, total + value), max(total, total + value))
+        ax.bar(i, high - low, bottom=low, width=0.58, color=BLUE if ends or value > 0 else ORANGE)
+        ax.annotate(f"{value:.2f}" if ends else f"{value:+.2f}", (i, high), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8.5)
+        total = value if ends else total + value
+    ax.axhline(0, color=MUTED, lw=0.9)
+    ax.set_xticks(range(len(steps)), [textwrap.fill(n, 13) for n, _ in steps], color=INK, fontsize=8)
+    ax.set_ylabel("Rs per order")
+    ax.set_ylim(-35, 112)
+    ax.grid(axis="x", visible=False)
+    return figure(fig)
+
+
+def chart_experiment(d):
+    w, r = d.t["experiment_weekly"], d.t["habit_return_rates"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw={"wspace": 0.28})
+    lift = 100 * w["lift"]
+    a.errorbar(w["week"], lift, yerr=[lift - 100 * w["lift_lo"], 100 * w["lift_hi"] - lift], color=BLUE, lw=1.8, marker="o", ms=5, elinewidth=1.4)
+    need = 100 * d.s["experiment_economics"]["lift_needed_to_pay_back"]
+    a.axhline(need, color=MUTED, ls="--", lw=1)
+    a.annotate(f"Needed to pay back: {need:.0f}%", (8, need), xytext=(0, 4), textcoords="offset points", ha="right", fontsize=8)
+    a.axhline(0, color=MUTED, lw=0.9)
+    a.set(ylim=(-12, 78), xlabel="Week since launch")
+    a.set_title("Lift in night orders per user, 95% range", loc="left", fontsize=9, fontweight="bold")
+    for group, colour, name in (("Free", BLUE, "Free delivery"), ("Control", ORANGE, "Control")):
+        part = r[r["group"].eq(group)]
+        b.plot(part["weeks_later"], 100 * part["return_rate"], color=colour, marker="o", ms=5, lw=1.8, label=name)
+    b.set(ylim=(0, 50), xlabel="Weeks later")
+    b.set_title("Night buyers who ordered again", loc="left", fontsize=9, fontweight="bold")
+    b.legend(frameon=False, fontsize=8, loc="lower right")
+    for ax in (a, b):
+        ax.yaxis.set_major_formatter(lambda x, _: f"{x:.0f}%")
+        ax.grid(axis="x", visible=False)
+    return figure(fig)
+
+
+def chart_forecast(d, con):
+    f = d.t["forecast_forecast_nightly"]
+    f = f[f["scenario"].eq("Everyone pays Rs 25")].assign(date=lambda x: pd.to_datetime(x["date"]))
+    past = con.execute("SELECT city, order_date AS date, count(*) AS orders FROM fct_orders WHERE is_night GROUP BY ALL ORDER BY date").df()
+    low, high = (next(c for c in f.columns if c.startswith(k)) for k in ("lo", "hi"))
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 1.9), sharey=True)
+    for ax, city in zip(axes, PLAN):
+        a, b = past[past["city"].eq(city)], f[f["city"].eq(city)]
+        ax.plot(a["date"], a["orders"], color=MUTED, lw=0.9)
+        ax.fill_between(b["date"], b[low], b[high], color=BLUE, alpha=0.2, lw=0)
+        ax.plot(b["date"], b["orders"], color=BLUE, lw=1.6)
+        ax.set_title(city, loc="left", fontsize=9, fontweight="bold")
+        ax.set_xticks(pd.to_datetime(["2026-10-01", "2026-12-01"]), ["Oct", "Dec"])
+        ax.set_ylim(0, None)
+    axes[0].set_ylabel("Night orders")
+    return figure(fig)
+
+
+# ---------------------------------------------------------------- content
+def memo(d) -> list:
+    o, late, money = d.orders, d.s["experiment_novelty"]["weeks_7_8"], d.s["experiment_economics"]
+    shut, fee = d.s["stores_closed_store_users"], d.s["stores_fee_test"]
+    return [
+        p("Midnight delivery: keep it, charge for it, and run fewer stores", "title"),
+        p("To: CFO, Zippto. Covers 28 September to 22 November 2026 (8 weeks of night delivery).", "small"),
+        p("<b>Decision.</b> End free night delivery now. Run 3 night stores instead of 4 in Bengaluru and in Mumbai. Trial 2 instead of 4 in Hyderabad "
+          "and in Gurugram for 4 weeks, and close nights there if the trial misses its target."),
+        p(f"<b>What it is worth.</b> Nights lost {rs(-d.today.after_refunds)} over 8 weeks after refunds. The plan is projected to earn "
+          f"{rs(d.plan.after_refunds_half_kept)} if half the closed stores' orders move to the open ones, and {rs(d.plan.after_refunds)} if all of them do."),
+        p("Three pieces of evidence", "h2"),
+        p(f"<b>1. Free delivery does not pay.</b> In a test on 42,000 users it raised night orders by {o.lift:.1%} (95% range {o.lift_lo:.1%} to {o.lift_hi:.1%}) "
+          f"but cut night margin by {rs(-money['net_per_user'])} per user, about {rs(money['cost_over_8_weeks'])} in total. It needed a {money['lift_needed_to_pay_back']:.0%} lift "
+          f"to break even. By weeks 7 and 8 the lift was {late['lift']:.1%} ({late['lift_lo']:.1%} to {late['lift_hi']:.1%})."),
+        p(f"<b>2. The store cost causes the loss, not the orders.</b> A night order earns {rs(d.before_store)} before store cost. Spreading Rs 2,300 per store per night "
+          f"over too few orders costs {rs(d.store_cost)} an order, so each one loses {rs(-d.gap['Night margin per order'])}. A day order makes {rs(d.gap['Day margin per order'])}."),
+        p(f"<b>3. Fewer stores should keep most of the orders.</b> Customers return to the same night store only about 25% of the time, which is what chance gives with 4 stores. "
+          f"Users whose usual daytime store is shut at night order as often at night as the rest ({shut['treatment']:.2f} against {shut['control']:.2f} orders each)."),
+        *grid(["City", "Night stores", "Keep 4 stores", "Plan, if half the orders move", "Plan, if all move"],
+              [(c, f"4 to {n}{'' if n == 3 else ' (trial)'}", rs(a), rs(b, True), rs(e, True)) for c, n, a, b, e in d.city_plan], [0.18, 0.19, 0.25, 0.2, 0.18], left=2),
+        p("8-week margin after refunds, if every user pays the Rs 25 fee.", "small"),
+        p("<b>Growth has a point.</b> In any later week, about 31% of night buyers order again, and day orders did not fall after launch. The demand is real and steady. "
+          "Free delivery shows no clear sign of adding to it."),
+        p("Risks", "h2"),
+        *bullets(
+            f"<b>Orders may not move.</b> Hyderabad needs {d.kept[('Hyderabad', 2)]:.0%} and Gurugram {d.kept[('Gurugram', 2)]:.0%} of the closed stores' orders to move to break even "
+            f"after refunds. Stop there if orders fall below {fee['stop_hyderabad']:.0f} and {fee['stop_gurugram']:.0f} per open store a night. "
+            f"Bengaluru and Mumbai alone still earn {rs(d.start.after_refunds_half_kept)} if only half move.",
+            "<b>Deliveries may get slower.</b> The data has no distances. Watch on-time and rider cost every week, and reopen a store if either worsens.",
+            "<b>Users who lose free delivery may order less</b> than those who always paid. The projection assumes they behave the same.",
+            "<b>Eight weeks is short.</b> It cannot show seasonal swings or slow habit building."),
+        p("<b>Next.</b> Approve the 4-week trial. Then test a Rs 35 fee against Rs 25 in Bengaluru and Mumbai."),
+    ]
+
+
+def front(d) -> list:
+    o = d.orders
+    return [
+        p("Zippto Night Owl", "title"),
+        p("Does midnight-to-4 AM delivery burn cash or build a habit? India AI Open, Round 2, Data Analyst (Build).", "small"),
+        p(f"<b>Both sides are partly right.</b> Nights lose money: {rs(d.gap['Night margin per order'])} per order, against {rs(d.gap['Day margin per order'], True)} by day. "
+          "But the demand is steady, and the loss comes from running too many stores for it. Free delivery raised orders, lost money and faded."),
+        p(f"<b>Recommendation:</b> end free night delivery and run fewer night stores. After refunds, that turns an 8-week loss of {rs(-d.today.after_refunds)} into a projected gain of "
+          f"{rs(d.plan.after_refunds_half_kept)} to {rs(d.plan.after_refunds)}, depending on whether half or all of the closed stores' orders move to the open ones."),
+        chart_options(d), Spacer(1, 6),
+        *grid(["Requirement", "Where to find it"], [
+            ("M1 Data quality", "Section 1"), ("M2 Unit economics", "Section 2"), ("M3 The 12 questions", "Section 3, with every query in the appendix"),
+            ("M4 Experiment readout", "Section 4"), ("M5 Dashboard", f'Section 5 and <a href="{LIVE}" color="{BLUE}">{LIVE}</a>'),
+            ("M6 CFO memo", "Next page, and report/cfo_memo.pdf"), ("M7 AI judgment", "Section 6"), ("Bonus", "Section 7: day orders, forecast and chat"),
+            ("Code and SQL", f'<a href="{REPO}" color="{BLUE}">{REPO}</a>')], [0.28, 0.72], left=2),
+        p("Money is in Indian rupees. 1 lakh is 100,000. Night is 00:00 to 04:00 IST. \"Since launch\" is from 28 September 2026. "
+          "Ranges are 95% confidence intervals unless stated.", "small"),
+        PageBreak(),
+    ]
+
+
+def quality(d) -> list:
+    n = lambda v: f"{v:,.0f}" if float(v).is_integer() else f"{v}"
+    return [
+        p("1. Data quality", "h1"),
+        p("The raw file has 340,249 rows. Cleaning leaves 316,981 delivered orders, and every step reconciles."),
+        KeepTogether(grid(["Step", "Rows removed", "Rows left"], [(a, n(b), n(c)) for _, a, b, c in d.dq["dq_waterfall"]], [0.5, 0.25, 0.25])),
+        p("Issues and fixes", "h2"),
+        *grid(["Issue", "Fix", "Raw rows affected", "Left after cleaning"], [(a, fix, n(b), n(c)) for a, b, c, fix in d.dq["dq_issues"]], [0.24, 0.42, 0.17, 0.17], left=2),
+        p("A row can have several issues, so these counts overlap. Duplicates are the main trap: only 1,133 of the 3,702 are exact copies. The rest are the same order written by two "
+          "systems, with a different time format or city spelling."),
+        p("What each mistake would have done", "h2"),
+        *grid(["Mistake", "Number affected", "With the mistake", "Correct"], [(a, b, n(c), n(e)) for a, b, c, e in d.dq["dq_impact"]], [0.36, 0.32, 0.17, 0.15], left=2),
+        p("The UTC fix matters most. Without it, the midnight window would lose 5,467 real night orders. Refunds are stamped 6 hours after their order, so each refund is counted "
+          "under the original order's time."),
+        p("Ten further checks found nothing wrong: " + "; ".join(name[0].lower() + name[1:] for name, _ in d.dq["dq_checks"]) + ".", "small"),
+    ]
+
+
+def economics(d) -> list:
+    b, promo = d.t["economics_build_up"], d.s["habit_promo"]
+    nights, s = b[b["hour_band"].str.startswith("00")], d.t["economics_scenarios"]
+    paid = s[s["scenario"].str.contains("pays")]
+    f = "{:.2f}".format
+    rows = lambda x: [(r.city, f"{r.orders:,}", f(r.gmv), f(r.discount), f(r.delivery_fee), f(r.net_revenue), f(r.rider_cost), f(r.packaging_cost), f(r.store_cost), f"<b>{r.contribution_margin:.2f}</b>")
+                      for r in x.itertuples()]
+    pivot = b.pivot(index="city", columns="hour_band", values="contribution_margin")
+    return [
+        p("2. Unit economics", "h1"),
+        p(f"<b>Night orders are not margin-positive.</b> They lose {rs(-d.gap['Night margin per order'])} each. Before store cost, each one earns {rs(d.before_store)}."),
+        p("Net revenue = 22% x (GMV - discount) + delivery fee. Margin = net revenue - rider - packaging - night store cost. Store cost is 16 stores x 56 nights x Rs 2,300 = Rs 20.61 lakh, "
+          "charged for every store-night. Refunds are shown separately, because question 6 leaves them out."),
+        KeepTogether([p("From day margin to night margin (Rs per order)", "h2"), chart_gap(d)]),
+        KeepTogether([p("Margin per order by city and hour band (Rs)", "h2"),
+                      *grid(["City", *pivot.columns], [(c, *map(f, row)) for c, row in zip(pivot.index, pivot.to_numpy())], [0.2] + [0.16] * 5)]),
+        KeepTogether([p("Night build-up by city (Rs per order)", "h2"),
+                      *grid(["City", "Orders", "GMV", "Discount", "Fee", "Net revenue", "Rider", "Pack", "Store", "Margin"], rows(nights), [0.14, 0.09, 0.1, 0.1, 0.08, 0.12, 0.09, 0.08, 0.1, 0.1])]),
+        KeepTogether([p("If every user paid the Rs 25 fee, with all 4 stores open", "h2"),
+                      *grid(["City", "Orders per store-night", "Break-even", "Margin per order", "95% range", "After refunds"],
+                            [(r.city, f"{r.orders_per_store_night:.1f}", f"{r.break_even_orders:.1f}", f(r.margin_per_order), f"{r.lo:.2f} to {r.hi:.2f}", f(r.after_refunds)) for r in paid.itertuples()],
+                            [0.18, 0.18, 0.13, 0.16, 0.2, 0.15])]),
+        p("Charging everyone fixes Bengaluru only. Mumbai is too close to call. Hyderabad and Gurugram have about 21 orders per store-night and need 36 to 38, which is why the recommendation is fewer stores."),
+        p(f"<b>One more saving to test:</b> the NIGHT15 promo. Baskets are no bigger with it (Rs {promo['basket_with']:.0f} against Rs {promo['basket_without']:.0f}). Ending it could save up to "
+          f"{rs(promo['saving_if_no_orders_lost'])} over 8 weeks if no orders are lost. This is not counted in the plan."),
+        p("Every hour band, city and cost line is in report/unit_economics.csv and the dashboard's Margin tab.", "small"),
+    ]
+
+
+def questions(d) -> list:
+    return [
+        PageBreak(), p("3. The 12 questions", "h1"),
+        *grid(["#", "Question", "Answer"], summary(d.answers), [0.05, 0.36, 0.59], left=3),
+        p("Each answer was computed in SQL, then recomputed in Python from the raw files. All agree."),
+        *bullets("<b>Q9:</b> refunds are counted under the original order's time, because the brief links them by order_id. Using the refund's own time would give night 3.71% and day 1.66%.",
+                 "<b>Q6:</b> refunds are not in the question's formula. Taking them out as well gives night -Rs 24.36 and day Rs 94.88. Hyderabad is still the answer to Q7.",
+                 "<b>Q5:</b> the promise is 15 minutes at night and 10 by day, so the two on-time figures are not like for like."),
+    ]
+
+
+def experiment(d) -> list:
+    e, h, late = d.primary, d.s, d.s["experiment_novelty"]["weeks_7_8"]
+    money, buyers = h["experiment_economics"], d.t["experiment_night_buyers"].iloc[0]
+    rand = d.t["experiment_randomisation"]
+    pv = lambda v: "<0.001".replace("<", "&lt;") if v < 0.001 else f"{v:.2f}"
+    digits = {"Night AOV (Rs per order)": 2, "Night margin per user, before store cost (Rs)": 2}
+    effects = [(m, *(f"{r[k]:.{digits.get(m, 4)}f}" for k in ("treatment", "control", "diff")), f"{r['lo']:.{digits.get(m, 4)}f} to {r['hi']:.{digits.get(m, 4)}f}", pv(r["p_holm"])) for m, r in e.iterrows()]
+    side = d.t["experiment_secondary"].set_index("metric").loc["Day + night margin per user, before store cost (Rs)"]
+    ba, early = h["habit_before_after"], h["habit_early_buyers"]
+    blank = lambda v: "-" if pd.isna(v) else f"{v:,.2f}" if v < 1000 else f"{v:,.0f}"
+    return [
+        p("4. Experiment readout: free delivery against control", "h1"),
+        p(f"<b>The offer worked on orders and failed on money.</b> All 42,000 assigned users are compared in the group they were assigned to, including the 79% who never ordered at night."),
+        KeepTogether([p("Was the split fair?", "h2"),
+                      *grid(["Check", "Free", "Control", "p", "p, corrected"], [(r.check, blank(r.free), blank(r.control), pv(r.p), pv(r.p_holm)) for r in rand.itertuples()], [0.36, 0.16, 0.16, 0.16, 0.16])]),
+        p("Yes, with one small blemish: account age differs by about 3 days. Orders and GMV before launch match, and adjusting for account age does not change the results."),
+        KeepTogether([p("Effects", "h2"), *grid(["Metric", "Free", "Control", "Difference", "95% range", "p, corrected"], effects, [0.33, 0.11, 0.11, 0.12, 0.2, 0.13])]),
+        *bullets(f"<b>Conversion</b> did not clearly change. <b>Frequency</b> did: people who ordered at night placed {buyers.treatment:.2f} orders with the offer and {buyers.control:.2f} without.",
+                 "<b>AOV</b> did not change.",
+                 f"<b>Margin</b> fell. Per user, the offer gave up Rs {-money['fee_given_up_per_user']:.2f} in fees on orders that would have come anyway, and earned Rs {money['margin_from_extra_orders_per_user']:.2f} from extra orders.",
+                 f"Counting day orders too, the offer still lost Rs {-side['diff']:.2f} per user ({side['lo']:.2f} to {side['hi']:.2f})."),
+        KeepTogether([p("Did the effect last, and did nights build a habit?", "h2"), chart_experiment(d)]),
+        *bullets(f"<b>Novelty:</b> the lift fell from 37% in week 1 to zero in week 8. Weeks 7 and 8 together show {late['lift']:.1%} ({late['lift_lo']:.1%} to {late['lift_hi']:.1%}). A small lasting effect is possible. One big enough to pay back is not.",
+                 f"<b>Habit:</b> about 31% of control users who ordered in one night-week ordered again in any later week. The rate is roughly flat, which points to steady regulars and not a growing habit. Early buyers placed {early['treatment']:.2f} orders in weeks 7 and 8 with the offer and {early['control']:.2f} without.",
+                 f"<b>Extra business:</b> day orders held at {ba['day_orders_per_week_after']:,.0f} a week after launch, against {ba['day_orders_per_week_before']:,.0f} before, so nights do not seem to take orders from the day. This is a before-and-after comparison, not proof."),
+        p("Could the result be wrong?", "h2"),
+        *bullets("<b>The method:</b> a bootstrap and a covariate-adjusted model give the same answer. On 1,000 random reshuffles of the groups, the test raised false alarms about 5% of the time, as it should.",
+                 f"<b>Sensitivity:</b> the smallest lift it could reliably detect is {h['experiment_minimum_detectable_lift']:.1%}, so smaller effects could be missed.",
+                 "<b>Spillover:</b> both groups share stores and riders. On-time rates match, which is reassuring but not proof.",
+                 "<b>Limits:</b> it tests Rs 0 against Rs 25 only, over 8 weeks. City differences are not significant, so no city ranking should be read from it."),
+    ]
+
+
+def dashboard(d) -> list:
+    shot = Image(str(REPORT / "images" / "dashboard.jpg"))
+    shot.drawHeight, shot.drawWidth = 0.72 * WIDTH * shot.imageHeight / shot.imageWidth, 0.72 * WIDTH
+    return [KeepTogether([
+        p("5. Dashboard", "h1"),
+        p(f'<a href="{LIVE}" color="{BLUE}">{LIVE}</a>'),
+        p("Shows orders, GMV, AOV, margin per order, repeat rate and on-time, filtered by city, hour band, week and experiment group. Drill down from city to store, week and single orders. "
+          "Further tabs cover the margin build-up, the decision with a store planner, the experiment, a chat and the 12 answers. Automatic tests check its totals against the answer table."),
+        shot, Spacer(1, 6)])]
+
+
+def ai(d) -> list:
+    return [
+        p("6. AI judgment", "h1"),
+        p("<b>Where AI helped.</b> Claude Code did most of the building: it profiled the files, wrote the SQL, statistics, dashboard, chat and tests, and drafted this report. "
+          "The entrant set the goals, asked for the reviews described below and approved the direction."),
+        p("How it was checked", "h2"),
+        *bullets("The 12 answers were recomputed in plain Python from the raw files, with none of the project's code (tests/verify_answers.py). Every figure matched.",
+                 "The row counts must reconcile at every cleaning step, or the tests fail.",
+                 "The experiment method was run on 1,000 random reshuffles, and the forecast model on simulated data with a known answer.",
+                 "More than 100 automatic tests run on GitHub after every change. Each tab was also opened on the live site, which exposed a bug the tests had missed."),
+        p("Where it was wrong", "h2"),
+        p("<b>The main mistake was in reasoning, not code.</b> The AI treated 4 night stores per city as fixed. It advised pausing Hyderabad and Gurugram, a plan worth about Rs 69,000 over 8 weeks before refunds. "
+          "Every number was right and every test passed, because the question was too narrow. It came to light only when the entrant asked whether the solution could be improved. Comparing 1 to 4 stores in every city "
+          f"gave the current plan, worth {rs(d.plan.value_half_kept)} to {rs(d.plan.value)} on the same basis."),
+        *bullets("<b>A silent forecast bug:</b> a data-selection slip gave every fee scenario the free-delivery margin, so Bengaluru showed a loss of Rs 77,000 when it should have shown a gain of Rs 33,000. It raised no error. It was caught because it contradicted the margin analysis.",
+                 "<b>Chat answers:</b> of 40 new questions, at least 3 were answered wrongly. \"What percent of orders are at night?\" returned 29,343. Those questions are now tests."),
+        p("<b>What remains uncertain.</b> The same AI wrote every calculation, so agreement between them rules out slips but not a shared misreading of a definition. That is why section 3 states the alternative readings.", None),
+    ]
+
+
+def bonus(d, con) -> list:
+    g, plan, bt = d.t["day_orders_groups"].iloc[0], d.t["forecast_plan"], d.t["forecast_backtest"]
+    offer = d.s["day_orders_offer_effect_on_day_orders"]
+    best = bt["city_total_error_pct"].nsmallest(3)
+    order = {c: i for i, c in enumerate(PLAN)}
+    return [
+        p("7. Bonus", "h1"),
+        p("Do night users order more during the day too?", "h2"),
+        p(f"<b>No sign of it.</b> Night users placed {g.day_orders_after:.2f} day orders each after launch, almost the same as everyone else ({d.s['day_orders_never_night_users']['after']:.2f}). Compared with users who never ordered at night, "
+          f"their day orders changed by {g.did_vs_never:+.3f} each ({g.lo:.3f} to {g.hi:.3f}). The random offer gives a second test: it changed day orders by {offer['diff']:+.3f} per user ({offer['lo']:.3f} to {offer['hi']:.3f}), which is not significant."),
+        KeepTogether([p("4-week night forecast, 23 November to 20 December 2026", "h2"),
+                      p("Nightly orders if everyone pays Rs 25. Grey is history, blue is the forecast with its 80% range.", "small"), chart_forecast(d, con), Spacer(1, 4),
+                      *grid(["City", "Night stores", "Orders", "80% range", "Margin if all orders move", "80% range"],
+                            [(r.city, r.night_stores, f"{r.orders:,.0f}", f"{r.lo80:,.0f} to {r.hi80:,.0f}", rs(r.margin), f"{r.margin_lo80:,.0f} to {r.margin_hi80:,.0f}")
+                             for r in sorted(plan.itertuples(), key=lambda r: order[r.city])], [0.18, 0.13, 0.12, 0.19, 0.2, 0.18])]),
+        p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one that can compare fee policies. "
+          f"Its 80% ranges held {d.s['forecast_coverage_of_80pct_interval']:.0%} of nights. Eight weeks of history is short, and margins are before refunds."),
+        p("Ask the data", "h2"),
+        p("The dashboard has a chat that answers plain-English questions from the same definitions as the charts. It uses fixed rules, not a language model, so the same question always gets the same answer. "
+          "Data answers show their SQL, and it refuses questions it does not understand."),
+    ]
+
+
+def appendix() -> list:
+    out = [PageBreak(), p("Appendix: the 12 queries", "h1"),
+           p("The tables are built by sql/01_staging.sql, 02_clean.sql and 03_marts.sql. fct_orders has one row per delivered order. fct_store_nights has one row per night store and night.", "small")]
+    for n in range(1, 13):
+        title, query = (SQL / "answers" / f"q{n:02d}.sql").read_text().strip().split("\n", 1)
+        lines = [part for line in query.split("\n") for part in (textwrap.wrap(line, 118, subsequent_indent="      ", drop_whitespace=False) or [""])]
+        out.append(KeepTogether([p(title.removeprefix("-- "), "h2"), Preformatted("\n".join(lines), STYLES["code"])]))
+    return out
+
+
+def write(path: Path, title: str, story: list, margin: float) -> None:
+    def footer(canvas, doc):
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor(MUTED))
+        canvas.drawString(18 * mm, 9 * mm, title)
+        canvas.drawRightString(A4[0] - 18 * mm, 9 * mm, f"Page {doc.page}")
+    SimpleDocTemplate(str(path), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=margin, bottomMargin=margin, title=title,
+                      author="Zippto Night Owl", invariant=1).build(story, onFirstPage=footer, onLaterPages=footer)
+
+
+def main(folder: Path = REPORT) -> None:
+    with duckdb.connect() as con:
+        build(con)
+        d = Data(con)
+        write(folder / "cfo_memo.pdf", "CFO memo: Zippto night delivery", memo(d), 15 * mm)
+        story = [*front(d), *memo(d), PageBreak(), *quality(d), *economics(d), *questions(d), *experiment(d), *dashboard(d), *ai(d), *bonus(d, con), *appendix()]
+        write(folder / "zippto_report.pdf", "Zippto Night Owl: report", story, 15 * mm)
+    print(f"Wrote cfo_memo.pdf and zippto_report.pdf to {folder}")
+
+
+if __name__ == "__main__":
+    main()

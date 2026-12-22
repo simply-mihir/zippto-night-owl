@@ -1,5 +1,5 @@
 model,nightly_error_pct,city_total_error_pct
-Same night last week,9.359316,2.338427
-Average of last 14 nights,7.425848,2.464601
-Control rate + decaying lift,7.637175,2.538171
-Average of all nights,8.036117,4.647961
+Same night last week,9.35931586,2.33842703
+Average of last 14 nights,7.42584767,2.46460115
+Control rate + decaying lift,7.63717529,2.53817077
+Average of all nights,8.03611651,4.64796085

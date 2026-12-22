@@ -1,123 +1,155 @@
 {
  "experiment_novelty": {
   "slope_difference": {
-   "treatment": -0.0029082,
-   "control": 0.000466463,
-   "diff": -0.00337466,
-   "lo": -0.00425391,
-   "hi": -0.00249541,
-   "se": 0.000448603,
-   "p": 5.36997e-14
+   "treatment": -0.00290819712,
+   "control": 0.000466462539,
+   "diff": -0.00337465966,
+   "lo": -0.00425390568,
+   "hi": -0.00249541364,
+   "se": 0.00044860315,
+   "p": 5.36997126e-14
   },
   "own_trend": {
    "free": {
-    "slope": -0.0029082,
-    "p": 2.80198e-18
+    "slope": -0.00290819712,
+    "p": 2.8019755e-18
    },
    "control": {
-    "slope": 0.000466463,
-    "p": 0.1204
+    "slope": 0.000466462539,
+    "p": 0.120400191
    }
   },
   "weeks_1_2": {
-   "treatment": 0.20874,
-   "control": 0.158262,
-   "diff": 0.0504778,
-   "lo": 0.0399237,
-   "hi": 0.0610319,
-   "se": 0.00538484,
-   "p": 6.97913e-21,
-   "lift": 0.31895,
-   "lift_lo": 0.245026,
-   "lift_hi": 0.397264
+   "treatment": 0.208740165,
+   "control": 0.158262367,
+   "diff": 0.0504777977,
+   "lo": 0.0399237147,
+   "hi": 0.0610318807,
+   "se": 0.00538483519,
+   "p": 6.97912619e-21,
+   "lift": 0.318950099,
+   "lift_lo": 0.245025877,
+   "lift_hi": 0.39726362
   },
   "weeks_7_8": {
-   "treatment": 0.172196,
-   "control": 0.166109,
-   "diff": 0.00608791,
-   "lo": -0.00382472,
-   "hi": 0.0160005,
-   "se": 0.00505756,
-   "p": 0.228696,
-   "lift": 0.0366502,
-   "lift_lo": -0.0223552,
-   "lift_hi": 0.0992168
+   "treatment": 0.172196417,
+   "control": 0.166108506,
+   "diff": 0.00608791036,
+   "lo": -0.00382472295,
+   "hi": 0.0160005437,
+   "se": 0.00505755891,
+   "p": 0.228695866,
+   "lift": 0.0366502023,
+   "lift_lo": -0.0223551932,
+   "lift_hi": 0.0992168468
   }
  },
- "experiment_city_heterogeneity_p": 0.320891,
+ "experiment_city_heterogeneity_p": 0.320891291,
  "experiment_economics": {
-  "lift_needed_to_pay_back": 0.66366,
-  "fee_given_up_per_user": -16.2532,
-  "margin_from_extra_orders_per_user": 3.59829,
-  "mix_per_user": 0.177552,
-  "net_per_user": -12.4774,
-  "cost_over_8_weeks": 263248.0
+  "lift_needed_to_pay_back": 0.66365996,
+  "fee_given_up_per_user": -16.2532294,
+  "margin_from_extra_orders_per_user": 3.59829082,
+  "mix_per_user": 0.177551853,
+  "net_per_user": -12.4773867,
+  "cost_over_8_weeks": 263247.904
  },
- "experiment_minimum_detectable_lift": 0.0651151,
+ "experiment_minimum_detectable_lift": 0.0651151115,
  "day_orders_never_night_users": {
   "users": 33032,
-  "before": 3.39913,
-  "after": 3.4373
+  "before": 3.39912812,
+  "after": 3.43730322
  },
  "day_orders_placebo_before_launch": {
-  "treatment": 0.00345674,
-  "control": -0.00254299,
-  "diff": 0.00599972,
-  "lo": -0.0373004,
-  "hi": 0.0492998,
-  "se": 0.0220923,
-  "p": 0.785948
+  "treatment": 0.00345673506,
+  "control": -0.00254298862,
+  "diff": 0.00599972368,
+  "lo": -0.0373003638,
+  "hi": 0.0492998112,
+  "se": 0.0220922873,
+  "p": 0.78594845
  },
  "day_orders_offer_effect_on_day_orders": {
-  "treatment": 3.45393,
-  "control": 3.4213,
-  "diff": 0.0326299,
-  "lo": -0.0259759,
-  "hi": 0.0912356,
-  "se": 0.0299014,
-  "p": 0.275164,
-  "lift": 0.00953728,
-  "lift_lo": -0.00752647,
-  "lift_hi": 0.0268944
+  "treatment": 3.45392928,
+  "control": 3.4212994,
+  "diff": 0.0326298852,
+  "lo": -0.0259758573,
+  "hi": 0.0912356277,
+  "se": 0.0299014385,
+  "p": 0.275163768,
+  "lift": 0.00953727851,
+  "lift_lo": -0.00752647344,
+  "lift_hi": 0.0268944102
  },
  "day_orders_day_orders_per_extra_night_order": {
-  "estimate": 0.337865,
-  "lo": -0.25521,
-  "hi": 1.02501
+  "estimate": 0.337865073,
+  "lo": -0.255209891,
+  "hi": 1.02500787
  },
- "forecast_coverage_of_80pct_interval": 0.803571,
+ "forecast_coverage_of_80pct_interval": 0.803571429,
  "forecast_decay": {
-  "starting_lift": 0.352893,
-  "half_life_days": 17.647
+  "starting_lift": 0.352893244,
+  "half_life_days": 17.646987
  },
  "stores_closed_store_users": {
   "users_shut": 9949,
   "users_open": 13578,
-  "treatment": 0.691426,
-  "control": 0.697231,
-  "diff": -0.00580454,
-  "lo": -0.0458065,
-  "hi": 0.0341974,
-  "se": 0.0204095,
-  "p": 0.776101,
-  "lift": -0.00832513,
-  "lift_lo": -0.0638796,
-  "lift_hi": 0.0505262
+  "treatment": 0.691426274,
+  "control": 0.697230815,
+  "diff": -0.00580454056,
+  "lo": -0.0458064989,
+  "hi": 0.0341974178,
+  "se": 0.0204095375,
+  "p": 0.776101302,
+  "lift": -0.00832513485,
+  "lift_lo": -0.063879552,
+  "lift_hi": 0.0505261799
  },
  "stores_busy_effect": {
-  "per_10_orders": -0.007791,
-  "lo": -0.0151976,
-  "hi": -0.000384443,
+  "per_10_orders": -0.00779100178,
+  "lo": -0.0151975604,
+  "hi": -0.000384443158,
   "busiest_store_night": 66
  },
  "stores_fee_test": {
   "users_per_arm": 13507,
-  "margin_per_order_at_25": 61.8777,
+  "margin_per_order_at_25": 61.877679,
   "extra_fee": 10.0,
-  "gain_per_user_if_no_orders_lost": 6.57893,
-  "order_loss_that_cancels_gain": 0.139125,
-  "smallest_detectable_margin_change_per_user": 3.36131,
+  "gain_per_user_if_no_orders_lost": 6.57892769,
+  "order_loss_that_cancels_gain": 0.139125249,
+  "smallest_detectable_margin_change_per_user": 3.36131267,
   "stop_hyderabad": 38.0,
   "stop_gurugram": 40.0
+ },
+ "habit_early_buyers": {
+  "treatment": 0.768802228,
+  "control": 0.763235917,
+  "diff": 0.00556631143,
+  "lo": -0.0418415965,
+  "hi": 0.0529742193,
+  "se": 0.0241881526,
+  "p": 0.817994227,
+  "lift": 0.00729304178,
+  "lift_lo": -0.0531737677,
+  "lift_hi": 0.0716214205
+ },
+ "habit_before_after": {
+  "day_orders_per_week_before": 17906.875,
+  "day_orders_per_week_after": 18047.875,
+  "night_orders_per_week": 3667.875,
+  "change_per_user": 0.0268571429,
+  "lo": 0.00181959294,
+  "hi": 0.0518946928,
+  "gmv_per_week_before": 10328425.1,
+  "day_gmv_per_week_after": 10382956.4,
+  "night_gmv_per_week": 1742519.28
+ },
+ "habit_promo": {
+  "basket_with": 475.775891,
+  "basket_without": 474.267426,
+  "basket_diff_lo": -8.34373958,
+  "basket_diff_hi": 11.360669,
+  "share_of_orders": 0.182500552,
+  "saving_if_no_orders_lost": 65918.5013,
+  "promo_order_loss_that_cancels_saving": 0.204543961
  }
 }

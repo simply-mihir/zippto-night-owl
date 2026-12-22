@@ -70,15 +70,16 @@ def options(users, base, draws) -> pd.DataFrame:
     actual = bootstrap_sums(users[COLUMNS].to_numpy(), REPS, rng)
     lo, hi = interval(actual[:, 1] - fixed)
     rows = [{"option": "Today: half free, all 16 stores", "night_stores": 16, "value": users["night_margin"].sum() - fixed, "lo": lo, "hi": hi,
-             "value_half_kept": np.nan, "after_refunds": users["night_margin_after_refund"].sum() - fixed}]
+             "value_half_kept": np.nan, "after_refunds": users["night_margin_after_refund"].sum() - fixed, "after_refunds_half_kept": np.nan}]
     table = base.set_index("city")
     for name, plan in OPTIONS.items():
         cost = sum(plan.values()) * NIGHTS * NIGHT_COST
         lo, hi = interval(sum(draws[c][:, 1] for c in plan) - cost)
-        half = sum(float(plan_value(table.loc[c, "margin"], s, 0.5)) for c, s in plan.items())
+        half, half_refunds = (sum(float(plan_value(table.loc[c, column], s, 0.5)) for c, s in plan.items())
+                              if any(s < 4 for s in plan.values()) else np.nan for column in ("margin", "margin_after_refunds"))
         rows.append({"option": name, "night_stores": sum(plan.values()), "value": sum(table.loc[c, "margin"] for c in plan) - cost,
-                     "lo": lo, "hi": hi, "value_half_kept": half if any(s < 4 for s in plan.values()) else np.nan,
-                     "after_refunds": sum(table.loc[c, "margin_after_refunds"] for c in plan) - cost})
+                     "lo": lo, "hi": hi, "value_half_kept": half,
+                     "after_refunds": sum(table.loc[c, "margin_after_refunds"] for c in plan) - cost, "after_refunds_half_kept": half_refunds})
     return pd.DataFrame(rows)
 
 

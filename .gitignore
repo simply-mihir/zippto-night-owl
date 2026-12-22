@@ -1,5 +1,6 @@
 .venv/
 /data/
+/notes/
 __pycache__/
 *.duckdb
 .DS_Store

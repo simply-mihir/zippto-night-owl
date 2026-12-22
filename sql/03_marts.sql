@@ -73,14 +73,34 @@ SELECT * FROM (VALUES
   (5, 'Exclude cancelled orders',    (SELECT count(*) FROM orders_dedup WHERE NOT is_test AND status = 'CANCELLED'), (SELECT count(*) FROM fct_orders))
 ) t(step, action, rows_removed, rows_remaining) ORDER BY step;
 
+-- rows_after is measured on the final order table, joined back to the row each order came from.
 CREATE OR REPLACE TABLE dq_issues AS
-SELECT 'UTC timestamps' AS issue, count(*) FILTER (is_utc) AS raw_rows_affected, 'Add 5h30m where the timestamp ends in Z' AS fix FROM orders_normalised
-UNION ALL SELECT 'Duplicate rows', count(*) - count(DISTINCT order_id), 'Keep one row per order_id' FROM raw_orders
-UNION ALL SELECT 'of which exact copies', (SELECT count(*) FROM raw_orders) - (SELECT count(*) FROM (SELECT DISTINCT * FROM raw_orders)), 'Exact-row dedup would find only these'
-UNION ALL SELECT 'Non-standard city spelling', count(*) FILTER (raw_city <> city), 'Take city from stores.csv' FROM orders_normalised
-UNION ALL SELECT 'Refund rows (negative GMV)', count(*) FILTER (status = 'REFUNDED'), 'Strip -R and join to the parent order' FROM raw_orders
-UNION ALL SELECT 'Test orders', count(*) FILTER (is_test), 'Drop is_test rows' FROM raw_orders
-UNION ALL SELECT 'Cancelled orders', count(*) FILTER (status = 'CANCELLED'), 'Exclude from delivered metrics' FROM raw_orders;
+WITH kept AS (SELECT o.*, f.created_ist AS final_time, f.city AS final_city, f.gmv AS final_gmv FROM fct_orders f JOIN orders_dedup o USING (order_id))
+SELECT 'UTC timestamps' AS issue, count(*) FILTER (is_utc) AS rows_before,
+       (SELECT count(*) FROM kept WHERE is_utc AND final_time <> replace(rtrim(raw_created_at, 'Z'), 'T', ' ')::TIMESTAMP + INTERVAL 330 MINUTE) AS rows_after,
+       'Add 5h30m where the timestamp ends in Z' AS fix FROM orders_normalised
+UNION ALL SELECT 'Duplicate rows', count(*) - count(DISTINCT order_id), (SELECT count(*) - count(DISTINCT order_id) FROM fct_orders),
+       'Keep one row per order_id (only ' || format('{:,}', count(*) - (SELECT count(*) FROM (SELECT DISTINCT * FROM raw_orders))) || ' are exact copies)' FROM raw_orders
+UNION ALL SELECT 'Non-standard city spelling', count(*) FILTER (raw_city <> city),
+       (SELECT count(*) FROM kept WHERE final_city NOT IN ('Bengaluru', 'Mumbai', 'Gurugram', 'Hyderabad')), 'Take city from stores.csv' FROM orders_normalised
+UNION ALL SELECT 'Refund rows (negative GMV)', count(*) FILTER (status = 'REFUNDED'), (SELECT count(*) FROM kept WHERE final_gmv < 0),
+       'Strip -R and join to the parent order' FROM raw_orders
+UNION ALL SELECT 'Test orders', count(*) FILTER (is_test), (SELECT count(*) FROM kept WHERE is_test), 'Drop is_test rows' FROM raw_orders
+UNION ALL SELECT 'Cancelled orders', count(*) FILTER (status = 'CANCELLED'), (SELECT count(*) FROM kept WHERE status = 'CANCELLED'),
+       'Exclude from delivered metrics' FROM raw_orders;
+
+-- M1: things that could have been wrong and were not.
+CREATE OR REPLACE TABLE dq_checks AS
+SELECT 'Refund without a delivered parent order' AS check_name, count(*) AS rows_found FROM refunds ANTI JOIN fct_orders USING (order_id)
+UNION ALL SELECT 'Refund larger than its order', count(*) FROM fct_orders WHERE refund_amount > gmv
+UNION ALL SELECT 'Zero or negative GMV on a delivered order', count(*) FROM fct_orders WHERE gmv <= 0
+UNION ALL SELECT 'Discount larger than GMV, or negative', count(*) FROM fct_orders WHERE discount > gmv OR discount < 0
+UNION ALL SELECT 'Delivered order with no valid delivery time', count(*) FROM fct_orders WHERE delivered_minutes IS NULL OR delivered_minutes <= 0
+UNION ALL SELECT 'Customer city differs from store city', count(*) FROM fct_orders f JOIN dim_customer c USING (customer_id) WHERE f.city <> c.city
+UNION ALL SELECT 'Order placed before the customer signed up', count(*) FROM fct_orders f JOIN dim_customer c USING (customer_id) WHERE f.order_date < c.signup_date
+UNION ALL SELECT 'Night order before launch or at a day-only store', count(*) FROM fct_orders JOIN dim_store USING (store_id) WHERE is_night AND (NOT is_post_launch OR NOT night_enabled)
+UNION ALL SELECT 'Night fee that does not match the experiment group', count(*) FROM fct_orders WHERE is_night AND delivery_fee <> if(experiment_group = 'control', 25, 0)
+UNION ALL SELECT 'Customer assigned to more than one group', count(*) - count(DISTINCT customer_id) FROM dim_experiment;
 
 -- M1: what each mistake would have done to a real number.
 CREATE OR REPLACE TABLE dq_impact AS
