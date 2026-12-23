@@ -22,7 +22,7 @@ a{color:#1460b7}progress{width:100%;accent-color:#257de0}
 import { mount } from 'https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js';
 const paths = await (await fetch('./browser-files.json')).json();
 const files = Object.fromEntries(paths.map(path => [path, {url: './'+path}]));
-mount({entrypoint:'app/streamlit_app.py', files, requirements:['sqlite3','plotly==6.5.0']},document.getElementById('root'));
+mount({entrypoint:'app/streamlit_app.py', files, requirements:['plotly==6.5.0']},document.getElementById('root'));
 </script>
 </body>
 </html>

@@ -4,7 +4,6 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import sys
-import json
 
 BROWSER = sys.platform == "emscripten"
 if BROWSER:
@@ -75,12 +74,6 @@ def _where(f: Filters, for_costs: bool = False) -> tuple[str, dict]:
         if f.group:
             parts.append("experiment_group = $grp")
             values["grp"] = f.group
-    if BROWSER:
-        for key, field in [("cities", "city"), ("bands", "hour_band")]:
-            if key in values:
-                clause = f"list_contains(${key}, {field})"
-                parts[parts.index(clause)] = f"{field} IN (SELECT value FROM json_each(${key}))"
-                values[key] = json.dumps(values[key])
     return " AND ".join(parts), values
 
 
@@ -128,8 +121,9 @@ SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        repeat_customers, 1.0 * orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
 FROM totals JOIN repeats USING (dim) LEFT JOIN costs USING (dim) ORDER BY dim"""
     if BROWSER:
-        sql = sql.replace("::BIGINT", "").replace("::DOUBLE", "")
-    data = con.cursor().execute(sql, values).df()
+        data = con.query(f, by, BANDS, cost_included, METRICS)
+    else:
+        data = con.cursor().execute(sql, values).df()
     if by == "group":
         data["dim"] = data["dim"].map(GROUPS)
     # Only server-defined enums and validated integers reach the displayed SQL.
@@ -140,6 +134,8 @@ FROM totals JOIN repeats USING (dim) LEFT JOIN costs USING (dim) ORDER BY dim"""
 
 
 def stores(con: duckdb.DuckDBPyConnection, city: str) -> list[str]:
+    if BROWSER:
+        return sorted(con.orders.loc[con.orders.city.eq(city), "store_id"].unique())
     return [r[0] for r in con.cursor().execute("SELECT DISTINCT store_id FROM orders WHERE city = ? ORDER BY 1", [city]).fetchall()]
 
 

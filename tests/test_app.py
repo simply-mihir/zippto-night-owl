@@ -241,4 +241,4 @@ def test_browser_matches_server(app_con, monkeypatch):
             with monkeypatch.context() as patch:
                 patch.setattr(m, "BROWSER", True)
                 web = m.query(browser, filters, by).data
-            pd.testing.assert_frame_equal(server, web, check_dtype=False, atol=1e-5)
+            pd.testing.assert_frame_equal(server, web[server.columns], check_dtype=False, atol=1e-5)

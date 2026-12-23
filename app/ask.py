@@ -211,9 +211,9 @@ def _share(con, filters: m.Filters, metric: str, by: str | None, relax: str | No
             return Answer("No delivered orders match that selection.")
         sql = (f"SELECT b.dim, 100.0 * coalesce(a.{metric},0) / nullif(b.{metric},0) AS share_pct "
                f"FROM ({total.sql}) b LEFT JOIN ({part.sql}) a USING(dim) ORDER BY 1")
-        data = con.cursor().execute(sql).df().rename(columns={"share_pct": metric})
-        if by == "group":
-            data["dim"] = data["dim"].map(m.GROUPS)
+        data = total.data[["dim", metric]].copy()
+        numerator = data["dim"].map(part.data.set_index("dim")[metric]).fillna(0)
+        data[metric] = 100 * numerator / data[metric].replace(0, float("nan"))
         return Answer("", data, sql=sql)
     if by:
         result = m.query(con, filters, by)

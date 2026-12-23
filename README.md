@@ -81,6 +81,6 @@ The dashboard and the chat share one set of metric definitions, `app/metrics.py`
 
 ## Browser deployment
 
-The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. The browser reads a compressed SQLite copy of the same aggregate tables, built by the pipeline. The local server uses DuckDB. The test suite checks both engines against each other.
+The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. The browser reads compressed CSV copies of the same aggregate tables, built by the pipeline, and aggregates them in pandas. The local server uses DuckDB. The test suite checks both engines against each other.
 
 The current release uses aggregates only. Earlier commits in this repository contain the original order-level dashboard extract.

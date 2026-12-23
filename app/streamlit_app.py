@@ -1,4 +1,5 @@
 """Zippto Night Owl dashboard: streamlit run app/streamlit_app.py"""
+import sys
 import importlib
 import json
 import threading
@@ -6,6 +7,9 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+
+if sys.platform == "emscripten":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ask
 import charts
@@ -258,7 +262,11 @@ def decision() -> None:
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
         st.markdown((REPORT / "bonus.md").read_text().split("### Backtest")[-1])
     st.markdown(f"**{city} · nightly demand**")
-    history = connection().cursor().execute("""SELECT date, orders FROM history
+    if m.BROWSER:
+        daily = connection().history
+        history = daily.loc[daily.city.eq(city), ["date", "orders"]].copy()
+    else:
+        history = connection().cursor().execute("""SELECT date, orders FROM history
         WHERE city = ? ORDER BY 1""", [city]).df()
     history["date"] = pd.to_datetime(history["date"])
     future = projection[projection["scenario"].eq(scenario) & projection["city"].eq(city)]
@@ -321,7 +329,7 @@ def show_answer(reply: ask.Answer, key: str) -> None:
             table = table.assign(**{name: [m.show(reply.metric, v) for v in table[name]]})
         st.dataframe(table, hide_index=True, width="stretch")
     if reply.sql:
-        with st.expander("Show the SQL"):
+        with st.expander("Equivalent DuckDB SQL" if m.BROWSER else "Show the SQL"):
             st.code(reply.sql, language="sql")
 
 

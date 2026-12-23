@@ -1,6 +1,4 @@
-"""Read the public aggregates with Pyodide's built-in SQLite engine."""
-import gzip
-import sqlite3
+"""Aggregate the public tables in a browser without native SQL extensions."""
 from pathlib import Path
 
 import pandas as pd
@@ -8,26 +6,53 @@ import pandas as pd
 
 class Connection:
     def __init__(self):
-        path = Path(__file__).parent / "data" / "public.sqlite"
-        if not path.exists():
-            path.write_bytes(gzip.decompress(path.with_suffix(".bin").read_bytes()))
-        self.db = sqlite3.connect(str(path))
-        self.db.execute("PRAGMA query_only=ON")
+        root = Path(__file__).parent / "data"
+        for name in ("orders", "buyers", "store_nights", "history"):
+            frame = pd.read_csv(root / f"{name}.csv.bin", compression="gzip")
+            setattr(self, name, frame)
+        self.buyers = self.buyers.set_index(["first_week", "last_week", "mask"]).sort_index()
 
-    def cursor(self):
-        return Cursor(self.db)
+    def query(self, filters, by, bands, include_cost, groups):
+        lo, hi = filters.weeks
+        store = filters.store or "*"
+        def selected(df):
+            mask = df.city.isin(filters.cities)
+            if filters.store:
+                mask &= df.store_id.eq(store)
+            if filters.group and "experiment_group" in df:
+                mask &= df.experiment_group.eq(filters.group)
+            return df[mask]
 
-
-class Cursor:
-    def __init__(self, db):
-        self.db = db
-
-    def execute(self, sql, values=()):
-        self.result = self.db.execute(sql, values)
-        return self
-
-    def fetchall(self):
-        return self.result.fetchall()
-
-    def df(self):
-        return pd.DataFrame(self.fetchall(), columns=[c[0] for c in self.result.description])
+        orders = selected(self.orders)
+        orders = orders[orders.week_no.between(lo, hi) & orders.hour_band.isin(filters.bands)].copy()
+        costs = selected(self.store_nights)
+        costs = costs[costs.week_no.between(lo, hi)]
+        dims = {"week": "week_no", "store": "store_id", "group": "experiment_group"}
+        if by == "period":
+            orders["period"] = orders.is_night.map({True: "Night", False: "Day"})
+        if not by:
+            orders["total"] = "All"
+        rows = []
+        for dim, part in orders.groupby(dims.get(by, by or "total")):
+            mask = sum(1 << bands.index(b) for b in part.hour_band.unique())
+            first, last = part.week_no.min(), part.week_no.max()
+            buyers = selected(self.buyers.loc[[(first, last, mask)]])
+            buyers = buyers[buyers.store_id.eq(dim if by == "store" else store)]
+            if by in ("city", "group"):
+                buyers = buyers[buyers[dims.get(by, by)].eq(dim)]
+            fixed = 0
+            if include_cost and part.is_night.any():
+                scoped = costs
+                if by in ("week", "city", "store"):
+                    scoped = costs[costs[dims.get(by, by)].eq(dim)]
+                fixed = scoped.store_cost.sum()
+            n, gmv, refunds = part.n.sum(), part.gmv.sum(), part.refund_amount.sum()
+            margin, discounts = part.margin_before_store.sum() - fixed, part.discount.sum()
+            customers, repeat = buyers.customers.sum(), buyers.repeat_customers.sum()
+            rows.append(dict(dim=dim, orders=n, customers=customers, gmv=gmv, net_gmv=gmv-refunds,
+                             net_revenue=.22*(gmv-discounts)+part.delivery_fee.sum(), aov=gmv/n,
+                             margin_per_order=margin/n, margin_total=margin, repeat_rate=100*repeat/customers,
+                             on_time=100*part.on_time_count.sum()/n, refund_rate=100*refunds/gmv,
+                             refund_amount=refunds, repeat_customers=repeat, orders_per_customer=n/customers,
+                             delivery_minutes=part.minutes.sum()/n, discount_rate=100*discounts/gmv))
+        return pd.DataFrame(rows, columns=["dim", *groups])
