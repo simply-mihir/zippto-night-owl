@@ -1,0 +1,25 @@
+# Walkthrough
+
+## Which cleaning decision changed the answer most?
+
+I converted timestamps ending in Z to IST before deduplicating, assigning weeks or pricing riders. Without that step, 8,769 night orders fall out and 3,302 day orders enter. That gives 23,876 instead of 29,343. Only 1,133 duplicate rows are exact copies after typing. All 3,702 extras agree on business fields after normalising the time and store city, so one record per order ID is safe.
+
+A refund has its own ID ending in -R. Deduplicate, strip the suffix, sum the negative amounts as positive refunds and join to the original order. The order dictates city, period and launch eligibility. This keeps 36 refunds posted beyond the reporting cutoff. See [audit](../report/data_quality.md) and [checks](../tests/test_data_quality.py).
+
+## Why do nights lose money?
+
+A night basket averages ₹475.08. Take 22% of GMV after discounts, add the actual delivery fee, then subtract rider cost for the IST hour and ₹7 packaging. This leaves ₹48.71 per order. Opening 16 stores on 56 nights costs ₹2,060,800. Divide by 29,343 orders for ₹70.23 per order and a contribution of −₹21.52.
+
+The SQL sums costs before dividing by orders. A simple average of store-level margins would give low-volume stores too much weight. All 896 store-nights had orders. A test removes the orders for one night and checks the ₹2,300 charge survives. Refunds affect Q2 and Q9. I also show a sensitivity deducting 22% of refunded GMV, since the cost sheet does not define recovery.
+
+## Could the experiment be wrong?
+
+All 42,000 assigned users count. Free delivery increased night orders per user by 0.0966 (95% CI 0.0670 to 0.1262), but cost ₹12.48 per user (95% CI ₹10.80 to ₹14.16). Fixed costs are shared, so the difference is unchanged by an equal per-user allocation. AOV is a ratio of totals with uncertainty clustered by user. Buyer-only frequency is descriptive because the offer could affect who buys.
+
+Account age differed by roughly three days. Adjustment for tenure, city and prior activity barely changes the estimates. Shared riders could create spillovers. Eight weeks cannot establish long-run retention. The experiment randomized the fee only. A launch effect needs an access holdout, and persistence needs observation after withdrawal.
+
+## Three bonus demonstrations
+
+1. In Experiment, open the daytime comparison. Classify early night users in the first four launch weeks and measure daytime demand in the next four. The estimated relative change is −0.005 orders per user, with a 95% interval from −0.051 to +0.042. Selection remains possible.
+2. In Decision, change fee policy and city. At the current fee mix the next 28 nights project 13,847 orders across four cities (80% prediction interval 13,645–14,046). Only one backtest covers 28 nights. The policy model assumes lift decays. Compare the simpler baselines before relying on it.
+3. In Ask the data, try “night orders per assigned user”, “net revenue by city”, “percent of night orders by city” and “percent of orders at night by city”. The last two change the denominator. Ask each question independently. The chat uses fixed rules and saved results.

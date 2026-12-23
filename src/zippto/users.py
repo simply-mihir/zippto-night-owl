@@ -17,6 +17,7 @@ def user_table(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
                 sum(margin_before_store - refund_margin_leak) FILTER (is_night)               AS night_margin_after_refund,
                 count(*) FILTER (is_night AND is_on_time)                                     AS night_on_time,
                 sum(refund_amount) FILTER (is_night)                                          AS night_refund,
+                count(*) FILTER (week_no BETWEEN 13 AND 16 AND NOT is_night) AS late_day_orders,
                 count(*) FILTER (is_post_launch AND NOT is_night)                             AS day_orders,
                 sum(margin_before_store) FILTER (is_post_launch AND NOT is_night)             AS day_margin,
                 count(*) FILTER (NOT is_post_launch)                                          AS pre_orders,

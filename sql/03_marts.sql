@@ -123,3 +123,33 @@ UNION ALL SELECT 'Join refunds without removing -R', 'Refunds matched to an orde
 UNION ALL SELECT 'Date refunds by their own time', 'Night refund rate %',
        (SELECT round((100 * (SELECT sum(refund_amount) FROM refunds, params WHERE hour(refunded_ist) < 4 AND refunded_ist >= launch_date) / sum(gmv))::DOUBLE, 2) FROM night),
        (SELECT round((100 * sum(refund_amount) / sum(gmv))::DOUBLE, 2) FROM night);
+
+INSERT INTO dq_checks
+SELECT 'Delivered order with missing or mismatched rider', count(*)
+FROM orders_dedup o LEFT JOIN dim_rider r USING (rider_id)
+WHERE NOT is_test AND status='DELIVERED' AND (r.rider_id IS NULL OR r.city IS DISTINCT FROM o.city)
+UNION ALL SELECT 'Invalid or missing experiment assignment', count(*)
+FROM (dim_customer FULL JOIN dim_experiment USING (customer_id)) CROSS JOIN params
+WHERE signup_date IS NULL OR assigned_at IS DISTINCT FROM launch_date
+OR coalesce(experiment_group, '') NOT IN ('control', 'free_delivery')
+UNION ALL SELECT 'Missing order dimension, promise or rider cost', count(*)
+FROM fct_orders f LEFT JOIN dim_customer c USING (customer_id)
+WHERE f.city IS NULL OR c.city IS NULL OR experiment_group IS NULL OR rider_cost IS NULL OR promised_minutes IS NULL
+UNION ALL SELECT 'Refund with invalid sign or parent details', count(*)
+FROM orders_dedup r LEFT JOIN fct_orders f ON r.parent_order_id = f.order_id
+WHERE r.status='REFUNDED' AND NOT r.is_test AND (r.gmv >= 0 OR r.customer_id IS DISTINCT FROM f.customer_id
+OR r.store_id IS DISTINCT FROM f.store_id OR r.created_ist < f.created_ist);
+
+CREATE OR REPLACE TABLE dq_boundaries AS
+WITH times AS (
+    SELECT f.is_post_launch AND f.is_night AS actual,
+           replace(rtrim(raw_created_at, 'Z'), 'T', ' ')::TIMESTAMP AS naive
+    FROM fct_orders f JOIN orders_dedup USING (order_id)
+), flags AS (
+    SELECT actual, naive >= launch_date AND hour(naive) < 4 AS naive_night FROM times CROSS JOIN params
+)
+SELECT countif(actual AND NOT naive_night) AS nights_missed,
+       countif(NOT actual AND naive_night) AS false_nights,
+       (SELECT count(*) FROM refunds CROSS JOIN params WHERE refunded_ist::DATE > period_end) AS refunds_after_period,
+       (SELECT count(*) FROM fct_store_nights WHERE orders = 0) AS empty_store_nights
+FROM flags;

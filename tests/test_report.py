@@ -31,3 +31,17 @@ def test_report_covers_every_requirement_and_quotes_the_answers(pages):
         assert text in report
     assert all(f"Q{n}." in report for n in range(1, 13))
     assert "nan" not in report.lower().split()
+
+
+def test_published_pdfs_include_decision_and_new_evidence():
+    from zippto.pipeline import REPORT
+    for name, phrases in [
+        ("cfo_memo.pdf", ("Risks", "Fewer stores", "50% transfer", "2.19%")),
+        ("zippto_report.pdf", ("13,847", "8,769", "3,302", "0.7467", "2.19%", "Codex", "Extra rider")),
+    ]:
+        with pypdfium2.PdfDocument(REPORT / name) as pdf:
+            if name == "cfo_memo.pdf":
+                assert len(pdf) == 1
+            text = " ".join(page.get_textpage().get_text_range() for page in pdf)
+            for phrase in phrases:
+                assert phrase in re.sub(r"\s+", " ", text)

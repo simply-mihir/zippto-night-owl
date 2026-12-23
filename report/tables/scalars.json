@@ -1,5 +1,29 @@
 {
  "experiment_novelty": {
+  "late_active": {
+   "treatment": 0.119205612,
+   "control": 0.117357191,
+   "diff": 0.00184842121,
+   "lo": -0.00432865712,
+   "hi": 0.00802549953,
+   "se": 0.00315162849,
+   "p": 0.557541459,
+   "lift": 0.0157503873,
+   "lift_lo": -0.0359381919,
+   "lift_hi": 0.0702102714
+  },
+  "both_late": {
+   "treatment": 0.0219452081,
+   "control": 0.0220074634,
+   "diff": -6.2255324e-05,
+   "lo": -0.00286654083,
+   "hi": 0.00274203018,
+   "se": 0.0014307842,
+   "p": 0.965293933,
+   "lift": -0.00282882779,
+   "lift_lo": -0.122288132,
+   "lift_hi": 0.132889258
+  },
   "slope_difference": {
    "treatment": -0.00290819712,
    "control": 0.000466462539,
@@ -54,6 +78,17 @@
   "cost_over_8_weeks": 263247.904
  },
  "experiment_minimum_detectable_lift": 0.0651151115,
+ "day_orders_forward": {
+  "treatment": 0.0045357524,
+  "control": 0.00936123348,
+  "diff": -0.00482548108,
+  "lo": -0.0514237991,
+  "hi": 0.0417728369,
+  "se": 0.0237750889,
+  "p": 0.83916337,
+  "early_buyers": 7496,
+  "others": 34504
+ },
  "day_orders_never_night_users": {
   "users": 33032,
   "before": 3.39912812,

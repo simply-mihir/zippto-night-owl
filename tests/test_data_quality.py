@@ -50,4 +50,10 @@ def test_joins_keep_grain_and_leave_no_gaps(con):
 
 def test_no_issue_survives_cleaning_and_extra_checks_find_nothing(con):
     assert con.execute("SELECT min(rows_before) > 0, max(rows_after) FROM dq_issues").fetchone() == (True, 0)
-    assert con.execute("SELECT count(*), sum(rows_found) FROM dq_checks").fetchone() == (10, 0)
+    assert con.execute("SELECT count(*), sum(rows_found) FROM dq_checks").fetchone() == (14, 0)
+
+
+def test_time_boundary_audit(con):
+    missed, false, late, empty = con.execute("SELECT * FROM dq_boundaries").fetchone()
+    assert (missed, false, late, empty) == (8769, 3302, 36, 0)
+    assert missed - false == one(con, "SELECT correct - with_mistake FROM dq_impact WHERE mistake LIKE 'Leave UTC%'")

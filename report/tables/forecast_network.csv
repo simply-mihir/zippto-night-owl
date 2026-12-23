@@ -1,0 +1,16 @@
+scenario,period,orders,lo80,hi80
+Offer stays as is (half free),All 28 nights,13847.31,13645,14046.1
+Offer stays as is (half free),2026-11-23,3480.812,3397,3565
+Offer stays as is (half free),2026-11-30,3466.2005,3384.9,3548.1
+Offer stays as is (half free),2026-12-07,3454.5415,3372,3539
+Offer stays as is (half free),2026-12-14,3445.756,3363,3526
+Everyone pays Rs 25,All 28 nights,13684.3735,13481,13889
+Everyone pays Rs 25,2026-11-23,3420.7905,3338.9,3501.1
+Everyone pays Rs 25,2026-11-30,3421.7305,3338.9,3502
+Everyone pays Rs 25,2026-12-07,3420.143,3337,3503
+Everyone pays Rs 25,2026-12-14,3421.7095,3340.9,3506
+Everyone gets free delivery,All 28 nights,14016.907,13808,14226
+Everyone gets free delivery,2026-11-23,3539.8575,3454,3626
+Everyone gets free delivery,2026-11-30,3511.4795,3426.9,3596
+Everyone gets free delivery,2026-12-07,3492.175,3412,3577
+Everyone gets free delivery,2026-12-14,3473.395,3393,3555.1

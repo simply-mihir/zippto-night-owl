@@ -104,7 +104,12 @@ def novelty(users) -> dict:
     frame = users.assign(slope=counts @ weight, late=counts[:, 6:].sum(axis=1), early=counts[:, :2].sum(axis=1))
     slopes = {name: arm["slope"] for name, arm in (("free", frame[frame["free"]]), ("control", frame[~frame["free"]]))}
     own = {name: {"slope": float(s.mean()), "p": float(stats.ttest_1samp(s, 0).pvalue)} for name, s in slopes.items()}
-    return {"slope_difference": mean_difference(*split(frame, "slope")), "own_trend": own,
+    # All assigned users remain in the denominator, including nonbuyers.
+    frame["late_active"] = (frame.late > 0).astype(float)
+    frame["both_late"] = (counts[:, 6:] > 0).all(axis=1).astype(float)
+    return {"late_active": mean_difference(*split(frame, "late_active")),
+            "both_late": mean_difference(*split(frame, "both_late")),
+            "slope_difference": mean_difference(*split(frame, "slope")), "own_trend": own,
             "weeks_1_2": mean_difference(*split(frame, "early")), "weeks_7_8": mean_difference(*split(frame, "late"))}
 
 

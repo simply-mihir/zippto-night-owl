@@ -99,6 +99,10 @@ def test_forecast_margins_use_the_right_group(users, scenarios):
 def test_forecast_agrees_with_history_and_margin_identity(con, users):
     r = forecast.run(con, users)
     f = r["forecast"]
+    for name, path in r["network"].groupby("scenario"):
+        assert path.orders.iloc[0] == pytest.approx(path.orders.iloc[1:].sum())
+        assert path.orders.iloc[0] == pytest.approx(f.loc[f.scenario == name, "orders"].sum())
+        assert (path.lo80 < path.orders).all() and (path.hi80 > path.orders).all()
     unit = forecast.unit_margins(users, sorted(users["city"].unique()))
     paid = f[f["scenario"].eq(forecast.FEE_PAID)].sort_values("city")
     assert paid["margin"].to_numpy() == pytest.approx(paid["orders"].to_numpy() * unit[:, 0] - 4 * 28 * 2300, abs=1)
@@ -189,3 +193,20 @@ def test_before_after_and_promo_match_direct_calculation(con, users, clean):
     assert (promo["basket_with"], promo["basket_without"]) == pytest.approx((paid[used]["gmv"].mean(), paid[~used]["gmv"].mean()))
     saving = 0.22 * paid["discount"].sum() * 42000 / groups.eq("control").sum()
     assert promo["saving_if_no_orders_lost"] == pytest.approx(saving)
+
+
+def test_persistence_and_future_day_windows(con, users):
+    both = experiment.novelty(users)["both_late"]
+    for free, key in [(True, "treatment"), (False, "control")]:
+        arm = users[users.free == free]
+        assert both[key] == pytest.approx(((arm.night_w7 > 0) & (arm.night_w8 > 0)).mean())
+    assert users.late_day_orders.sum() == con.execute(
+        "SELECT count(*) FROM fct_orders WHERE NOT is_night AND week_no >= 13").fetchone()[0]
+
+
+def test_transfer_sensitivity_matches_options(users):
+    base, draws = stores.city_base(users)
+    risk = stores.sensitivity(base, draws)
+    half = risk.query("transfer_pct == 50 and extra_rider == 0")
+    assert half.margin.to_numpy() == pytest.approx(stores.options(users, base, draws).after_refunds_half_kept.tail(2).to_numpy())
+    assert (risk.lo < risk.margin).all() and (risk.hi > risk.margin).all()

@@ -40,3 +40,6 @@ SELECT
     DATE '2026-09-28'                                AS launch_date,
     DATE '2026-11-22'                                AS period_end
 FROM read_json('${raw}/cost_sheet.json');
+
+CREATE OR REPLACE TABLE dim_rider AS
+SELECT rider_id, city FROM read_csv('${raw}/riders.csv', header = true, all_varchar = true);

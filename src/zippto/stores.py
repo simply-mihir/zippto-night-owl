@@ -83,6 +83,23 @@ def options(users, base, draws) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def sensitivity(base, draws):
+    """Compare paid plans under identical transfer and incremental delivery costs."""
+    rows = []
+    for plan in (START, PLAN):
+        for kept in (0, 0.5, 0.75, 1):
+            for extra in (0, 5, 10):
+                def value(city, orders, margin):
+                    return plan_value(margin - extra * orders, plan[city], kept)
+                estimate = sum(value(r.city, r.orders, r.margin_after_refunds)
+                               for r in base.itertuples() if r.city in plan)
+                sims = sum(value(c, draws[c][:, 0], draws[c][:, 2]) for c in plan)
+                lo, hi = interval(sims)
+                rows.append(dict(stores=sum(plan.values()), transfer_pct=100*kept, extra_rider=extra,
+                                 margin=estimate, lo=lo, hi=hi))
+    return pd.DataFrame(rows)
+
+
 def loyalty(con) -> pd.DataFrame:
     """If customers had a favourite night store, they would return to it more often than chance."""
     return con.execute("""
@@ -146,6 +163,6 @@ def fee_test(users) -> dict:
 
 def run(con, users) -> dict:
     base, draws = city_base(users)
-    return {"city_base": base, "plans": plans(base, draws), "options": options(users, base, draws), "loyalty": loyalty(con),
+    return {"sensitivity": sensitivity(base, draws), "city_base": base, "plans": plans(base, draws), "options": options(users, base, draws), "loyalty": loyalty(con),
             "closed_store_users": closed_store_users(con, users), "busy_effect": busy_effect(con), "baskets": baskets(con),
             "fee_test": fee_test(users) | stop_levels(base)}

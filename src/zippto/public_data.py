@@ -1,0 +1,56 @@
+"""Aggregate locally so no buyer identifiers or order records reach Streamlit."""
+import numpy as np
+import pandas as pd
+
+BANDS = ("00-04 Night", "06-11 Morning", "11-16 Afternoon", "16-22 Evening", "22-24 Late evening")
+
+
+def repeat_counts(con):
+    """Disjoint cities and arms add. Weeks, stores and bands require distinct counts.
+
+    For each band subset, count buyers and repeaters over every contiguous week
+    range, separately within each store and across all stores in the city.
+    """
+    data = con.execute("""SELECT city, experiment_group, store_id, customer_id, week_no, hour_band
+                          FROM fct_orders ORDER BY city, experiment_group, customer_id""").df()
+    assert data.groupby("customer_id").city.nunique().max() == 1
+    data["bit"] = data.hour_band.map({b: 1 << i for i, b in enumerate(BANDS)}).astype(int)
+    rows = []
+    for (city, arm), group in data.groupby(["city", "experiment_group"]):
+        for store, frame in [("*", group), *group.groupby("store_id")]:
+            ids, unique = pd.factorize(frame.customer_id)
+            loc = ids * 16 + frame.week_no.to_numpy() - 1
+            bits = frame.bit.to_numpy()
+            for mask in range(1, 32):
+                counts = np.bincount(loc[(bits & mask) != 0], minlength=len(unique)*16).reshape(-1, 16)
+                cumulative = np.cumsum(counts.T, axis=0, dtype=np.int32)
+                for first in range(16):
+                    block = cumulative[first:]
+                    if first:
+                        block = block - cumulative[first-1]
+                    buyers = np.count_nonzero(block, axis=1)
+                    repeat = np.count_nonzero(block >= 2, axis=1)
+                    rows.extend((city, arm, store, mask, first+1, first+j+1, int(n), int(r))
+                                for j, (n, r) in enumerate(zip(buyers, repeat)) if n)
+    return pd.DataFrame(rows, columns=["city","experiment_group","store_id","mask","first_week",
+                                       "last_week","customers","repeat_customers"])
+
+
+def export(con, target):
+    target.mkdir(parents=True, exist_ok=True)
+    tables = {
+        "orders": """SELECT city, store_id, week_no, hour_band, is_night, experiment_group,
+              count(*) AS n, sum(gmv) AS gmv, sum(discount) AS discount, sum(delivery_fee) AS delivery_fee,
+              sum(refund_amount) AS refund_amount, sum(is_on_time::INT) AS on_time_count,
+              sum(delivered_minutes) AS minutes, round(sum(margin_before_store),4) AS margin_before_store
+              FROM fct_orders GROUP BY ALL ORDER BY ALL""",
+        "store_nights": """SELECT city, store_id, (date_diff('day', DATE '2026-08-03', night_date) // 7 + 1) AS week_no,
+              sum(store_cost) AS store_cost FROM fct_store_nights GROUP BY ALL ORDER BY ALL""",
+        "history": """SELECT city, order_date AS date, count(*) AS orders FROM fct_orders
+              WHERE is_night GROUP BY ALL ORDER BY ALL"""}
+    for name, query in tables.items():
+        frame = con.execute(query).df()
+        if name == "orders":
+            assert frame.n.min() >= 5, "Review small cells before publishing"
+        frame.to_parquet(target / f"{name}.parquet", index=False)
+    repeat_counts(con).to_parquet(target / "buyers.parquet", index=False)

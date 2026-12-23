@@ -19,6 +19,12 @@ def run(con, users, seed: int = 13) -> dict:
     n = users["night_orders"]
     groups = pd.DataFrame([compare(users, n >= 1, "Any night order"), compare(users, n.between(1, 3), "1 to 3 night orders"),
                            compare(users, n >= 4, "4 or more night orders")])
+    # Freeze cohort membership before measuring future daytime demand.
+    early = users[[f"night_w{i}" for i in range(1, 5)]].sum(axis=1).gt(0)
+    change = users["late_day_orders"] - users["pre_second_half"]
+    forward = mean_difference(change[early].to_numpy(), change[~early].to_numpy())
+    forward = {k: v for k, v in forward.items() if not k.startswith("lift")}
+    forward.update(early_buyers=int(early.sum()), others=int((~early).sum()))
     never = users[n.eq(0)]
     baseline = {"users": len(never), "before": float(never["pre_orders"].mean()), "after": float(never["day_orders"].mean())}
     placebo_change = users["pre_second_half"] - users["pre_first_half"]
@@ -29,6 +35,6 @@ def run(con, users, seed: int = 13) -> dict:
     delta = t.mean(axis=0) - c.mean(axis=0)
     draws = bootstrap_sums(t, 2000, rng) / len(t) - bootstrap_sums(c, 2000, rng) / len(c)
     lo, hi = interval(draws[:, 1] / draws[:, 0])
-    return {"groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
+    return {"forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
             "offer_effect_on_day_orders": mean_difference(t[:, 1], c[:, 1]),
             "day_orders_per_extra_night_order": {"estimate": float(delta[1] / delta[0]), "lo": lo, "hi": hi}}

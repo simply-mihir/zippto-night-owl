@@ -33,7 +33,7 @@ METRIC_WORDS = [
     ("orders_per_customer", r"(?:average )?orders per (?:customer|user|buyer)|order frequency"),
     ("delivery_minutes", r"(?:average )?delivery (?:time|minutes|speed)|how long (?:does|do|did) (?:delivery|deliveries|orders?) take"),
     ("discount_rate", r"discount (?:rate|percent)|percent (?:of )?discount(?:ed)?|discounts?"),
-    ("net_gmv", r"(?:total )?(?:net gmv|net sales|net revenue|gmv (?:after|minus|net of) refunds)"),
+    ("net_gmv", r"(?:total )?(?:net gmv|net sales|gmv (?:after|minus|net of) refunds)"),
     ("refund_rate", r"refund(?:ed)? (?:rate|percent)|percent (?:of )?(?:gmv )?(?:is |was |were )?refund(?:ed|s)?"),
     ("refund_amount", r"(?:total |value of |amount of )?(?:refund amount|refunded gmv|refunds?|refunded)"),
     ("repeat_customers", r"(?:how many|number of) (?:repeat (?:customers?|users?|buyers?)|(?:customers?|users?|buyers?) (?:repeat(?:ed)?|came back|reorder(?:ed)?))|repeat (?:customers?|users?|buyers?)"),
@@ -41,7 +41,8 @@ METRIC_WORDS = [
     ("margin_total", r"total (?:contribution )?(?:margin|profit|loss)|money|cash|(?:lose|loses|losing|lost)|burn(?:s|ing)?"),
     ("margin_per_order", r"(?:average )?(?:contribution )?(?:margin|profitability|profitable|profit)(?: per (?:night |day )?order)?|unit economics"),
     ("aov", r"aov|average order values?|average gmv per order|gmv per order|average basket(?: size)?|basket size|order value"),
-    ("gmv", r"(?:total )?(?:gmv|sales|revenue)"),
+    ("net_revenue", r"(?:total )?(?:net )?revenue"),
+    ("gmv", r"(?:total )?(?:gmv|sales)"),
     ("on_time", r"on[- ]time(?: rate| delivery| deliveries| percent)?|punctual(?:ity)?"),
     ("customers", r"(?:total )?(?:customers?|users?|buyers?)"),
     ("orders", r"(?:total )?(?:orders?|deliveries|demand|volume)"),
@@ -66,7 +67,7 @@ come comes came coming""".split())
 RANK_WORDS = {"high": r"highest|most|top|biggest|largest", "low": r"lowest|least|bottom|smallest|fewest", "best": r"best", "worst": r"worst|negative"}
 COMPARE_WORDS = r"higher|lower|better|worse|more|less|bigger|smaller|faster|slower"
 LOW_IS_GOOD = {"refund_rate", "refund_amount", "delivery_minutes", "discount_rate"}
-CAN_BE_SHARED = {"orders", "gmv", "net_gmv", "refund_amount"}  # parts of these add up to the whole
+CAN_BE_SHARED = {"orders", "gmv", "net_revenue", "net_gmv", "refund_amount"}  # parts of these add up to the whole
 RATES = {"aov", "margin_per_order", "on_time", "refund_rate", "repeat_rate", "orders_per_customer", "delivery_minutes", "discount_rate"}
 
 
@@ -90,6 +91,7 @@ class _Reader:
     """Removes each phrase it recognises, so whatever is left was not understood."""
     def __init__(self, question: str):
         text = question.lower().replace("’", "'").replace("'s", "")
+        self.original = text
         for pattern, wording in REWRITES:
             text = re.sub(pattern, wording, text)
         self.text = " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\- ]+", " ", text)).strip() + " "
@@ -141,6 +143,18 @@ def _cities(reader: _Reader) -> list[str]:
 
 def _topic(reader: _Reader) -> Answer | None:
     """Questions answered from the saved analyses instead of the order data."""
+    if reader.take(r"(?:night )?orders per assigned (?:user|customer)|night conversion(?: rate)?|night (?:contribution )?margin per assigned user"):
+        label = ("Night conversion (share of users)" if "conversion" in reader.original else
+                 "Night margin per user, before store cost (Rs)" if "margin" in reader.original else "Night orders per user")
+        if "night" not in reader.original:
+            return _refuse("Specify night orders per assigned user for the experiment.")
+        reader.take_all(r"by (?:experiment )?group|free delivery|control|versus|vs|lift|since launch|groups?")
+        row = _saved("experiment_primary").set_index("metric").loc[label]
+        fmt = ".2%" if "conversion" in label else ".4f" if "orders" in label else ".2f"
+        lift = f" Relative lift {row.lift:+.2%}." if "orders" in label else ""
+        return Answer(f"**{label}** · Free {row.treatment:{fmt}}, control {row.control:{fmt}}.{lift} "
+                      f"Difference {row['diff']:{fmt}} (95% CI {row.lo:{fmt}} to {row.hi:{fmt}}). "
+                      "All 42,000 assigned users, weeks 9–16. Source: experiment_primary.csv.")
     if reader.take(r"duplicates?(?: order)?(?: rows?)?|utc|test orders?|cancelled(?: orders?)?|cancellations?"):
         reader.take_all(r"rows?|raw|timestamps?|removed?|orders?|stamped|number of")
         text = (TABLES.parent / "data_quality.md").read_text().split("## Issues")[1].split("\n## ")[0]
@@ -151,7 +165,12 @@ def _topic(reader: _Reader) -> Answer | None:
         f = _saved("forecast_forecast")
         f = f[f["city"].isin(cities)][["scenario", "city", "orders", "lo80", "hi80", "margin"]].round(0)
         f.columns = ["Scenario", "City", "Orders", "80% low", "80% high", "Margin (₹)"]
-        return Answer("Night orders forecast for 23 November to 20 December 2026, with 80% ranges. "
+        if len(cities) == len(m.CITIES):
+            net = _saved("forecast_network").iloc[0]
+            headline = f"At the current fee mix, expect **{net.orders:,.0f} orders** across four cities (80% range {net.lo80:,.0f}–{net.hi80:,.0f}). "
+        else:
+            headline = ""
+        return Answer(headline + "Night orders forecast for 23 November to 20 December 2026, with 80% ranges. "
                       "Margin is after store cost with all 16 night stores open, and before refunds.", f)
     free = r"(?:the )?(?:free|offer|experiment)(?: night)?(?: delivery)?(?: offer| experiment)?"
     if reader.take(rf"(?:did|does|is|was|has) {free} (?:work(?:ed|ing)?|pay(?: for itself| back| off)?|worth it|successful|profitable)"
@@ -164,7 +183,7 @@ def _topic(reader: _Reader) -> Answer | None:
                       f"({e.lift_lo:.1%} to {e.lift_hi:.1%}), but cut night margin by ₹{-money['net_per_user']:.2f} per user, "
                       f"about {m.rupees(money['cost_over_8_weeks'])} over 8 weeks. The lift was down to {late['lift']:.1%} in the last two weeks. "
                       f"It would need a {money['lift_needed_to_pay_back']:.0%} lift to pay for itself.")
-    if reader.take(r"(?:do|does|did) night (?:users|customers|buyers) (?:order|buy|spend) more (?:in|during|by|at) (?:the )?day(?:time)?(?: too)?"):
+    if reader.take(r"(?:do|does|did) night (?:users|customers|buyers) (?:order|buy) more (?:in|during|by|at) (?:the )?day(?:time)?(?: too)?"):
         d = _saved("day_orders_groups").iloc[0]
         return Answer(f"**No sign of it.** After launch, night users placed {d.day_orders_after:.2f} day orders each, about the same as everyone else. "
                       f"Compared with users who never ordered at night, their day orders changed by {d.did_vs_never:+.3f} each "
@@ -177,7 +196,7 @@ def _topic(reader: _Reader) -> Answer | None:
         t = _saved("stores_plans")
         t = t[t["city"].isin(cities) & t["stores"].ge(2)][["city", "stores", "orders_per_store_night", "value_all_kept", "value_half_kept"]].round(0)
         t.columns = ["City", "Night stores", "Orders per store-night", "8-week margin if all orders move (₹)", "If half the closed stores' orders move (₹)"]
-        return Answer("**Recommendation:** end free delivery and run fewer night stores: 3 each in Bengaluru and Mumbai now, and a trial of 2 each in "
+        return Answer("**Recommendation:** end free delivery and run fewer night stores: a pilot of 3 each in Bengaluru and Mumbai, and a trial of 2 each in "
                       "Hyderabad and Gurugram. A store-night needs about 36 to 38 orders to break even at the ₹25 fee. "
                       "The table assumes every user pays that fee.", t)
     return None
@@ -185,24 +204,50 @@ def _topic(reader: _Reader) -> Answer | None:
 
 def _share(con, filters: m.Filters, metric: str, by: str | None, relax: str | None) -> Answer | None:
     """Percent of a total: either each row of a breakdown, or one slice against the same slice with one filter removed."""
+    if by and relax == "band":
+        part = m.query(con, filters, by)
+        total = m.query(con, replace(filters, bands=m.BANDS), by)
+        if total.data.empty:
+            return Answer("No delivered orders match that selection.")
+        sql = (f"SELECT b.dim, 100.0 * coalesce(a.{metric},0) / nullif(b.{metric},0) AS share_pct "
+               f"FROM ({total.sql}) b LEFT JOIN ({part.sql}) a USING(dim) ORDER BY 1")
+        data = con.cursor().execute(sql).df().rename(columns={"share_pct": metric})
+        if by == "group":
+            data["dim"] = data["dim"].map(m.GROUPS)
+        return Answer("", data, sql=sql)
     if by:
         result = m.query(con, filters, by)
         data = result.data[["dim", metric]].copy()
+        if data.empty or not data[metric].sum():
+            return Answer("No positive total in this selection. A share is undefined.")
         data[metric] = 100 * data[metric] / data[metric].sum()
-        return Answer("", data, sql=result.sql)
+        sql = f"SELECT dim, 100.0 * {metric} / nullif(sum({metric}) OVER (), 0) AS share_pct FROM ({result.sql})"
+        return Answer("", data, sql=sql)
     whole = {"band": replace(filters, bands=m.BANDS), "city": replace(filters, cities=m.CITIES), "group": filters.without_group()}.get(relax)
     if whole is None:
         return None
     part, total = m.query(con, filters), m.query(con, whole)
     if part.data.empty or total.data.empty:
         return Answer("No delivered orders match that. Night delivery only began in week 9.")
-    return Answer(f"**{100 * part.data[metric].iloc[0] / total.data[metric].iloc[0]:.2f}%**", sql=part.sql)
+    if not total.data[metric].iloc[0]:
+        return Answer("No positive total in this selection. A share is undefined.")
+    sql = f"SELECT 100.0 * a.{metric} / nullif(b.{metric}, 0) AS share_pct FROM ({part.sql}) a CROSS JOIN ({total.sql}) b"
+    return Answer(f"**{100 * part.data[metric].iloc[0] / total.data[metric].iloc[0]:.2f}%**", sql=sql)
 
 
 def answer(con, question: str) -> Answer:
     if not question.strip():
         return _refuse("Please type a question.")
+    question = re.sub(r"(?i)per (night|day) order\b", r"per order at \1", question)
+    limit = re.search(r"(?i)\b(?:top|bottom) (\d+) (?:stores|cities|weeks)\b", question)
+    question = re.sub(r"(?i)\bnight (?:order )?share(?= by|$|[?])", "percent of orders at night", question)
     reader = _Reader(question)
+    if reader.has(r"(?:by|per|each|which) hours?(?! bands?)"):
+        return _refuse("I group by hour band. Try orders by hour band.")
+    if reader.has(r"weeks? (\d+) and (\d+)"):
+        return _refuse("Use a continuous range such as weeks 9 to 12.")
+    if reader.has(r"night percent of orders"):
+        reader.text = reader.text.replace("night percent of orders", "percent of orders at night")
     if topic := _topic(reader):
         unknown = reader.unknown()
         return _refuse(f"I did not understand: **{', '.join(unknown)}**.") if unknown else topic
@@ -218,6 +263,8 @@ def answer(con, question: str) -> Answer:
     ranks = {name: reader.has(words) for name, words in RANK_WORDS.items()}
     losing = reader.has(r"lose|loses|losing|lost|burn|burns|burning|loss")
     counting_refunds = reader.has(r"(?:how many|number of|count of) (?:night |day )?(?:orders? (?:were |are |get |got )?)?refund(?:s|ed)?")
+    if reader.has(r"orders per (?:user|customer)") and reader.has(r"free|control|experiment"):
+        return _refuse("For both arms including nonbuyers, ask for night orders per assigned user.")
     if reader.has(r"per (?:customer|user|buyer)") and not reader.has(r"orders per (?:customer|user|buyer)"):
         return _refuse("The only per-customer figure I have is orders per customer.")
     paired = re.search(r"\b(gmv|sales|revenue|aov|margin|refunds?|repeat rate|on-time) and (?:night |day )?orders?\b"
@@ -274,7 +321,7 @@ def answer(con, question: str) -> Answer:
     # Words that change the calculation must fit the metric.
     if percent and metric == "repeat_customers":
         metric = "repeat_rate"
-    if average and metric in ("orders", "customers", "gmv", "net_gmv", "margin_total", "refund_amount", "repeat_customers"):
+    if average and metric in ("orders", "customers", "gmv", "net_revenue", "net_gmv", "margin_total", "refund_amount", "repeat_customers"):
         return _refuse(f"I can give the total for {m.METRICS[metric].lower()}, but not an average. For the average order, ask for AOV.")
     if total and metric in RATES:
         return _refuse(f"{m.METRICS[metric]} is a rate, so it has no total.")
@@ -290,6 +337,11 @@ def answer(con, question: str) -> Answer:
         band_filter = (m.NIGHT_BAND, *bands)
     filters = m.Filters(cities=cities or m.CITIES, bands=band_filter, weeks=weeks, group=group)
     relax = None
+    if share and by in ("city", "week", "group", "store") and band_filter != m.BANDS:
+        # "percent of night orders by city" divides by all night orders.
+        # "percent of orders at night by city" divides by each city's orders.
+        if not re.search(r"\b(?:night|day|morning|afternoon|evening)", whole_text):
+            relax = "band"
     if share and by is None:
         in_whole = {"band": bool(re.search(r"\b(?:night|day|morning|afternoon|evening)", whole_text)),
                     "city": bool(re.search("|".join(CITY_WORDS.values()), whole_text)), "group": bool(re.search(r"\b(?:free|control)\b", whole_text))}
@@ -312,12 +364,14 @@ def answer(con, question: str) -> Answer:
     if group:
         scope.append(f"{m.GROUPS[group].lower()} group")
 
+    if share and limit:
+        return _refuse("Ask for shares across all categories without a ranking limit.")
     if share:
         result = _share(con, filters, metric, by, relax)
         label = f"Percent of {name if name.isupper() or 'GMV' in name else name.lower()}"
         against = {"band": "all hours", "city": "all cities", "group": "both groups"}.get(relax)
         note = f"\n\n*{label} · {' · '.join(scope)}{f' · as a share of {against}' if against else ''}*"
-        if by is None:
+        if result.table is None:
             return replace(result, text=result.text + note)
         shown = result.table.sort_values(metric, ascending=False) if by != "week" else result.table
         shown = shown.assign(**{metric: shown[metric].map("{:.2f}%".format)}).rename(columns={"dim": m.DIMENSIONS[by][0], metric: label})
@@ -326,6 +380,10 @@ def answer(con, question: str) -> Answer:
     result = m.query(con, filters, by)
     if result.data.empty:
         return Answer("No delivered orders match that. Night delivery only began in week 9.", sql=result.sql)
+    if metric == "orders_per_customer":
+        scope.append("buyers only")
+    if metric == "net_revenue":
+        scope.append("22% × (GMV − discounts) + fees")
     if metric.startswith("margin"):
         scope.append("after store cost" if result.store_cost_included else "before store cost, which cannot be split by group")
     note = f"\n\n*{name} · {' · '.join(scope)}*"
@@ -342,5 +400,9 @@ def answer(con, question: str) -> Answer:
         lead = f"**{'Week ' if by == 'week' else ''}{first['dim']}: {m.show(metric, first[metric])}**"
     elif by != "week":
         data = data.sort_values(metric, ascending=False)
+    if limit:
+        if int(limit[1]) < 1:
+            return _refuse("Choose a positive ranking limit.")
+        data = data.head(int(limit[1]))
     shown = data.rename(columns={"dim": m.DIMENSIONS[by][0], metric: name}).reset_index(drop=True)
     return Answer((lead or f"{name} by {m.DIMENSIONS[by][0].lower()}:") + note, shown, metric, by, result.sql)

@@ -185,3 +185,47 @@ def test_app_reloads_helper_modules_left_over_from_an_older_version(monkeypatch)
     monkeypatch.setattr(charts, "loaded_stamp", 0, raising=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
+
+
+def test_chat_preserves_denominator_and_ranking(app_con):
+    for question, expected in [
+        ("Percent of orders at night by city", "16.83%"),
+        ("Percent of night orders by city", "30.58%"),
+    ]:
+        result = ask.answer(app_con, question)
+        assert result.table.set_index("City").loc["Mumbai"].iloc[0] == expected
+        assert f"{dict(app_con.execute(result.sql).fetchall())['Mumbai']:.2f}%" == expected
+    assert len(ask.answer(app_con, "top 2 cities by orders").table) == 2
+    assert "16.89%" in ask.answer(app_con, "night share of orders").text
+    assert "-₹21.52" in ask.answer(app_con, "margin per night order").text
+    assert "0.7467" in ask.answer(app_con, "night orders per assigned user").text
+
+
+def test_chat_net_revenue_matches_cost_sheet(con, app_con):
+    expected = dict(con.execute("SELECT city, sum(net_revenue) FROM fct_orders WHERE is_post_launch GROUP BY city").fetchall())
+    reply = ask.answer(app_con, "Net revenue by city")
+    assert reply.table.set_index("City")["Net revenue"].to_dict() == pytest.approx(expected)
+    assert not ask.answer(app_con, "Do night users spend more during the day?").understood
+
+
+def test_public_aggregates_match_distinct_buyers(con, app_con):
+    for bands in (NIGHT, DAY, m.BANDS[::2], m.BANDS):
+        for store in (None, "SMUM00"):
+            f = m.Filters(bands=bands, weeks=(5, 14), store=store)
+            for by in [None, *m.DIMENSIONS]:
+                actual = m.query(app_con, f, by).data
+                dim = m.DIMENSIONS[by][1] if by else "'All'"
+                ref = con.execute(f"""WITH u AS (
+                    SELECT {dim} AS dim, customer_id, count(*) n FROM fct_orders
+                    WHERE week_no BETWEEN 5 AND 14 AND list_contains(?, hour_band)
+                    AND (? IS NULL OR store_id = ?) GROUP BY ALL)
+                    SELECT dim, count(*), countif(n>=2) FROM u GROUP BY 1""", [list(bands), store, store]).fetchall()
+                assert {m.GROUPS.get(k,k): (n,r) for k,n,r in ref} == {
+                    row.dim:(row.customers,row.repeat_customers) for row in actual.itertuples()}
+
+
+def test_public_files_contain_only_aggregates(app_con):
+    for name in ("orders", "store_nights", "history", "buyers"):
+        fields = {r[0] for r in app_con.execute(f"DESCRIBE {name}").fetchall()}
+        assert not fields.intersection({"customer_id","order_id","created_ist","rider_id","promo_code"})
+    assert app_con.execute("SELECT min(n) FROM orders").fetchone()[0] >= 5

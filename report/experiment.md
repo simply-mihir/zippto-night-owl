@@ -20,6 +20,8 @@ Account age differs by about 3 days and stays just significant after correction.
 
 ## Main effects
 
+Free minus control. We compare user means with unequal variances and use the user-level delta method for ratios of totals such as AOV. Intervals are pointwise 95% normal intervals, with log ratios for lifts. Two-sided p-values use Holm correction separately for the four primary outcomes and five balance checks. Other tests are exploratory. The Rs 2,060,800 opening cost is shared. Allocating it equally per assigned user subtracts Rs 49.07 from both arms and leaves the difference unchanged.
+
 | Metric | Free | Control | Difference | 95% low | 95% high | p | p, corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Night conversion (share of users) | 0.2153 | 0.2118 | 0.0035 | -0.0043 | 0.0114 | 0.38 | 0.75 |
@@ -75,8 +77,8 @@ To pay back, the offer needs a 66% lift. Its best week reached 37%. Over 8 weeks
 | 8 | 0.0842 | 0.0843 | -0.0000 | -0.0063 | 0.0063 | -0.0003 | -0.0722 | 0.0772 |
 
 - The gap shrank by 0.0034 orders per user each week (p <0.001).
-- Only the free group moved. The control trend is flat (p = 0.12).
-- Weeks 7 and 8 together: 3.7% lift (-2.2% to 9.9%). A small lasting lift is possible; one large enough to pay back is not.
+- The control trend is statistically inconclusive (p = 0.12).
+- Weeks 7 and 8 together: 3.7% lift (-2.2% to 9.9%). The upper bound falls well below the estimated break-even lift.
 
 ### Weekly margin effect
 
@@ -95,7 +97,7 @@ The offer lost money in every week. The loss per user grew from 0.77 in week 1 t
 
 ## Did nights build a habit?
 
-**There is a steady group of night regulars, and no clear sign that free delivery enlarged it.**
+**No clear increase in sustained use.** Among all assigned users, 2.19% of free and 2.20% of control ordered at night in both weeks 7 and 8. Difference -0.006 percentage points (95% CI -0.287 to 0.274, p = 0.965). This exploratory test retains nonbuyers. Both groups had night access and the offer was still running. Neither the launch effect nor persistence after withdrawal is identified.
 
 | Weeks later | Control: ordered again | Free: ordered again |
 | --- | --- | --- |
@@ -107,7 +109,7 @@ The offer lost money in every week. The loss per user grew from 0.77 in week 1 t
 | 6 | 31.7% | 31.7% |
 | 7 | 33.5% | 30.5% |
 
-- Of control users who ordered in one night-week, 31% to 34% ordered again in any later week. The rate stays roughly flat. A growing habit would climb and a fad would fall.
+- Across lags, 31% to 34% of eligible active control user-weeks had another order at that exact lag. Users can enter repeatedly and fewer cohorts qualify at longer lags.
 - Users who started in weeks 1 or 2 placed 0.77 orders each in weeks 7 and 8 with free delivery and 0.76 without (difference +0.006, -0.042 to 0.053). This compares users who chose to order, so it supports the weekly result above but does not prove it alone.
 - Night orders look like extra business. Day orders ran at 17,907 a week before launch and 18,048 after, with 3,668 night orders on top. This is before against after with no comparison group, so it is not proof.
 

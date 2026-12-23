@@ -2,6 +2,10 @@
 
 Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo cleans 16 weeks of orders, builds the unit economics and reads out the free-delivery experiment.
 
+**Restore the ₹25 night fee and pilot fewer stores.** Night contribution is −₹21.52 per order versus +₹97.17 by day. Free delivery raised orders per assigned user by 14.85% but reduced night margin by ₹12.48 per user. In both final weeks, 2.19% of the free group and 2.20% of controls ordered at night. Neither arm measures what would have happened without night access.
+
+At 50% transfer of displaced orders, six night stores across Bengaluru and Mumbai project ₹142,896 over eight weeks after the refund adjustment. Adding four trial stores in Hyderabad and Gurugram lowers that to ₹53,898. An extra ₹5 in rider cost per served order makes the ten-store scenario lose ₹59,619. See the [sensitivity table](report/tables/stores_sensitivity.csv).
+
 ## Results
 
 - **[Report (PDF)](report/zippto_report.pdf)**: everything in one document, with charts and every query
@@ -13,18 +17,21 @@ Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo c
 - [Unit economics](report/unit_economics.md): why nights lose money, break-even and fee scenarios ([build-up by city and hour band](report/unit_economics.csv))
 - [Experiment readout](report/experiment.md): free delivery versus control, and whether nights built a habit
 - [Bonus](report/bonus.md): daytime ordering and the 4-week night forecast, with and without the store plan
-- [Plan](docs/PLAN.md) and [AI log](docs/AI_LOG.md)
+- [Walkthrough and validation](docs/WALKTHROUGH.md)
+- [AI log](docs/AI_LOG.md)
 
 ## Reproduce
 
-Needs Python 3.12. Run from the repo root.
+The public app uses aggregate Parquet files. It contains no order records, buyer keys or transaction timestamps. The smallest store × week × hour band × arm cell has seven orders. Exact distinct and repeat counts are precomputed for contiguous week windows and hour-band subsets, separately for stores and cities. Store labels are operational codes. The forecast uses daily city counts.
+
+Run the dashboard directly with the instructions below. To rebuild the private warehouse and all outputs, use Python 3.12 and the original v1.1 archive from the competition brief. Run from the repo root.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m zippto.download
+PYTHONPATH=src .venv/bin/python -m zippto.download /path/to/zippto_night_owl_v1.1.zip
 ```
 
 ```bash
@@ -47,7 +54,7 @@ PYTHONPATH=src .venv/bin/python -m zippto.report_pdf
 .venv/bin/python -m pytest
 ```
 
-The download step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs the same steps on every push ([workflow](.github/workflows/tests.yml)).
+The import step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs the public dashboard checks on every push. The full suite requires the challenge archive ([workflow](.github/workflows/tests.yml)).
 
 ## Run the dashboard
 
@@ -57,7 +64,7 @@ The app reads small files in `app/data`, so it does not need the raw download.
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 
-The dashboard and the chat share one set of metric definitions, `app/metrics.py`, which the tests compare with the answer table. The chat uses fixed rules, not a language model: it needs no API key, shows its SQL, and refuses a question if it does not recognise a word.
+The dashboard and the chat share one set of metric definitions, `app/metrics.py`, which the tests compare with the answer table. The chat uses fixed rules, not a language model: it needs no API key, shows its SQL, and reads precomputed tables for experiment and forecast questions. Ask one metric at a time and check the displayed scope.
 
 ## Layout
 

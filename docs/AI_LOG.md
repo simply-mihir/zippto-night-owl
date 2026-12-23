@@ -35,3 +35,15 @@ The store mistake matters most. The forecast bug was a coding slip that a cross-
 - The chosen forecast model is not the most accurate in the backtest. The report says so, and says why it is used.
 
 Limit: the same AI wrote all three calculations, so they catch coding slips, not a shared misreading of a definition. The definitions still need a human check against `questions.md`.
+
+## Codex review
+
+Codex reviewed the SQL, dashboard, statistical code and report against the supplied archive. It checked the checksum and compared the extracted files byte for byte. It also reran the independent raw-file calculation.
+
+One error survived the earlier tests. Asking for net revenue returned GMV less refunds. The cost sheet defines net revenue as 22% of discounted GMV plus fees. The corrected chat now uses separate metrics. A regression test compares every city's answer to the warehouse. Another test verifies that Mumbai's share of night orders (30.58%) differs from the share of Mumbai orders placed at night (16.83%).
+
+The earlier recommendation also leaned too heavily on customers switching stores. Switching does not measure how far a rider must travel after closure. Codex added a rider-cost stress test, a comparison with the six-store alternative, a forward daytime comparison and a sustained-use check among all assigned users. The cost scenarios are assumptions to validate in a pilot.
+
+## Public dashboard verification
+
+Codex replaced the transaction-level extract with store, week, hour band and experiment aggregates. Counting buyers across weeks is not additive. The public version precomputes distinct buyers and repeaters for each supported filter combination. The test suite compares the results with grouped raw-source SQL, including store-specific filters and mixed bands.

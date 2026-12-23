@@ -8,7 +8,7 @@ INK, MUTED, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 COLOURS = {"Bengaluru": BLUE, "Mumbai": ORANGE, "Gurugram": AQUA, "Hyderabad": YELLOW,
            "Free delivery": BLUE, "Control": ORANGE, "Night": BLUE, "Day": ORANGE}
-MONEY = {"gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"}
+MONEY = {"net_revenue", "gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"}
 PERCENT = {"repeat_rate", "on_time", "refund_rate", "discount_rate"}
 
 

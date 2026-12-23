@@ -96,11 +96,20 @@ def project(counts, size, cities, unit, seed=19):
     assert unit.shape == size.shape, "need one margin per city and group"
     everyone = size.sum(axis=1)
     weights = {AS_RUN: size, FEE_PAID: np.stack([everyone, 0 * everyone], 1), FREE: np.stack([0 * everyone, everyone], 1)}
-    summary, nightly = [], []
+    summary, nightly, network = [], [], []
     for name, assigned in weights.items():
         orders = rng.poisson(rates * assigned[None, :, :, None])
         margin = (orders.sum(axis=3) * unit[None]).sum(axis=2) - 4 * HORIZON * 2300
         per_night = orders.sum(axis=2)
+        # Sum within each simulation to preserve shared parameter uncertainty.
+        totals = per_night.sum(axis=1)
+        for week in range(5):
+            block = totals if week == 0 else totals[:, (week - 1) * 7:week * 7]
+            draws = block.sum(axis=1)
+            low, high = np.quantile(draws, [0.1, 0.9])
+            start = pd.Timestamp("2026-11-23") + pd.Timedelta(weeks=max(0, week - 1))
+            network.append({"scenario": name, "period": "All 28 nights" if not week else start.date().isoformat(),
+                            "orders": draws.mean(), "lo80": low, "hi80": high})
         for i, city in enumerate(cities):
             total = per_night[:, i].sum(axis=1)
             lo, hi = np.quantile(total, [0.1, 0.9])
@@ -112,7 +121,7 @@ def project(counts, size, cities, unit, seed=19):
                 nlo, nhi = np.quantile(per_night[:, i, d], [0.1, 0.9])
                 nightly.append({"scenario": name, "city": city, "date": pd.Timestamp("2026-11-23") + pd.Timedelta(days=d),
                                 "orders": per_night[:, i, d].mean(), "lo80": nlo, "hi80": nhi})
-    return pd.DataFrame(summary), pd.DataFrame(nightly)
+    return pd.DataFrame(summary), pd.DataFrame(nightly), pd.DataFrame(network)
 
 
 def unit_margins(users, cities) -> np.ndarray:
@@ -141,7 +150,7 @@ def run(con, users) -> dict:
     unit = unit_margins(users, cities)
     summary, detail, coverage = backtest(counts, size)
     theta, _ = fit_decay(counts, size)
-    projection, nightly = project(counts, size, cities, unit)
-    return {"backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    projection, nightly, network = project(counts, size, cities, unit)
+    return {"network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

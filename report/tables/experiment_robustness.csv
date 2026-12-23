@@ -1,7 +1,7 @@
 metric,method,diff,lo,hi
-night_orders,Difference in means,0.09657667,0.06696088,0.12619247
-night_orders,User bootstrap,0.09619958,0.06725877,0.12669637
-night_orders,Covariate adjusted,0.09677779,0.06715416,0.12640142
-night_margin,Difference in means,-12.47738668,-14.15539611,-10.79937726
-night_margin,User bootstrap,-12.50027296,-14.19883745,-10.81564336
-night_margin,Covariate adjusted,-12.47824569,-14.15658436,-10.79990701
+night_orders,Difference in means,0.0965766746539,0.0669608789001,0.126192470408
+night_orders,User bootstrap,0.0961995792988,0.0672587679211,0.126696373451
+night_orders,Covariate adjusted,0.096777791046,0.0671541627634,0.126401419329
+night_margin,Difference in means,-12.4773866819,-14.1553961084,-10.7993772555
+night_margin,User bootstrap,-12.5002729616,-14.1988374508,-10.8156433597
+night_margin,Covariate adjusted,-12.4782456865,-14.156584364,-10.7999070089

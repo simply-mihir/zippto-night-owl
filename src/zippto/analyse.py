@@ -89,7 +89,7 @@ def decision_report(r) -> str:
     return f"""# The decision
 
 {HEADER}
-**End free night delivery and serve the same demand from fewer night stores.** Run 3 stores each in Bengaluru and Mumbai now. Trial 2 each in Hyderabad and Gurugram, with a stop rule.
+**Restore the Rs 25 fee.** Pilot 3 stores each in Bengaluru and Mumbai. Trial 2 each in Hyderabad and Gurugram, with a stop rule.
 
 Over 8 weeks and after refunds, that turns a loss of {-today.after_refunds:,.0f} into a projected gain of {best.after_refunds_half_kept:,.0f} if half the closed stores' orders move to the open ones, and {best.after_refunds:,.0f} if all do. Before refunds, the measure used in question 6, the range is {best.value_half_kept:,.0f} to {best.value:,.0f}.
 
@@ -99,13 +99,21 @@ Over 8 weeks and after refunds, that turns a loss of {-today.after_refunds:,.0f}
 
 Only the first row is what happened. The others assume everyone behaves like the control group, which paid Rs 25. The ranges cover sampling error, not that assumption.
 
-## Why fewer stores should work
+## What could erase the gain?
+
+At 50% transfer, Bengaluru and Mumbai alone outperform the ten-store plan. Treat Hyderabad and Gurugram as time-limited tests. The six-store case assumes nights stop in those two cities and all night store costs there are avoidable. Zero stores everywhere gives zero direct night contribution if every cost is avoidable. The impact on daytime loyalty is unknown.
+
+{table(r["sensitivity"].query("extra_rider <= 5"), {"stores": "Stores", "transfer_pct": "Transfer %", "extra_rider": "Extra rider cost per order", "margin": "After refunds", "lo": "95% low", "hi": "95% high"})}
+
+Ranges resample paid users within cities 2,000 times at fixed transfer and cost assumptions. Refund sensitivity subtracts 22% of refunded GMV. The cost sheet does not specify inventory recovery.
+
+## Evidence for testing consolidation
 
 {table(r["loyalty"], {"city": "City", "repeat_orders": "Repeat night orders", "same_store_share": "From the same store as last time", "expected_by_chance": "Expected by chance"})}
 
-- **No store loyalty.** Customers return to the same night store about a quarter of the time, which is what chance gives with 4 stores.
-- **Demand moves.** Users whose usual daytime store is shut at night placed {shut["treatment"]:.3f} night orders each, against {shut["control"]:.3f} for users whose store is open (difference {shut["lift"]:.1%}, 95% range {shut["lift_lo"]:.1%} to {shut["lift_hi"]:.1%}). This compares users, not a real closure, so the first weeks of the change are the real test.
-- **Busier nights are barely slower.** Each 10 extra orders in a store-night goes with a {100 * busy["per_10_orders"]:.1f} point change in on-time share ({100 * busy["lo"]:.2f} to {100 * busy["hi"]:.2f}). Bengaluru at 3 stores would average {at[("Bengaluru", 3)].orders_per_store_night:.0f}, and about {poisson.sf(busy["busiest_store_night"], at[("Bengaluru", 3)].orders_per_store_night):.0%} of its store-nights would pass the current record of {busy["busiest_store_night"]}.
+- **Store switching.** Customers return to the same night store about a quarter of the time, which is what chance gives with 4 stores.
+- **Indirect evidence.** Users whose usual daytime store is shut at night placed {shut["treatment"]:.3f} night orders each, against {shut["control"]:.3f} for users whose store is open (difference {shut["lift"]:.1%}, 95% range {shut["lift_lo"]:.1%} to {shut["lift_hi"]:.1%}). This compares users, not a real closure, so the first weeks of the change are the real test.
+- **Capacity risk.** Each 10 extra orders in a store-night goes with a {100 * busy["per_10_orders"]:.1f} point change in on-time share ({100 * busy["lo"]:.2f} to {100 * busy["hi"]:.2f}). Bengaluru at 3 stores would average {at[("Bengaluru", 3)].orders_per_store_night:.0f}, and about {poisson.sf(busy["busiest_store_night"], at[("Bengaluru", 3)].orders_per_store_night):.0%} of its store-nights would pass the current record of {busy["busiest_store_night"]}.
 
 ## Every store count
 
@@ -118,7 +126,7 @@ Only the first row is what happened. The others assume everyone behaves like the
 
 ## Trial and stop rule
 
-Run each change for 4 weeks. Go back, or close the city at night, if orders per open store fall below the after-refund break-even: about {fee["stop_hyderabad"]:.0f} a night in Hyderabad and {fee["stop_gurugram"]:.0f} in Gurugram. In Bengaluru and Mumbai, watch on-time as well.
+For four weeks, randomize city nights between current and reduced coverage within weekday pairs, holding the fee fixed. Compare total city contribution per night, on-time share, cancellations and rider spend. Analyse paired nights, since stores share demand. Treat 14 pairs per city as a pilot. Go back, or close the city at night, if orders per open store fall below the after-refund break-even: about {fee["stop_hyderabad"]:.0f} a night in Hyderabad and {fee["stop_gurugram"]:.0f} in Gurugram. In Bengaluru and Mumbai, watch on-time as well.
 
 ## Next experiment: the fee, not a minimum basket
 
@@ -165,6 +173,8 @@ Account age differs by about 3 days and stays just significant after correction.
 
 ## Main effects
 
+Free minus control. We compare user means with unequal variances and use the user-level delta method for ratios of totals such as AOV. Intervals are pointwise 95% normal intervals, with log ratios for lifts. Two-sided p-values use Holm correction separately for the four primary outcomes and five balance checks. Other tests are exploratory. The Rs 2,060,800 opening cost is shared. Allocating it equally per assigned user subtracts Rs 49.07 from both arms and leaves the difference unchanged.
+
 {table(effects["primary"], EFFECT | {"p_holm": "p, corrected"})}
 
 The offer did not significantly change how many users order at night. Those who did order at night ordered more often. AOV compares orders placed after assignment, so read it as descriptive.
@@ -195,8 +205,8 @@ To pay back, the offer needs a {e["lift_needed_to_pay_back"]:.0%} lift. Its best
 {table(r["weekly"], {"week": "Week", "treatment": "Free", "control": "Control", "diff": "Difference", "lo": "95% low", "hi": "95% high", "lift": "Lift", "lift_lo": "Lift low", "lift_hi": "Lift high"})}
 
 - The gap shrank by {-n["slope_difference"]["diff"]:.4f} orders per user each week (p {p_text(n["slope_difference"]["p"])}).
-- Only the free group moved. The control trend is flat (p = {n["own_trend"]["control"]["p"]:.2f}).
-- Weeks 7 and 8 together: {last["lift"]:.1%} lift ({last["lift_lo"]:.1%} to {last["lift_hi"]:.1%}). A small lasting lift is possible; one large enough to pay back is not.
+- The control trend is statistically inconclusive (p = {n["own_trend"]["control"]["p"]:.2f}).
+- Weeks 7 and 8 together: {last["lift"]:.1%} lift ({last["lift_lo"]:.1%} to {last["lift_hi"]:.1%}). The upper bound falls well below the estimated break-even lift.
 
 ### Weekly margin effect
 
@@ -206,11 +216,11 @@ The offer lost money in every week. The loss per user grew from {-margin["diff"]
 
 ## Did nights build a habit?
 
-**There is a steady group of night regulars, and no clear sign that free delivery enlarged it.**
+**No clear increase in sustained use.** Among all assigned users, {n["both_late"]["treatment"]:.2%} of free and {n["both_late"]["control"]:.2%} of control ordered at night in both weeks 7 and 8. Difference {100*n["both_late"]["diff"]:+.3f} percentage points (95% CI {100*n["both_late"]["lo"]:.3f} to {100*n["both_late"]["hi"]:.3f}, p = {n["both_late"]["p"]:.3f}). This exploratory test retains nonbuyers. Both groups had night access and the offer was still running. Neither the launch effect nor persistence after withdrawal is identified.
 
 {table(returns, {"weeks_later": "Weeks later", "Control": "Control: ordered again", "Free": "Free: ordered again"})}
 
-- Of control users who ordered in one night-week, {ctl.min():.0%} to {ctl.max():.0%} ordered again in any later week. The rate stays roughly flat. A growing habit would climb and a fad would fall.
+- Across lags, {ctl.min():.0%} to {ctl.max():.0%} of eligible active control user-weeks had another order at that exact lag. Users can enter repeatedly and fewer cohorts qualify at longer lags.
 - Users who started in weeks 1 or 2 placed {early["treatment"]:.2f} orders each in weeks 7 and 8 with free delivery and {early["control"]:.2f} without (difference {early["diff"]:+.3f}, {early["lo"]:.3f} to {early["hi"]:.3f}). This compares users who chose to order, so it supports the weekly result above but does not prove it alone.
 - Night orders look like extra business. Day orders ran at {ba["day_orders_per_week_before"]:,.0f} a week before launch and {ba["day_orders_per_week_after"]:,.0f} after, with {ba["night_orders_per_week"]:,.0f} night orders on top. This is before against after with no comparison group, so it is not proof.
 
@@ -238,6 +248,7 @@ The smallest lift this test could reliably detect (80% power) is {r["minimum_det
 def bonus_report(day, fc) -> str:
     any_night, iv = day["groups"].iloc[0], day["day_orders_per_extra_night_order"]
     base, offer, d = day["never_night_users"], day["offer_effect_on_day_orders"], fc["decay"]
+    future = day["forward"]
     return f"""# Bonus analyses
 
 {HEADER}
@@ -247,11 +258,18 @@ def bonus_report(day, fc) -> str:
 
 {table(day["groups"], {"group": "Group", "users": "Users", "day_orders_before": "Day orders before", "day_orders_after": "Day orders after", "did_vs_never": "Change vs never-night users", "lo": "95% low", "hi": "95% high", "p": "p"})}
 
-- Before launch the two groups moved together (placebo test p = {day["placebo_before_launch"]["p"]:.2f}), so the comparison is reasonable. Night users chose themselves, so it is still not proof of cause.
+- Freeze membership after four launch weeks. For {future["early_buyers"]:,} early night buyers versus {future["others"]:,} others, compare daytime demand in weeks 13–16 against weeks 5–8. The difference in changes is {future["diff"]:+.3f} orders per user (95% CI {future["lo"]:.3f} to {future["hi"]:.3f}, p = {future["p"]:.2f}). This avoids defining buyers with future orders.
+- The pre-launch placebo finds no differential change (p = {day["placebo_before_launch"]["p"]:.2f}). Night users chose themselves, so it is still not proof of cause.
 - The random offer gives a causal test. It changed day orders by {offer["diff"]:+.3f} per user ({offer["lo"]:.3f} to {offer["hi"]:.3f}), which is not significant.
-- That works out to {iv["estimate"]:.2f} day orders per extra night order ({iv["lo"]:.2f} to {iv["hi"]:.2f}). The range is too wide to rule a benefit in or out.
+- That works out to {iv["estimate"]:.2f} day orders per extra night order ({iv["lo"]:.2f} to {iv["hi"]:.2f}). This ratio of offer effects is descriptive. Causal interpretation would require the offer to affect daytime demand only through extra night orders, which is unverified.
 
 ## 4-week night forecast, 23 November to 20 December 2026
+
+All four cities combined. Each range uses the 10th and 90th percentiles of summed orders within 2,000 simulated paths, with 200 refits of the Poisson demand model. Weeks start Monday.
+
+{table(fc["network"], {"scenario":"Scenario", "period":"Week starting", "orders":"Orders", "lo80":"80% low", "hi80":"80% high"})}
+
+### By city
 
 {table(fc["forecast"], {"scenario": "Scenario", "city": "City", "orders": "Orders", "lo80": "80% low", "hi80": "80% high", "orders_per_store_night": "Orders per store-night", "margin": "Margin", "margin_lo80": "Margin 80% low", "margin_hi80": "Margin 80% high"})}
 
@@ -265,11 +283,11 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
-Four starting points, each forecasting up to 4 weeks ahead using only earlier nights.
+Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
 
 {table(fc["backtest"], {"model": "Model", "nightly_error_pct": "Nightly error %", "city_total_error_pct": "City total error %"})}
 
-- Three of the four methods are about equally accurate. The decaying-lift model is not the most accurate; it is used because it is the only one that can compare fee policies.
+- Three of the four methods are about equally accurate. The decaying-lift model is not the most accurate; it is used because it is the only one of these models that explicitly models fading fee effects.
 - Its 80% intervals contained {fc["coverage_of_80pct_interval"]:.0%} of nights in the backtest.
 - The free-delivery lift is estimated to start at {d["starting_lift"]:.0%} and halve every {d["half_life_days"]:.0f} days.
 - Limits: 8 weeks of history, overlapping backtest windows, no holidays or new marketing, and margin per order held constant. The model's shape was chosen after seeing all 8 weeks, so the backtest is slightly flattering.
@@ -291,7 +309,7 @@ def write(results) -> None:
     for section, parts in results.items():
         for name, value in parts.items():
             if isinstance(value, pd.DataFrame):
-                value.to_csv(TABLES / f"{section}_{name}.csv", index=False, float_format="%.8f")
+                value.to_csv(TABLES / f"{section}_{name}.csv", index=False, float_format="%.12g")
             else:
                 scalars[f"{section}_{name}"] = value
     text = json.dumps(scalars, indent=1)
