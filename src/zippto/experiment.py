@@ -53,7 +53,17 @@ def secondary(users) -> pd.DataFrame:
         "Day margin per user (Rs)": mean_difference(*split(users, "day_margin")),
         "Day + night margin per user, before store cost (Rs)": mean_difference(*split(users.assign(x=users["day_margin"] + users["night_margin"]), "x")),
     }
-    return pd.DataFrame(results).T.rename_axis("metric").reset_index()
+    out = pd.DataFrame(results).T.rename_axis("metric").reset_index()
+    out["p_holm"] = multipletests(out.p.astype(float), method="holm")[1]
+    return out
+
+
+def balance(users):
+    features = pd.concat([users[["pre_orders","pre_gmv","tenure_days"]],
+                          pd.get_dummies(users.city, dtype=float)], axis=1)
+    t, c = features[users.free], features[~users.free]
+    sd = np.sqrt((t.var() + c.var()) / 2)
+    return ((t.mean() - c.mean()) / sd).rename("smd").rename_axis("feature").reset_index()
 
 
 def night_buyers(users) -> pd.DataFrame:
@@ -62,7 +72,9 @@ def night_buyers(users) -> pd.DataFrame:
     results = {"Night orders per night buyer": mean_difference(*split(buyers, "night_orders")),
                "Share of night buyers with 2 or more": mean_difference(
                    *split(buyers.assign(x=(buyers["night_orders"] >= 2).astype(float)), "x"))}
-    return pd.DataFrame(results).T.rename_axis("metric").reset_index()
+    out = pd.DataFrame(results).T.rename_axis("metric").reset_index()
+    out["p_holm"] = multipletests(out.p.astype(float), method="holm")[1]
+    return out
 
 
 def robustness(users, seed: int = 11) -> pd.DataFrame:
@@ -136,7 +148,7 @@ def run(con, users) -> dict:
     primary_table = primary(users)
     cities, heterogeneity = by_city(users)
     se = float(primary_table.loc[1, "se"])
-    return {"randomisation": randomisation(users), "primary": primary_table, "secondary": secondary(users),
+    return {"balance": balance(users), "randomisation": randomisation(users), "primary": primary_table, "secondary": secondary(users),
             "night_buyers": night_buyers(users), "weekly_margin": weekly_margin(users),
             "robustness": robustness(users), "weekly": weekly(users), "novelty": novelty(users), "by_city": cities,
             "city_heterogeneity_p": heterogeneity, "economics": economics(users),

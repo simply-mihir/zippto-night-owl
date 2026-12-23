@@ -6,6 +6,10 @@ Should Zippto keep midnight-to-4 AM delivery, and should it be free? This repo c
 
 At 50% transfer of displaced orders, six night stores across Bengaluru and Mumbai project ₹142,896 over eight weeks after the refund adjustment. Adding four trial stores in Hyderabad and Gurugram lowers that to ₹53,898. An extra ₹5 in rider cost per served order makes the ten-store scenario lose ₹59,619. See the [sensitivity table](report/tables/stores_sensitivity.csv).
 
+Ten stores overtake six at 81.3% transfer given current rider cost, or 97.9% with ₹5 extra. Pilot reduced coverage for four weeks and compare paired city nights. The projected figures assume opening costs are avoidable.
+
+The delivery promises differ. Within a common ten minutes, night achieves 28.35% and day 66.58%. At night 4.62% of orders had a refund, representing 2.72% of GMV. See the [service comparison](report/tables/economics_service.csv).
+
 ## Results
 
 - **[Report (PDF)](report/zippto_report.pdf)**: everything in one document, with charts and every query
@@ -54,7 +58,7 @@ PYTHONPATH=src .venv/bin/python -m zippto.report_pdf
 .venv/bin/python -m pytest
 ```
 
-The import step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs the public dashboard checks on every push. The full suite requires the challenge archive ([workflow](.github/workflows/tests.yml)).
+The import step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs pytest on every push, including aggregate parity, chat, forecast simulation and published PDF checks. Tests needing the private archive skip on GitHub. The full suite requires the challenge archive ([workflow](.github/workflows/tests.yml)).
 
 ## Run the dashboard
 
@@ -64,7 +68,7 @@ The app reads small files in `app/data`, so it does not need the raw download.
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 
-The dashboard and the chat share one set of metric definitions, `app/metrics.py`, which the tests compare with the answer table. The chat uses fixed rules, not a language model: it needs no API key, shows its SQL, and reads precomputed tables for experiment and forecast questions. Ask one metric at a time and check the displayed scope.
+The dashboard and the chat share one set of metric definitions, `app/metrics.py`, which the tests compare with the answer table. The chat uses fixed rules, not a language model: it needs no API key, shows its SQL, and reads precomputed tables for experiment and forecast questions. Ask one metric at a time and check the displayed scope. Follow a metric query with “by week” or “what about Mumbai?” to refine it. Dashboard filters apply to the Dashboard tab. The other tabs show independently scoped analyses.
 
 ## Layout
 

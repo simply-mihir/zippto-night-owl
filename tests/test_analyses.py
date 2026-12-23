@@ -144,7 +144,7 @@ def test_store_evidence_matches_independent_pandas(con, users, clean):
     ours = stores.loyalty(con).set_index("city")["same_store_share"]
     assert ours.to_dict() == pytest.approx(same.to_dict())
 
-    day = clean[~clean["night"]].groupby(["customer_id", "store_id"]).size().rename("n").reset_index()
+    day = clean[~clean["post"]].groupby(["customer_id", "store_id"]).size().rename("n").reset_index()
     top = day[day["n"].eq(day.groupby("customer_id")["n"].transform("max"))].drop_duplicates("customer_id", keep=False)
     is_open = top.set_index("customer_id")["store_id"].isin(clean.loc[clean["night"], "store_id"].unique())
     orders = night.groupby("customer_id").size().reindex(is_open.index, fill_value=0)

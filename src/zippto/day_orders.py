@@ -35,6 +35,17 @@ def run(con, users, seed: int = 13) -> dict:
     delta = t.mean(axis=0) - c.mean(axis=0)
     draws = bootstrap_sums(t, 2000, rng) / len(t) - bootstrap_sums(c, 2000, rng) / len(c)
     lo, hi = interval(draws[:, 1] / draws[:, 0])
-    return {"forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
+    # Matched calendar weeks for never-buyers remove common weekly demand shocks.
+    daily = con.execute("""SELECT customer_id, week_no, count(*) AS n FROM fct_orders
+        WHERE NOT is_night GROUP BY ALL""").df().pivot(index="customer_id", columns="week_no", values="n")
+    daily = daily.reindex(users.customer_id).fillna(0).to_numpy()
+    start = users[[f"night_w{i}" for i in range(1,9)]].to_numpy().argmax(axis=1) + 8
+    cohort = n.gt(0).to_numpy() & (start <= 12)
+    idx = start[cohort, None] + np.arange(-3,4)
+    path = daily[cohort][np.arange(cohort.sum())[:,None], idx].mean(axis=0)
+    comparison = daily[n.eq(0).to_numpy()].mean(axis=0)[idx].mean(axis=0)
+    event = pd.DataFrame(dict(relative_week=np.arange(-3,4), users=cohort.sum(), adopters=path,
+                              never=comparison, gap=path-comparison))
+    return {"event": event, "forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
             "offer_effect_on_day_orders": mean_difference(t[:, 1], c[:, 1]),
             "day_orders_per_extra_night_order": {"estimate": float(delta[1] / delta[0]), "lo": lo, "hi": hi}}

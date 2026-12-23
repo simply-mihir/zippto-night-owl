@@ -18,6 +18,18 @@ All 42,000 assigned users are analysed in the group they were assigned to, inclu
 
 Account age differs by about 3 days and stays just significant after correction. Orders and GMV before launch match, and adjusting for account age does not change the result (see Robustness).
 
+Free minus control in pooled standard deviations, including city indicators. Small differences can be statistically visible in a large sample.
+
+| Baseline variable | Standardized difference |
+| --- | --- |
+| pre_orders | -0.0021 |
+| pre_gmv | -0.0061 |
+| tenure_days | -0.0255 |
+| Bengaluru | 0.0069 |
+| Gurugram | -0.0129 |
+| Hyderabad | -0.0048 |
+| Mumbai | 0.0077 |
+
 ## Main effects
 
 Free minus control. We compare user means with unequal variances and use the user-level delta method for ratios of totals such as AOV. Intervals are pointwise 95% normal intervals, with log ratios for lifts. Two-sided p-values use Holm correction separately for the four primary outcomes and five balance checks. Other tests are exploratory. The Rs 2,060,800 opening cost is shared. Allocating it equally per assigned user subtracts Rs 49.07 from both arms and leaves the difference unchanged.
@@ -53,15 +65,15 @@ To pay back, the offer needs a 66% lift. Its best week reached 37%. Over 8 weeks
 
 ## Side effects
 
-| Metric | Free | Control | Difference | 95% low | 95% high | p |
-| --- | --- | --- | --- | --- | --- | --- |
-| Night margin per order, before store cost (Rs) | 37.26 | 61.99 | -24.73 | -25.87 | -23.59 | <0.001 |
-| Night margin per user after refunds (Rs) | 25.71 | 38.44 | -12.73 | -14.35 | -11.12 | <0.001 |
-| Night on-time share | 0.8036 | 0.8026 | 0.0010 | -0.0081 | 0.0102 | 0.82 |
-| Night refund rate | 0.0270 | 0.0273 | -0.0003 | -0.0038 | 0.0032 | 0.87 |
-| Day orders per user | 3.45 | 3.42 | 0.0326 | -0.0260 | 0.0912 | 0.28 |
-| Day margin per user (Rs) | 336.55 | 331.54 | 5.01 | -1.07 | 11.09 | 0.11 |
-| Day + night margin per user, before store cost (Rs) | 364.37 | 371.84 | -7.47 | -13.77 | -1.16 | 0.02 |
+| Metric | Free | Control | Difference | 95% low | 95% high | p | Holm across seven |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Night margin per order, before store cost (Rs) | 37.26 | 61.99 | -24.73 | -25.87 | -23.59 | <0.001 | 0.00 |
+| Night margin per user after refunds (Rs) | 25.71 | 38.44 | -12.73 | -14.35 | -11.12 | <0.001 | 0.0000 |
+| Night on-time share | 0.8036 | 0.8026 | 0.0010 | -0.0081 | 0.0102 | 0.82 | 1.00 |
+| Night refund rate | 0.0270 | 0.0273 | -0.0003 | -0.0038 | 0.0032 | 0.87 | 1.00 |
+| Day orders per user | 3.45 | 3.42 | 0.0326 | -0.0260 | 0.0912 | 0.28 | 0.8255 |
+| Day margin per user (Rs) | 336.55 | 331.54 | 5.01 | -1.07 | 11.09 | 0.11 | 0.4248 |
+| Day + night margin per user, before store cost (Rs) | 364.37 | 371.84 | -7.47 | -13.77 | -1.16 | 0.02 | 0.1017 |
 
 ## Did the effect last?
 
@@ -142,4 +154,4 @@ The smallest lift this test could reliably detect (80% power) is 6.5% over the 8
 - **Spillover.** Both groups share stores and riders. On-time rates match, which is reassuring but not proof.
 - **Fee level.** The test compares Rs 0 with Rs 25. It says nothing about Rs 10 or a minimum basket.
 - **Time.** Eight weeks cannot show seasonal effects or slow habit building.
-- **Day orders.** The effect is uncertain. Counting day and night together, the offer still loses money, though with a wider margin of error.
+- **Day orders.** The effect is uncertain. The combined estimate is Rs -7.47 per user. Its raw p-value is 0.020, rising to 0.102 across seven exploratory outcomes. Treat this as inconclusive.

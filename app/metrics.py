@@ -4,6 +4,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import sys
+import json
 
 BROWSER = sys.platform == "emscripten"
 if BROWSER:
@@ -13,6 +14,7 @@ else:
 import pandas as pd
 
 DATA = Path(__file__).parent / "data"
+SETTINGS = json.loads((DATA / "settings.json").read_text())
 NIGHT_BAND = "00-04 Night"
 CITIES = ("Bengaluru", "Mumbai", "Gurugram", "Hyderabad")
 BANDS = (NIGHT_BAND, "06-11 Morning", "11-16 Afternoon", "16-22 Evening", "22-24 Late evening")
@@ -20,6 +22,9 @@ GROUPS = {"free_delivery": "Free delivery", "control": "Control"}
 FIRST_WEEK, LAUNCH_WEEK, LAST_WEEK = 1, 9, 16
 
 METRICS = {
+    "refunded_orders": "Refunded orders", "refund_incidence": "Orders with a refund",
+    "on_time_count": "On-time orders", "ten_rate": "Within 10 minutes",
+    "margin_pct": "Margin as a share of GMV",
     "orders": "Orders", "gmv": "GMV", "net_revenue": "Net revenue", "net_gmv": "Net GMV", "aov": "Average order value",
     "margin_per_order": "Margin per order", "margin_total": "Total margin", "repeat_rate": "Repeat rate",
     "on_time": "On-time", "refund_rate": "Refund rate", "refund_amount": "Refunds", "customers": "Customers",
@@ -109,14 +114,18 @@ repeats AS (
 ),
 costs AS (SELECT {cost_key} AS dim, sum(store_cost) AS store_cost FROM store_nights WHERE {cost_where} GROUP BY 1),
 totals AS (SELECT dim, sum(n)::BIGINT AS orders, sum(gmv)::DOUBLE AS gmv, sum(gmv - refund_amount)::DOUBLE AS net_gmv,
-                  sum(0.22 * (gmv - discount) + delivery_fee)::DOUBLE AS net_revenue,
+                  sum({SETTINGS["gross"]} * (gmv - discount) + delivery_fee)::DOUBLE AS net_revenue,
                   sum(refund_amount)::DOUBLE AS refunds, sum(margin_before_store) AS margin,
+                  sum(refunded_orders)::BIGINT AS refunded_orders, sum(on_time_count)::BIGINT AS on_time_count,
+                  100.0 * sum(within_ten) / sum(n) AS ten_rate,
                   100.0 * sum(on_time_count) / sum(n) AS on_time,
                   sum(minutes) / sum(n) AS delivery_minutes, sum(discount)::DOUBLE AS discounts
            FROM o GROUP BY dim)
 SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
+       refunded_orders, on_time_count, ten_rate, 100.0 * refunded_orders / orders AS refund_incidence,
+       100.0 * (margin - coalesce(store_cost, 0)) / gmv AS margin_pct,
        repeat_rate, on_time, 100.0 * refunds / gmv AS refund_rate, refunds AS refund_amount,
        repeat_customers, 1.0 * orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
 FROM totals JOIN repeats USING (dim) LEFT JOIN costs USING (dim) ORDER BY dim"""
@@ -144,13 +153,14 @@ def store_plan(base: pd.DataFrame, stores: dict[str, int], kept: float, fee: flo
     A fee other than Rs 25 changes the margin on each order; it does not model lost orders."""
     t = base[["city", "orders", "margin", "margin_after_refunds"]].copy()
     t["stores"] = t["city"].map(stores)
-    share = t["stores"] / 4
+    nights = SETTINGS["nights"]
+    share = t["stores"] / SETTINGS["stores_per_city"]
     served = (share + kept * (1 - share)).where(t["stores"] > 0, 0.0)
-    cost, extra = t["stores"] * 56 * 2300, t["orders"] * (fee - 25 - extra_rider)
+    cost, extra = t["stores"] * nights * SETTINGS["night_cost"], t["orders"] * (fee - 25 - extra_rider)
     t["value"] = (t["margin"] + extra) * served - cost
     t["value_after_refunds"] = (t["margin_after_refunds"] + extra) * served - cost
     t["orders"] = t["orders"] * served
-    t["orders_per_store_night"] = (t["orders"] / 56 / t["stores"]).where(t["stores"] > 0)
+    t["orders_per_store_night"] = (t["orders"] / nights / t["stores"]).where(t["stores"] > 0)
     return t[["city", "stores", "orders", "orders_per_store_night", "value", "value_after_refunds"]]
 
 
@@ -168,7 +178,7 @@ def show(metric: str, value: float) -> str:
         return "-"
     if metric in ("gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
-    if metric in ("repeat_rate", "on_time", "refund_rate", "discount_rate"):
+    if metric in ("margin_pct", "ten_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"
     if metric == "orders_per_customer":
         return f"{value:.2f}"

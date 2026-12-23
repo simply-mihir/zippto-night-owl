@@ -4,6 +4,7 @@ import pandas as pd
 from scipy.optimize import minimize
 
 from zippto.stores import PLAN
+from zippto.economics import NIGHTS, STORES_PER_CITY, NIGHT_COST
 
 HORIZON, SIMULATIONS = 28, 2000
 ORIGINS = (28, 35, 42, 49)
@@ -17,7 +18,7 @@ def load(con, users) -> tuple[np.ndarray, np.ndarray, list[str]]:
     daily = con.execute("""SELECT city, experiment_group = 'free_delivery' AS free,
         date_diff('day', DATE '2026-09-28', order_date) AS day, count(*) AS n
         FROM fct_orders WHERE is_night GROUP BY ALL""").df()
-    counts = np.zeros((len(cities), 2, 56))
+    counts = np.zeros((len(cities), 2, NIGHTS))
     counts[daily["city"].map(cities.index), daily["free"].astype(int), daily["day"]] = daily["n"]
     size = np.array([[((users["city"] == c) & (users["free"] == f)).sum() for f in (False, True)] for c in cities], dtype=float)
     return counts, size, cities
@@ -41,6 +42,11 @@ def fit_decay(counts, size):
         mu = decay_rates(theta, profile(theta), days) * size[:, :, None]
         return (mu - counts * np.log(mu)).sum()
     best = minimize(loss, [np.log(0.4), np.log(20)], method="L-BFGS-B", bounds=[(-5, 1), (np.log(2), np.log(400))])
+    if not best.success or not np.isfinite(best.fun):
+        best = minimize(loss, [0, np.log(15)], method="Powell",
+                        bounds=[(-5, 1), (np.log(2), np.log(400))])
+    if not best.success or not np.isfinite(best.fun):
+        raise RuntimeError(f"Demand fit failed: {best.message}")
     return best.x, profile(best.x)
 
 
@@ -91,7 +97,7 @@ def backtest(counts, size, seed=17):
 
 def project(counts, size, cities, unit, seed=19):
     """unit = margin per order before store cost, city x group."""
-    rng, future = np.random.default_rng(seed), np.arange(56, 56 + HORIZON)
+    rng, future = np.random.default_rng(seed), np.arange(NIGHTS, NIGHTS + HORIZON)
     rates = simulate(counts, size, future, rng)
     assert unit.shape == size.shape, "need one margin per city and group"
     everyone = size.sum(axis=1)
@@ -99,7 +105,7 @@ def project(counts, size, cities, unit, seed=19):
     summary, nightly, network = [], [], []
     for name, assigned in weights.items():
         orders = rng.poisson(rates * assigned[None, :, :, None])
-        margin = (orders.sum(axis=3) * unit[None]).sum(axis=2) - 4 * HORIZON * 2300
+        margin = (orders.sum(axis=3) * unit[None]).sum(axis=2) - STORES_PER_CITY * HORIZON * NIGHT_COST
         per_night = orders.sum(axis=2)
         # Sum within each simulation to preserve shared parameter uncertainty.
         totals = per_night.sum(axis=1)
@@ -115,7 +121,7 @@ def project(counts, size, cities, unit, seed=19):
             lo, hi = np.quantile(total, [0.1, 0.9])
             mlo, mhi = np.quantile(margin[:, i], [0.1, 0.9])
             summary.append({"scenario": name, "city": city, "orders": total.mean(), "lo80": lo, "hi80": hi,
-                            "orders_per_store_night": total.mean() / (4 * HORIZON),
+                            "orders_per_store_night": total.mean() / (STORES_PER_CITY * HORIZON),
                             "margin": margin[:, i].mean(), "margin_lo80": mlo, "margin_hi80": mhi})
             for d in range(HORIZON):
                 nlo, nhi = np.quantile(per_night[:, i, d], [0.1, 0.9])
@@ -138,7 +144,7 @@ def plan_forecast(projection: pd.DataFrame, plan: dict[str, int]) -> pd.DataFram
     """Paid-fee forecast with fewer stores open. Assumes the closed stores' orders move to the open ones."""
     paid = projection[projection["scenario"].eq(FEE_PAID)].copy()
     paid["night_stores"] = paid["city"].map(plan)
-    saved = (4 - paid["night_stores"]) * HORIZON * 2300
+    saved = (STORES_PER_CITY - paid["night_stores"]) * HORIZON * NIGHT_COST
     for column in ("margin", "margin_lo80", "margin_hi80"):
         paid[column] += saved
     paid["orders_per_store_night"] = paid["orders"] / paid["night_stores"] / HORIZON
@@ -151,6 +157,23 @@ def run(con, users) -> dict:
     summary, detail, coverage = backtest(counts, size)
     theta, _ = fit_decay(counts, size)
     projection, nightly, network = project(counts, size, cities, unit)
-    return {"network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    validation = []
+    for origin in ORIGINS:
+        actual = counts[:, :, origin:].sum(axis=1)
+        for name in MODELS:
+            prediction = predict(name, counts[:, :, :origin], size, actual.shape[1]).sum(axis=1)
+            for city, y, pred in zip([*cities, "Network"], [*actual, actual.sum(axis=0)],
+                                     [*prediction, prediction.sum(axis=0)]):
+                error = pred - y
+                validation.append(dict(city=city, horizon=len(y), model=name, actual=y.sum(), predicted=pred.sum(),
+                                       bias=error.sum(), mae=np.abs(error).mean(),
+                                       wape=100*np.abs(error).sum()/y.sum(), total_error_pct=100*abs(error.sum())/y.sum()))
+    rng = np.random.default_rng(17)
+    rates = simulate(counts[:, :, :HORIZON], size, np.arange(HORIZON, NIGHTS), rng, 1000)
+    draws = rng.poisson((rates * size[None,:,:,None]).sum(axis=2)).sum(axis=(1,2))
+    bounds = np.quantile(draws, [.1,.9])
+    check = dict(low=float(bounds[0]), high=float(bounds[1]), actual=int(counts[:,:,HORIZON:].sum()),
+                 seasonal=int(predict(MODELS[0], counts, size, HORIZON).sum()))
+    return {"validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

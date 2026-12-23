@@ -114,7 +114,7 @@ def loyalty(con) -> pd.DataFrame:
 def closed_store_users(con, users) -> dict:
     """Natural test: do users whose usual daytime store is shut at night order less at night? Ties are left out."""
     usual = con.execute("""
-        WITH k AS (SELECT customer_id, store_id, count(*) AS n FROM fct_orders WHERE NOT is_night GROUP BY ALL),
+        WITH k AS (SELECT customer_id, store_id, count(*) AS n FROM fct_orders WHERE NOT is_post_launch GROUP BY ALL),
         top AS (SELECT * FROM k QUALIFY n = max(n) OVER (PARTITION BY customer_id))
         SELECT customer_id, any_value(night_enabled) AS open_at_night FROM top JOIN dim_store USING (store_id)
         GROUP BY customer_id HAVING count(*) = 1""").df()
@@ -127,7 +127,7 @@ def busy_effect(con) -> dict:
     """Change in on-time share per 10 extra orders in a store-night, comparing each store with itself."""
     s = con.execute("""SELECT store_id, order_date, count(*) AS orders, avg(is_on_time::INT) AS on_time
         FROM fct_orders WHERE is_night GROUP BY ALL ORDER BY ALL""").df()
-    fit = smf.wls("on_time ~ orders + C(store_id)", s, weights=s["orders"]).fit(cov_type="HC1")
+    fit = smf.wls("on_time ~ orders + C(store_id)", s, weights=s["orders"]).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(s.order_date)[0]})
     lo, hi = fit.conf_int().loc["orders"]
     return {"per_10_orders": float(10 * fit.params["orders"]), "lo": float(10 * lo), "hi": float(10 * hi),
             "busiest_store_night": int(s["orders"].max())}
@@ -156,13 +156,36 @@ def fee_test(users) -> dict:
     per_arm, unit = len(pool) / 2, paid["night_margin"].sum() / paid["night_orders"].sum()
     rate, extra = paid["night_orders"].mean(), 10.0
     detectable = 2.8016 * paid["night_margin"].std() * np.sqrt(2 / per_arm)
-    return {"users_per_arm": int(per_arm), "margin_per_order_at_25": float(unit), "extra_fee": extra,
+    from scipy.stats import norm
+    n3 = len(pool) // 3
+    # Two comparisons against the same reference, family alpha 5%.
+    mde3 = (norm.ppf(1-.05/4) + norm.ppf(.80)) * paid.night_margin.std() * np.sqrt(2/n3)
+    return {"three_arm_n": n3, "three_arm_mde": float(mde3), "users_per_arm": int(per_arm), "margin_per_order_at_25": float(unit), "extra_fee": extra,
             "gain_per_user_if_no_orders_lost": float(extra * rate), "order_loss_that_cancels_gain": float(extra / (unit + extra)),
             "smallest_detectable_margin_change_per_user": float(detectable)}
 
 
+def thresholds(con):
+    return con.execute("""
+        SELECT floor_inr, count(*) AS excluded, countif(margin_before_store < 0) AS losses,
+            round(-sum(least(margin_before_store,0)),2) AS loss_avoided,
+            round(sum(greatest(margin_before_store,0)),2) AS gain_forgone,
+            round(-sum(margin_before_store),2) AS net_change
+        FROM fct_orders CROSS JOIN (VALUES (150),(180),(200),(250),(1000000)) t(floor_inr)
+        WHERE is_night AND experiment_group='control' AND gmv < floor_inr
+        GROUP BY floor_inr ORDER BY floor_inr""").df().replace({"floor_inr": {1000000: "All"}})
+
+
+def crossover(base):
+    # Core cities cancel when comparing ten to six. Only trial-city costs and demand differ.
+    trial = base[base.city.isin(TRIAL)]
+    cost = sum(TRIAL.values()) * NIGHTS * NIGHT_COST
+    return {str(extra): float(2*cost/(trial.margin_after_refunds - extra*trial.orders).sum()-1)
+            for extra in (0, 5, 10)}
+
+
 def run(con, users) -> dict:
     base, draws = city_base(users)
-    return {"sensitivity": sensitivity(base, draws), "city_base": base, "plans": plans(base, draws), "options": options(users, base, draws), "loyalty": loyalty(con),
+    return {"thresholds": thresholds(con), "crossover": crossover(base), "sensitivity": sensitivity(base, draws), "city_base": base, "plans": plans(base, draws), "options": options(users, base, draws), "loyalty": loyalty(con),
             "closed_store_users": closed_store_users(con, users), "busy_effect": busy_effect(con), "baskets": baskets(con),
             "fee_test": fee_test(users) | stop_levels(base)}

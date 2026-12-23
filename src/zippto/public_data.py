@@ -13,7 +13,8 @@ def repeat_counts(con):
     """
     data = con.execute("""SELECT city, experiment_group, store_id, customer_id, week_no, hour_band
                           FROM fct_orders ORDER BY city, experiment_group, customer_id""").df()
-    assert data.groupby("customer_id").city.nunique().max() == 1
+    if data.groupby("customer_id")[["city","experiment_group"]].nunique().max().max() != 1:
+        raise ValueError("Buyer counts require disjoint cities and arms")
     data["bit"] = data.hour_band.map({b: 1 << i for i, b in enumerate(BANDS)}).astype(int)
     rows = []
     for (city, arm), group in data.groupby(["city", "experiment_group"]):
@@ -42,6 +43,7 @@ def export(con, target):
         "orders": """SELECT city, store_id, week_no, hour_band, is_night, experiment_group,
               count(*) AS n, sum(gmv) AS gmv, sum(discount) AS discount, sum(delivery_fee) AS delivery_fee,
               sum(refund_amount) AS refund_amount, sum(is_on_time::INT) AS on_time_count,
+              countif(refund_amount > 0) AS refunded_orders, countif(delivered_minutes <= 10) AS within_ten,
               sum(delivered_minutes) AS minutes, round(sum(margin_before_store),4) AS margin_before_store
               FROM fct_orders GROUP BY ALL ORDER BY ALL""",
         "store_nights": """SELECT city, store_id, (date_diff('day', DATE '2026-08-03', night_date) // 7 + 1) AS week_no,
@@ -50,7 +52,7 @@ def export(con, target):
               WHERE is_night GROUP BY ALL ORDER BY ALL"""}
     for name, query in tables.items():
         frame = con.execute(query).df()
-        if name == "orders":
-            assert frame.n.min() >= 5, "Review small cells before publishing"
+        if name == "orders" and frame.n.min() < 5:
+            raise ValueError("Review small cells before publishing")
         frame.to_parquet(target / f"{name}.parquet", index=False)
     repeat_counts(con).to_parquet(target / "buyers.parquet", index=False)

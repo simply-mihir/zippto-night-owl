@@ -120,32 +120,45 @@
   "lo": -0.255209891,
   "hi": 1.02500787
  },
+ "forecast_check": {
+  "low": 13711.9,
+  "high": 14220.2,
+  "actual": 14280,
+  "seasonal": 14152
+ },
  "forecast_coverage_of_80pct_interval": 0.803571429,
  "forecast_decay": {
   "starting_lift": 0.352893244,
   "half_life_days": 17.646987
  },
+ "stores_crossover": {
+  "0": 0.813227387,
+  "5": 0.979300177,
+  "10": 1.17886123
+ },
  "stores_closed_store_users": {
-  "users_shut": 9949,
-  "users_open": 13578,
-  "treatment": 0.691426274,
-  "control": 0.697230815,
-  "diff": -0.00580454056,
-  "lo": -0.0458064989,
-  "hi": 0.0341974178,
-  "se": 0.0204095375,
-  "p": 0.776101302,
-  "lift": -0.00832513485,
-  "lift_lo": -0.063879552,
-  "lift_hi": 0.0505261799
+  "users_shut": 8785,
+  "users_open": 11779,
+  "treatment": 0.685145134,
+  "control": 0.69623907,
+  "diff": -0.0110939358,
+  "lo": -0.0538231079,
+  "hi": 0.0316352364,
+  "se": 0.0218009986,
+  "p": 0.610841369,
+  "lift": -0.0159340897,
+  "lift_lo": -0.075042195,
+  "lift_hi": 0.0469512345
  },
  "stores_busy_effect": {
   "per_10_orders": -0.00779100178,
-  "lo": -0.0151975604,
-  "hi": -0.000384443158,
+  "lo": -0.0145172768,
+  "hi": -0.00106472674,
   "busiest_store_night": 66
  },
  "stores_fee_test": {
+  "three_arm_n": 9005,
+  "three_arm_mde": 4.5302828,
   "users_per_arm": 13507,
   "margin_per_order_at_25": 61.877679,
   "extra_fee": 10.0,

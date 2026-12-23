@@ -64,7 +64,13 @@ def economics_report(r, promo) -> str:
 - Ending it would save up to Rs {promo["saving_if_no_orders_lost"]:,.0f} over 8 weeks if everyone pays the fee and no orders are lost. The saving is gone if {promo["promo_order_loss_that_cancels_saving"]:.0%} of promo orders disappear.
 - Promo use was not random, so test it before ending it. It is not counted in the plan's value.
 
-The fix for this fixed cost is fewer stores, not fewer cities: see [the decision](decision.md).
+Test whether fewer stores can cover demand in each city. See [the decision](decision.md).
+
+### Same clock for both periods
+
+The promise allows 15 minutes at night and 10 by day. Q5 uses those promises. The common target below compares speed directly. Refund incidence counts affected orders once, while Q9 weights by GMV.
+
+{table(r["service"], {"period":"Period","orders":"Orders","on_time":"Met promise","within_ten":"Within 10 min","ten_pct":"Within 10 min %","refunded":"Refunded orders","incidence":"Affected %"})}
 
 ## Full build-up by city and hour band
 
@@ -91,7 +97,9 @@ def decision_report(r) -> str:
 {HEADER}
 **Restore the Rs 25 fee.** Pilot 3 stores each in Bengaluru and Mumbai. Trial 2 each in Hyderabad and Gurugram, with a stop rule.
 
-Over 8 weeks and after refunds, that turns a loss of {-today.after_refunds:,.0f} into a projected gain of {best.after_refunds_half_kept:,.0f} if half the closed stores' orders move to the open ones, and {best.after_refunds:,.0f} if all do. Before refunds, the measure used in question 6, the range is {best.value_half_kept:,.0f} to {best.value:,.0f}.
+**Six stores are the core pilot.** Ten beat six only above {r["crossover"]["0"]:.1%} common transfer at current rider cost, or {r["crossover"]["5"]:.1%} with Rs 5 extra per delivery. This compares the two trial cities together. Require each to cover its own cost. The thresholds assume all closed-store costs can be saved.
+
+The eight-week scenarios deduct 22% of refunded GMV as a sensitivity. These are run rates, distinct from the four-week trial. The current 16 stores lose {-today.after_refunds:,.0f}. Ten stores project {best.after_refunds_half_kept:,.0f} if half the closed stores' orders move to the open ones, and {best.after_refunds:,.0f} if all do. Before refunds, the measure used in question 6, the range is {best.value_half_kept:,.0f} to {best.value:,.0f}.
 
 ## What each option is worth over 8 weeks
 
@@ -112,8 +120,8 @@ Ranges resample paid users within cities 2,000 times at fixed transfer and cost 
 {table(r["loyalty"], {"city": "City", "repeat_orders": "Repeat night orders", "same_store_share": "From the same store as last time", "expected_by_chance": "Expected by chance"})}
 
 - **Store switching.** Customers return to the same night store about a quarter of the time, which is what chance gives with 4 stores.
-- **Indirect evidence.** Users whose usual daytime store is shut at night placed {shut["treatment"]:.3f} night orders each, against {shut["control"]:.3f} for users whose store is open (difference {shut["lift"]:.1%}, 95% range {shut["lift_lo"]:.1%} to {shut["lift_hi"]:.1%}). This compares users, not a real closure, so the first weeks of the change are the real test.
-- **Capacity risk.** Each 10 extra orders in a store-night goes with a {100 * busy["per_10_orders"]:.1f} point change in on-time share ({100 * busy["lo"]:.2f} to {100 * busy["hi"]:.2f}). Bengaluru at 3 stores would average {at[("Bengaluru", 3)].orders_per_store_night:.0f}, and about {poisson.sf(busy["busiest_store_night"], at[("Bengaluru", 3)].orders_per_store_night):.0%} of its store-nights would pass the current record of {busy["busiest_store_night"]}.
+- **Indirect evidence.** Users whose usual pre-launch daytime store is shut at night placed {shut["treatment"]:.3f} night orders each, against {shut["control"]:.3f} for users whose store is open (difference {shut["lift"]:.1%}, 95% range {shut["lift_lo"]:.1%} to {shut["lift_hi"]:.1%}). This compares users, not a real closure, so the first weeks of the change are the real test.
+- **Capacity risk.** Store fixed effects with uncertainty clustered by night capture association only. Each 10 extra orders in a store-night goes with a {100 * busy["per_10_orders"]:.1f} point change in on-time share ({100 * busy["lo"]:.2f} to {100 * busy["hi"]:.2f}). Bengaluru at 3 stores would average {at[("Bengaluru", 3)].orders_per_store_night:.0f}, and about {poisson.sf(busy["busiest_store_night"], at[("Bengaluru", 3)].orders_per_store_night):.0%} of its store-nights would pass the current record of {busy["busiest_store_night"]}.
 
 ## Every store count
 
@@ -128,14 +136,23 @@ Ranges resample paid users within cities 2,000 times at fixed transfer and cost 
 
 For four weeks, randomize city nights between current and reduced coverage within weekday pairs, holding the fee fixed. Compare total city contribution per night, on-time share, cancellations and rider spend. Analyse paired nights, since stores share demand. Treat 14 pairs per city as a pilot. Go back, or close the city at night, if orders per open store fall below the after-refund break-even: about {fee["stop_hyderabad"]:.0f} a night in Hyderabad and {fee["stop_gurugram"]:.0f} in Gurugram. In Bengaluru and Mumbai, watch on-time as well.
 
-## Next experiment: the fee, not a minimum basket
+Track transfer against paid four-store nights on the same weekday. Estimate displaced volume from historical store shares. Restore coverage if late delivery or cancellation rates rise by over 2 percentage points versus paired nights for two weekly reviews. This proposed tolerance needs an operations check. Recompute thresholds with observed rider spend.
+
+## Next experiment and minimum basket sensitivity
 
 {table(r["baskets"], {"basket": "Basket (INR, paid fee)", "orders": "Orders", "share_pct": "Share %", "margin_before_store": "Margin before store cost"})}
 
-- Only baskets under Rs 150 lose money before store cost, and they are {r["baskets"].iloc[0]["share_pct"]:.0f}% of orders. A minimum basket would change little.
+Only the lowest band averages a loss. At Rs 25 delivery, variable contribution breaks even at Rs 181.82 after discounts, from (58 + 7 − 25) / 0.22. Of {r["baskets"].orders.sum():,} paid night orders, {r["thresholds"].losses.iloc[-1]} lost money individually and {r["thresholds"].losses.iloc[-1]-r["thresholds"].losses.iloc[0]} of those had GMV of at least Rs 150. Even perfect targeting would recover only Rs {r["thresholds"].loss_avoided.iloc[-1]:,.2f} before store costs and refunds.
+
+If all baskets below a gross GMV floor disappear without substitution, the effect on observed control contribution over eight weeks is as follows. The last row totals all paid orders.
+
+{table(r["thresholds"], {"floor_inr":"Floor Rs","excluded":"Orders","losses":"Loss makers","loss_avoided":"Loss avoided","gain_forgone":"Positive margin lost","net_change":"Net change"})}
+
 - Test Rs 25 against Rs 35 in Bengaluru and Mumbai, with {fee["users_per_arm"]:,} users in each group for 8 weeks.
 - If no orders are lost, margin rises by Rs {fee["gain_per_user_if_no_orders_lost"]:.2f} per user. The test can reliably detect a change of Rs {fee["smallest_detectable_margin_change_per_user"]:.2f}.
 - The higher fee loses if it cuts orders by more than {fee["order_loss_that_cancels_gain"]:.0%}.
+
+If the team also needs a price response curve, randomize Rs 25, 30 and 35 within city and former assignment after the coverage pilot. With about {fee["three_arm_n"]:,} users per arm, 80% power and two Bonferroni-adjusted two-sided comparisons at family alpha 5%, the minimum detectable eight-week margin change is Rs {fee["three_arm_mde"]:.2f} per assigned user, assuming historical paid-arm variance. Prefer two arms for smaller effects. Hold coverage fixed and monitor conversion, late delivery and cancellations. Follow everyone for four weeks back at Rs 25 to test persistence.
 
 ## What could make this wrong
 
@@ -171,6 +188,10 @@ All 42,000 assigned users are analysed in the group they were assigned to, inclu
 
 Account age differs by about 3 days and stays just significant after correction. Orders and GMV before launch match, and adjusting for account age does not change the result (see Robustness).
 
+Free minus control in pooled standard deviations, including city indicators. Small differences can be statistically visible in a large sample.
+
+{table(r["balance"], {"feature":"Baseline variable","smd":"Standardized difference"})}
+
 ## Main effects
 
 Free minus control. We compare user means with unequal variances and use the user-level delta method for ratios of totals such as AOV. Intervals are pointwise 95% normal intervals, with log ratios for lifts. Two-sided p-values use Holm correction separately for the four primary outcomes and five balance checks. Other tests are exploratory. The Rs 2,060,800 opening cost is shared. Allocating it equally per assigned user subtracts Rs 49.07 from both arms and leaves the difference unchanged.
@@ -198,7 +219,7 @@ To pay back, the offer needs a {e["lift_needed_to_pay_back"]:.0%} lift. Its best
 
 ## Side effects
 
-{table(effects["secondary"], EFFECT)}
+{table(effects["secondary"], EFFECT | {"p_holm":"Holm across seven"})}
 
 ## Did the effect last?
 
@@ -241,7 +262,7 @@ The smallest lift this test could reliably detect (80% power) is {r["minimum_det
 - **Spillover.** Both groups share stores and riders. On-time rates match, which is reassuring but not proof.
 - **Fee level.** The test compares Rs 0 with Rs 25. It says nothing about Rs 10 or a minimum basket.
 - **Time.** Eight weeks cannot show seasonal effects or slow habit building.
-- **Day orders.** The effect is uncertain. Counting day and night together, the offer still loses money, though with a wider margin of error.
+- **Day orders.** The effect is uncertain. The combined estimate is Rs {r["secondary"]["diff"].iloc[-1]:+.2f} per user. Its raw p-value is {r["secondary"].p.iloc[-1]:.3f}, rising to {r["secondary"].p_holm.iloc[-1]:.3f} across seven exploratory outcomes. Treat this as inconclusive.
 """
 
 
@@ -263,6 +284,12 @@ def bonus_report(day, fc) -> str:
 - The random offer gives a causal test. It changed day orders by {offer["diff"]:+.3f} per user ({offer["lo"]:.3f} to {offer["hi"]:.3f}), which is not significant.
 - That works out to {iv["estimate"]:.2f} day orders per extra night order ({iv["lo"]:.2f} to {iv["hi"]:.2f}). This ratio of offer effects is descriptive. Causal interpretation would require the offer to affect daytime demand only through extra night orders, which is unverified.
 
+### Day orders around the first night purchase
+
+Week zero marks adoption. Use the same buyers throughout, limited to first purchases in weeks 9–13 so all have three weeks of follow-up. Weight never-buyers by the same calendar-week mix. This descriptive comparison cannot remove self-selection.
+
+{table(day["event"], {"relative_week":"Relative week","users":"Adopters","adopters":"Day orders per adopter","never":"Per never-buyer","gap":"Gap"})}
+
 ## 4-week night forecast, 23 November to 20 December 2026
 
 All four cities combined. Each range uses the 10th and 90th percentiles of summed orders within 2,000 simulated paths, with 200 refits of the Poisson demand model. Weeks start Monday.
@@ -282,6 +309,12 @@ Margin is after store cost and before refunds, with all 16 night stores open.
 Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
+
+**Planning check.** Repeating the latest week gives {fc["check"]["seasonal"]:,} orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The sole 28-night holdout had {fc["check"]["actual"]:,} orders, outside the model’s simulated 80% range of {fc["check"]["low"]:,.0f}–{fc["check"]["high"]:,.0f}. Allow spare capacity. Neither method has enough independent validation to establish a winner.
+
+{table(fc["validation"].query("city == 'Network' and horizon == 28"), {"model":"Full holdout","actual":"Actual","predicted":"Projected","bias":"Forecast minus actual","mae":"Nightly MAE","wape":"Nightly WAPE %","total_error_pct":"Total error %"})}
+
+[City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
 Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
 

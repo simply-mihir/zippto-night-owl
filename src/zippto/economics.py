@@ -56,4 +56,8 @@ def store_nights(con) -> pd.DataFrame:
 
 def run(con, users) -> dict:
     build_up = con.execute("SELECT * FROM mart_unit_economics ORDER BY hour_band, city").df()
-    return {"gap": gap(con), "store_nights": store_nights(con), "scenarios": scenarios(users), "build_up": build_up}
+    service = con.execute("""SELECT IF(is_night,'Night','Day') AS period, count(*) AS orders,
+        countif(is_on_time) AS on_time, countif(delivered_minutes <= 10) AS within_ten,
+        100*avg((delivered_minutes <= 10)::INT) AS ten_pct, countif(refund_amount>0) AS refunded,
+        100*avg((refund_amount>0)::INT) AS incidence FROM fct_orders WHERE is_post_launch GROUP BY ALL ORDER BY 1""").df()
+    return {"service": service, "gap": gap(con), "store_nights": store_nights(con), "scenarios": scenarios(users), "build_up": build_up}

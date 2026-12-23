@@ -12,17 +12,28 @@ a{color:#1460b7}progress{width:100%;accent-color:#257de0}
 </style>
 </head>
 <body>
-<div id="root"><main id="boot">
+<main id="boot" aria-live="polite">
 <h1>Zippto Night Owl</h1>
+<p>28 September – 22 November 2026 · Four cities</p>
+<h2>29,343 night orders · −₹21.52 per order</h2>
+<p>Free delivery raised night orders per assigned user by 14.85% and cut night contribution by ₹12.48 per user. Restore the ₹25 fee and test fewer stores.</p>
 <p>Starting Streamlit in your browser. The first visit downloads Python and the aggregate tables.</p>
 <progress></progress>
-<p><a href="report/zippto_report.pdf">Read the report</a> · <a href="report/cfo_memo.pdf">CFO memo</a> · <a href="report/answer_table.md">12 answers</a></p>
-</main></div>
+<p><a href="report/zippto_report.pdf">Read the report</a> · <a href="report/cfo_memo.pdf">CFO memo</a> · <a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers</a></p>
+</main><div id="root"></div>
 <script type="module">
 import { mount } from 'https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js';
 const paths = await (await fetch('./browser-files.json')).json();
 const files = Object.fromEntries(paths.map(path => [path, {url: './'+path}]));
-mount({entrypoint:'app/streamlit_app.py', files, requirements:['plotly==6.5.0']},document.getElementById('root'));
+const root = document.getElementById('root');
+const observer = new MutationObserver(() => {
+  if (root.querySelector('[data-testid="stMetric"],[data-testid="stException"]')) {
+    document.getElementById('boot').remove();
+    observer.disconnect();
+  }
+});
+observer.observe(root, {subtree:true,childList:true});
+mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py', files, requirements:['plotly==6.5.0']},document.getElementById('root'));
 </script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 # Zippto Night Owl: solution plan
 
-Status: all deliverables are built. The repo and dashboard become public at submission.
+The [repository](https://github.com/simply-mihir/zippto-night-owl) and [Streamlit dashboard](https://simply-mihir.github.io/zippto-night-owl/) are public.
 
 ## 1. Results
 
 Final figures live in the generated files, so they are not repeated here: [decision](../report/decision.md), [answer table](../report/answer_table.md), [unit economics](../report/unit_economics.md), [experiment](../report/experiment.md), [bonus](../report/bonus.md).
 
-**Recommendation: end free night delivery and run fewer night stores. 3 each in Bengaluru and Mumbai now, and a trial of 2 each in Hyderabad and Gurugram with a stop rule.**
+**Recommendation: end free night delivery and run fewer night stores. Pilot 3 each in Bengaluru and Mumbai, and a trial of 2 each in Hyderabad and Gurugram with a stop rule.**
 
 An earlier version kept 4 stores per city and paused two cities. The [AI log](AI_LOG.md) explains why that changed.
 
@@ -14,7 +14,7 @@ An earlier version kept 4 stores per city and paused two cities. The [AI log](AI
 
 - Are nights losing money because of each order, or because of the fixed store cost? The fixed cost.
 - Does free delivery pay for itself, and does its effect last? No to both.
-- Can the fixed cost be cut without losing the orders? Probably. The data supports it but has no delivery distances, so the plan starts as a 4-week trial.
+- Can the fixed cost be cut without losing the orders? Unknown. Ten stores beat six above 81.3% transfer at baseline rider cost. Test coverage for four weeks.
 
 ## 3. Data issues and the cleaning rule
 
@@ -49,7 +49,7 @@ Done: group-size and balance checks, conversion, frequency (all users and night 
 | Pipeline | DuckDB with numbered SQL files | Reviewers can read and rerun every query; one command rebuilds everything |
 | Statistics | Python (statsmodels, scipy) | Standard, checkable methods |
 | Tests | pytest plus reconciliation checks | Fails if a count or an answer drifts |
-| Dashboard | Streamlit Community Cloud | On the accepted list, gives a public link, and can host the chat |
+| Dashboard | Streamlit via stlite on GitHub Pages | Browser execution with aggregate files and a rule-based chat |
 | Report and memo | PDF in the repo | Meets the public-link rule |
 
 ```
@@ -61,7 +61,7 @@ report/     report PDF, one-page CFO memo, answer table
 docs/       plan, AI log
 ```
 
-The dashboard reads small pre-aggregated files. Repeat rate needs customer-level data, because it cannot be summed across filters. Fixed store cost cannot be split cleanly by experiment group, so that view will show margin before store cost and label it.
+The dashboard reads small pre-aggregated files. The local pipeline counts distinct and repeat buyers for each filter combination. The dashboard shows group margin before fixed cost with an illustrative equal split separately.
 
 ## 7. Rubric map
 
@@ -71,15 +71,15 @@ The dashboard reads small pre-aggregated files. Repeat rate needs customer-level
 | Unit economics | 18 | Margin waterfall by hour band and city, break-even volume, sensitivity to refunds |
 | 12 questions | 20 | One SQL file per answer, recomputed by a second implementation |
 | Experiment | 20 | Section 5, including honest limits |
-| Dashboard | 12 | All 7 metrics, all 4 filters, drill-down from city to store to orders, totals tested against the answer table |
+| Dashboard | 12 | All six required metrics, all four filters, city-to-store drill-down with week and hour-band summaries, totals tested against the answer table |
 | CFO memo | 10 | One page: decision, 3 pieces of evidence, risks, and what would change our mind |
 | AI judgment | 8 | A log kept during the build, with real errors only |
 | Bonus | up to 30 | All three items below |
 
 **Bonus**
 - *Do night users order more by day?* No sign of it, using difference-in-differences. Night users chose themselves, so this is not causal proof.
-- *4-week night forecast* by city, backtested against simple baselines, with intervals. Eight weeks of history is short, so intervals will be wide. Scenarios with and without free delivery.
-- *Ask the data chat* over a fixed set of defined metrics, showing the SQL it ran. Works without an API key.
+- *4-week night forecast* by city, backtested against simple baselines, with intervals. Only one full holdout is possible and realized demand exceeded its upper bound. Scenarios with and without free delivery.
+- *Ask the data chat* over a fixed set of defined metrics, showing equivalent DuckDB SQL for metric queries. Works without an API key.
 
 ## 8. Schedule
 

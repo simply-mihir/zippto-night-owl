@@ -118,6 +118,10 @@ def test_app_runs_and_filters_change_the_numbers():
     for split in ("city", "period", "group"):
         at.selectbox(key="split").set_value(split).run()
         assert not at.exception
+    at.button(key="reset").click().run()
+    assert not at.exception
+    assert values(at)["Orders"] == "173,726"
+    assert at.selectbox(key="group").value is None
 
 
 def test_drill_down_and_empty_selection():

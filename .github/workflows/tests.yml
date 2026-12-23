@@ -21,4 +21,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Verify public dashboard and aggregate data without the raw archive
-        run: python -m pytest tests/test_app.py -q
+        run: python -m pytest -q -rs

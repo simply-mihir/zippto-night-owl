@@ -17,6 +17,8 @@ def con():
 @pytest.fixture(scope="session")
 def clean():
     """Independent pandas rebuild of the delivered orders. Shares no code with sql/."""
+    if not (RAW / "orders.csv").exists():
+        pytest.skip("Requires the original challenge archive")
     raw = pd.read_csv(RAW / "orders.csv")
     utc = raw["source_system"].eq("legacy_pos")
     stamp = pd.to_datetime(raw["created_at"].str.replace("T", " ").str.replace("Z", ""))

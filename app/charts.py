@@ -9,7 +9,7 @@ BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 COLOURS = {"Bengaluru": BLUE, "Mumbai": ORANGE, "Gurugram": AQUA, "Hyderabad": YELLOW,
            "Free delivery": BLUE, "Control": ORANGE, "Night": BLUE, "Day": ORANGE}
 MONEY = {"net_revenue", "gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"}
-PERCENT = {"repeat_rate", "on_time", "refund_rate", "discount_rate"}
+PERCENT = {"ten_rate", "refund_incidence", "margin_pct", "repeat_rate", "on_time", "refund_rate", "discount_rate"}
 
 
 def week_start(week: int) -> pd.Timestamp:
@@ -190,3 +190,24 @@ def weekly_margin(table: pd.DataFrame) -> go.Figure:
     fig.add_hline(y=0, line=dict(color=MUTED, width=1))
     fig.update_xaxes(showgrid=False)
     return fig
+
+
+def transfer(curve, crossover):
+    fig = go.Figure()
+    for name, color in zip(curve, (BLUE, ORANGE)):
+        fig.add_scatter(x=curve.index, y=curve[name], name=name, line_color=color,
+                        hovertemplate="%{x}% transfer · ₹%{y:,.0f}")
+    fig.add_vline(x=100*crossover, line_dash="dot", line_color=MUTED,
+                  annotation_text=f"{crossover:.1%}", annotation_position="bottom left")
+    fig.update_xaxes(title="Displaced orders retained", ticksuffix="%")
+    fig.update_yaxes(title="Eight-week contribution (₹)", separatethousands=True)
+    return _style(fig, 290, True)
+
+
+def balance(frame):
+    ordered = frame.sort_values("smd")
+    fig = go.Figure(go.Bar(x=ordered.smd, y=ordered.feature, orientation="h",
+                           marker_color=BLUE, hovertemplate="%{x:.4f} SD<extra></extra>"))
+    fig.update_xaxes(title="Standardized difference", range=[-.03,.03])
+    fig.add_vline(x=0, line_color=MUTED, line_width=1)
+    return _style(fig, 250)

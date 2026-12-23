@@ -6,7 +6,9 @@ import pandas as pd
 
 class Connection:
     def __init__(self):
+        import json
         root = Path(__file__).parent / "data"
+        self.gross = json.loads((root / "settings.json").read_text())["gross"]
         for name in ("orders", "buyers", "store_nights", "history"):
             frame = pd.read_csv(root / f"{name}.csv.bin", compression="gzip")
             setattr(self, name, frame)
@@ -50,9 +52,11 @@ class Connection:
             margin, discounts = part.margin_before_store.sum() - fixed, part.discount.sum()
             customers, repeat = buyers.customers.sum(), buyers.repeat_customers.sum()
             rows.append(dict(dim=dim, orders=n, customers=customers, gmv=gmv, net_gmv=gmv-refunds,
-                             net_revenue=.22*(gmv-discounts)+part.delivery_fee.sum(), aov=gmv/n,
+                             net_revenue=self.gross*(gmv-discounts)+part.delivery_fee.sum(), aov=gmv/n,
                              margin_per_order=margin/n, margin_total=margin, repeat_rate=100*repeat/customers,
-                             on_time=100*part.on_time_count.sum()/n, refund_rate=100*refunds/gmv,
+                             refunded_orders=part.refunded_orders.sum(), on_time_count=part.on_time_count.sum(),
+                             refund_incidence=100*part.refunded_orders.sum()/n, ten_rate=100*part.within_ten.sum()/n,
+                             margin_pct=100*margin/gmv, on_time=100*part.on_time_count.sum()/n, refund_rate=100*refunds/gmv,
                              refund_amount=refunds, repeat_customers=repeat, orders_per_customer=n/customers,
                              delivery_minutes=part.minutes.sum()/n, discount_rate=100*discounts/gmv))
         return pd.DataFrame(rows, columns=["dim", *groups])

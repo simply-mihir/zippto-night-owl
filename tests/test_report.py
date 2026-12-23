@@ -8,7 +8,7 @@ from zippto import report_pdf
 
 
 @pytest.fixture(scope="module")
-def pages(tmp_path_factory):
+def pages(tmp_path_factory, con):
     folder = tmp_path_factory.mktemp("pdf")
     report_pdf.main(folder)
     def read(name):

@@ -13,6 +13,10 @@ def build(con: duckdb.DuckDBPyConnection, raw: Path = RAW) -> None:
     for script in sorted(SQL.glob("0*.sql")):
         con.execute(script.read_text().replace("${raw}", raw.as_posix()))
 
+    issues = con.execute("SELECT * FROM dq_checks WHERE rows_found IS DISTINCT FROM 0").fetchall()
+    if issues:
+        raise ValueError(f"Integrity checks failed: {issues}")
+
 
 def answer(con: duckdb.DuckDBPyConnection, number: int) -> tuple[list[str], list[tuple]]:
     cursor = con.execute((SQL / "answers" / f"q{number:02d}.sql").read_text())
@@ -73,6 +77,17 @@ def write_reports(con: duckdb.DuckDBPyConnection) -> None:
 
 def export_app_data(con: duckdb.DuckDBPyConnection) -> None:
     from zippto.public_data import export
+    from zippto.economics import NIGHT_COST, NIGHTS, STORES_PER_CITY
+    import json
+    gross, cost, nights, shops = con.execute("""
+        SELECT gross_margin, night_store_cost, date_diff('day',launch_date,period_end)+1,
+        (SELECT count(*) / count(DISTINCT city) FROM dim_store WHERE night_enabled)
+        FROM params""").fetchone()
+    if (cost, nights, shops) != (NIGHT_COST, NIGHTS, STORES_PER_CITY) or gross != .22:
+        raise ValueError("Review cost, coverage and forecast assumptions for this archive")
+    config = dict(gross=gross, night_cost=cost, nights=nights, stores_per_city=int(shops))
+    APP_DATA.mkdir(parents=True, exist_ok=True)
+    (APP_DATA / "settings.json").write_text(json.dumps(config, indent=2) + "\n")
     export(con, APP_DATA)
     from zippto.browser import pack
     pack(APP_DATA)
