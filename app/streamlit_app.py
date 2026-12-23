@@ -32,7 +32,8 @@ REPORT = Path(__file__).resolve().parents[1] / "report"
 TABLES = REPORT / "tables"
 
 st.set_page_config(page_title="Zippto Night Owl", page_icon=":material/dark_mode:", layout="wide")
-refresh_modules()
+if not m.BROWSER:
+    refresh_modules()
 
 
 def version(*paths: Path) -> tuple:
@@ -259,6 +260,7 @@ def decision() -> None:
     st.markdown(f"**{city} · nightly demand**")
     history = connection().cursor().execute("""SELECT date, orders FROM history
         WHERE city = ? ORDER BY 1""", [city]).df()
+    history["date"] = pd.to_datetime(history["date"])
     future = projection[projection["scenario"].eq(scenario) & projection["city"].eq(city)]
     plot(charts.forecast(history, future), "forecast")
     line = saved("forecast_forecast").query("scenario == @scenario and city == @city").iloc[0]

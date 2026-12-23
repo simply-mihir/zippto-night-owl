@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zippto Night Owl · Streamlit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+<style>
+body{margin:0;font:16px system-ui;color:#202327}
+#boot{max-width:760px;margin:12vh auto;padding:24px;line-height:1.6}
+a{color:#1460b7}progress{width:100%;accent-color:#257de0}
+</style>
+</head>
+<body>
+<div id="root"><main id="boot">
+<h1>Zippto Night Owl</h1>
+<p>Starting Streamlit in your browser. The first visit downloads Python and the aggregate tables.</p>
+<progress></progress>
+<p><a href="report/zippto_report.pdf">Read the report</a> · <a href="report/cfo_memo.pdf">CFO memo</a> · <a href="report/answer_table.md">12 answers</a></p>
+</main></div>
+<script type="module">
+import { mount } from 'https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js';
+const paths = await (await fetch('./browser-files.json')).json();
+const files = Object.fromEntries(paths.map(path => [path, {url: './'+path}]));
+mount({entrypoint:'app/streamlit_app.py', files, requirements:['sqlite3','plotly==6.5.0']},document.getElementById('root'));
+</script>
+</body>
+</html>

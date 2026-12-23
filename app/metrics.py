@@ -1,8 +1,16 @@
+from __future__ import annotations
 """One definition per metric. The dashboard and the chat both query through here."""
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-import duckdb
+import sys
+import json
+
+BROWSER = sys.platform == "emscripten"
+if BROWSER:
+    import browser_db
+else:
+    import duckdb
 import pandas as pd
 
 DATA = Path(__file__).parent / "data"
@@ -21,7 +29,7 @@ METRICS = {
 }
 DIMENSIONS = {
     "city": ("City", "city"), "store": ("Store", "store_id"), "week": ("Week", "week_no"),
-    "hour_band": ("Hour band", "hour_band"), "period": ("Period", "if(is_night, 'Night', 'Day')"),
+    "hour_band": ("Hour band", "hour_band"), "period": ("Period", "CASE WHEN is_night THEN 'Night' ELSE 'Day' END"),
     "group": ("Experiment group", "experiment_group"),
 }
 
@@ -46,6 +54,8 @@ class Result:
 
 
 def connect() -> duckdb.DuckDBPyConnection:
+    if BROWSER:
+        return browser_db.Connection()
     con = duckdb.connect()
     for name in ("orders", "store_nights", "buyers", "history"):
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM read_parquet('{(DATA / name).as_posix()}.parquet')")
@@ -65,6 +75,12 @@ def _where(f: Filters, for_costs: bool = False) -> tuple[str, dict]:
         if f.group:
             parts.append("experiment_group = $grp")
             values["grp"] = f.group
+    if BROWSER:
+        for key, field in [("cities", "city"), ("bands", "hour_band")]:
+            if key in values:
+                clause = f"list_contains(${key}, {field})"
+                parts[parts.index(clause)] = f"{field} IN (SELECT value FROM json_each(${key}))"
+                values[key] = json.dumps(values[key])
     return " AND ".join(parts), values
 
 
@@ -88,8 +104,8 @@ def query(con: duckdb.DuckDBPyConnection, f: Filters, by: str | None = None) -> 
     sql = f"""WITH o AS (SELECT *, {expression} AS dim FROM orders WHERE {where}),
 slices AS (
     SELECT dim, city, experiment_group, {scope} AS store_id,
-           min(week_no) AS first_week, max(week_no) AS last_week, bit_or({band_bit}) AS mask
-    FROM o GROUP BY ALL
+           min(week_no) AS first_week, max(week_no) AS last_week, sum(DISTINCT {band_bit}) AS mask
+    FROM o GROUP BY 1,2,3,4
 ),
 repeats AS (
     SELECT dim, sum(customers)::BIGINT AS customers,
@@ -109,8 +125,10 @@ SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
        repeat_rate, on_time, 100.0 * refunds / gmv AS refund_rate, refunds AS refund_amount,
-       repeat_customers, orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
+       repeat_customers, 1.0 * orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
 FROM totals JOIN repeats USING (dim) LEFT JOIN costs USING (dim) ORDER BY dim"""
+    if BROWSER:
+        sql = sql.replace("::BIGINT", "").replace("::DOUBLE", "")
     data = con.cursor().execute(sql, values).df()
     if by == "group":
         data["dim"] = data["dim"].map(GROUPS)

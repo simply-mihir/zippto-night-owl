@@ -10,7 +10,7 @@ At 50% transfer of displaced orders, six night stores across Bengaluru and Mumba
 
 - **[Report (PDF)](report/zippto_report.pdf)**: everything in one document, with charts and every query
 - **[CFO memo (PDF)](report/cfo_memo.pdf)**: the decision on one page
-- **[Live dashboard and "ask the data" chat](https://zippto-night-owl-mihir.streamlit.app)**
+- **[Live dashboard and "ask the data" chat](https://simply-mihir.github.io/zippto-night-owl/)**
 - [Answer table](report/answer_table.md): the 12 questions, each with its query
 - [Decision](report/decision.md): what each option is worth, how many night stores to run, stop rules and risks
 - [Data quality](report/data_quality.md): issues, rows affected, fixes, the row waterfall and what each mistake would have done
@@ -78,3 +78,9 @@ The dashboard and the chat share one set of metric definitions, `app/metrics.py`
 | `app/` | Streamlit dashboard, chat and the data files they read |
 | `report/tables/` | Analysis results as CSV and JSON |
 | `tests/` | Data checks, answer checks, margin checks, statistical checks, app checks |
+
+## Browser deployment
+
+The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. The browser reads a compressed SQLite copy of the same aggregate tables, built by the pipeline. The local server uses DuckDB. The test suite checks both engines against each other.
+
+The current release uses aggregates only. Earlier commits in this repository contain the original order-level dashboard extract.

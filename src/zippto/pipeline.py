@@ -74,6 +74,8 @@ def write_reports(con: duckdb.DuckDBPyConnection) -> None:
 def export_app_data(con: duckdb.DuckDBPyConnection) -> None:
     from zippto.public_data import export
     export(con, APP_DATA)
+    from zippto.browser import pack
+    pack(APP_DATA)
 
 
 def main() -> None:

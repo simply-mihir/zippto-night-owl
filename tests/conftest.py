@@ -7,6 +7,8 @@ from zippto.pipeline import RAW, build
 
 @pytest.fixture(scope="session")
 def con():
+    if not (RAW / "orders.csv").exists():
+        pytest.skip("Requires the original challenge archive")
     with duckdb.connect() as connection:
         build(connection)
         yield connection

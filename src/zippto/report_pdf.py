@@ -21,7 +21,7 @@ from zippto.stores import PLAN, plan_value
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-LIVE, REPO = "https://zippto-night-owl-mihir.streamlit.app", "https://github.com/simply-mihir/zippto-night-owl"
+LIVE, REPO = "https://simply-mihir.github.io/zippto-night-owl/", "https://github.com/simply-mihir/zippto-night-owl"
 INK, MUTED, GRID, BLUE, ORANGE = "#191919", "#666666", "#e6e6e6", "#257de0", "#f47230"
 WIDTH = A4[0] - 36 * mm - 12  # the page frame pads 6 points on each side
 plt.rcParams.update({"font.family": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 9, "text.color": INK, "axes.edgecolor": GRID,

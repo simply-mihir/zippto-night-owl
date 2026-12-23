@@ -229,3 +229,16 @@ def test_public_files_contain_only_aggregates(app_con):
         fields = {r[0] for r in app_con.execute(f"DESCRIBE {name}").fetchall()}
         assert not fields.intersection({"customer_id","order_id","created_ist","rider_id","promo_code"})
     assert app_con.execute("SELECT min(n) FROM orders").fetchone()[0] >= 5
+
+
+def test_browser_matches_server(app_con, monkeypatch):
+    import browser_db
+    import pandas as pd
+    browser = browser_db.Connection()
+    for filters in (m.Filters(), m.Filters(bands=NIGHT), m.Filters(cities=("Mumbai",), weeks=(4,11), group="control")):
+        for by in (None, *m.DIMENSIONS):
+            server = m.query(app_con, filters, by).data
+            with monkeypatch.context() as patch:
+                patch.setattr(m, "BROWSER", True)
+                web = m.query(browser, filters, by).data
+            pd.testing.assert_frame_equal(server, web, check_dtype=False, atol=1e-5)
