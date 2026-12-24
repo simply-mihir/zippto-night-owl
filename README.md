@@ -96,3 +96,5 @@ The current release uses aggregates only. Earlier commits in this repository con
 Quick filters carry over to the full browser dashboard. The chat uses the scope in your question. Try “What share of night orders were from repeat customers?” for orders including first purchases, or “How many repeat night orders?” for purchases after the first. Repeat status is recalculated within each displayed slice. Ask about refunded orders for counts and refund amount for money. Use “of all orders” for a joint share across dimensions.
 
 The [weekly backtests](report/tables/forecast_weekly.csv) use six non-overlapping target weeks. The [forecast notes](report/bonus.md) distinguish the fee scenarios from capacity planning. After a full rebuild, run `python tests/verify_artifacts.py` to compare generated report text, PDF pages, tables and public inputs with the checked-in commit.
+
+Before publishing changed browser files, run `python -m zippto.release` and commit the updated `index.html` alongside them. The page versions its data and scripts together so returning visitors pick up changes.

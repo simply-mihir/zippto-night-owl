@@ -126,3 +126,19 @@ def test_weekly_out_of_sample():
     assert list(first.training.unique()) == [14,21,28,35,42,49]
     pd.testing.assert_series_equal(first.query("training <= 42").predicted,second.query("training <= 42").predicted)
     assert (first.actual != second.actual).any()
+
+
+def test_browser_release_stamp():
+    from zippto.release import ROOT, version
+    import subprocess
+    # Integration has rebuilt the data, whose binary metadata can vary.
+    # The static site serves the committed bytes.
+    if (ROOT / ".git").exists():
+        token = version(lambda path: subprocess.check_output(["git","show","HEAD:"+path],cwd=ROOT))
+    else:
+        token = version(lambda path: (ROOT/path).read_bytes())
+    page = (ROOT/"index.html").read_text()
+    assert page.count("?release="+token) == 2
+    assert "url:asset(path)" in page
+    assert "fetch(asset('browser-files.json'))" in page
+    assert "fetch(asset('app/data/quick.json'))" in page
