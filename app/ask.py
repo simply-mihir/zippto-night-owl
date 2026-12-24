@@ -34,8 +34,9 @@ REWRITES = [
     (r"\b(?:last|past|latest) 16 weeks\b", "all 16 weeks"),
     (r"\borders at (night|day) (?=(?:are|were|came|come|is|was) )", r"\1 orders "),
     (r"\b(?:had|have|with|received) (?:a )?refund\b", "were refunded"),
-    (r"\borders (?:that|which) (?:were|are|got) (refunded|on[- ]time|delivered on time)\b", r"\1 orders"),
-    (r"\borders (?:that|which) (?:were |are )?delivered within 10 minutes\b", "within 10 minutes orders"),
+    (r"\borders (?:that|which) (?:were|are|got) (refunded|on[- ]time|delivered on time)\b(?= (?:were|are|came|occurred|happened|by|at|in|from))", r"\1 orders"),
+    (r"\borders (?:that|which) (?:were |are )?delivered within 10 minutes\b(?= (?:were|are|came|occurred|happened|by|at|in|from))", "within 10 minutes orders"),
+    (r"\borders (?:that|which) (?:were|are) ", "orders were "),
     (r"%", " percent "), (r"\bper cent\b|\bpercentage\b|\bproportion\b|\bfraction\b|\bshare\b", "percent"),
     (r"\bpercent of orders in (?:the )?(control|free delivery) group", r"percent of \1 orders"),
     (r"\bbusiest hours?(?: bands?)?\b|\bpeak hours?\b", "which hour band highest orders"),
@@ -281,7 +282,11 @@ class Intent:
         head = re.search(r"(?:how many|count of|number of) (?:[a-z-]+ )*?(orders?|deliveries|users?|buyers?|customers?)\b", text)
         unit = None if not head else ("orders" if head[1].startswith(("order","deliver")) else "customers")
         part = re.search(r"percent of (.+?) (?:were|are|is|was|came|come|occurred|happened)\b", text)
-        base = part[1] if part else ""
+        # A fragment such as "share of refunded orders by city" has
+        # no linking verb. Only a modifier before the head noun belongs
+        # to its reference set. Trailing outcomes describe incidence.
+        fragment = re.search(r"percent of (.+?\borders?)\b", text)
+        base = part[1] if part else fragment[1] if fragment else ""
         subset = None
         if re.search(r"\borders?\b", base):
             if "refunded" in base:
@@ -379,6 +384,12 @@ def answer(con, question: str) -> Answer:
         return _refuse("Choose a single time window.")
     if cohort := cohort_answer(con, reader):
         return cohort
+    people = r"(?:buyers|users|customers)"
+    if reader.has(rf"percent of (?:all )?(?:(?:night|day|repeat|active|assigned|control|free delivery) )*{people}"):
+        if reader.has(r"refunded|refunds?|on[- ]time|within 10 minutes|discounted|delivered"):
+            return _refuse("Service outcomes are available per order. I cannot identify distinct affected buyers.")
+        if reader.has(rf"percent of (?:all )?repeat {people}"):
+            return _refuse("Ask for the repeat rate within one selected population. I cannot split a preselected repeat cohort.")
     if reader.has(r"orders? .*?(?:night|day) (?:buyers|users|customers)") and not reader.has(r"repeat (?:buyers|users|customers)"):
         return _refuse("For a cohort, ask how many day orders or total orders night buyers placed since launch.")
     # A modifier on the buyer describes whose orders to count, not a second unit.
@@ -387,6 +398,8 @@ def answer(con, question: str) -> Answer:
         reader.text = re.sub(r"\b(free delivery|control)(?: group)? (?:customers|users|buyers)\b", r"\1 group", reader.text)
     repeat_volume = reader.has(r"orders?.*\brepeat (?:buyers|customers|users)\b")
     subsequent = reader.has(r"(?:subsequent|repeat) orders?\b|orders? after (?:the |their )?first\b")
+    if repeat_volume and re.search(r"\borders\b.*\b(?:returning|repeat) (?:night|day) (?:customers|users|buyers)\b", reader.original):
+        return _refuse("Specify the order period first, for example ‘night orders by repeat buyers’.")
     if repeat_volume and reader.has(r"percent of (?:all )?(?:night |day )?orders? (?:from|by) repeat .* (?:were|are|came)"):
         return _refuse("Specify the buyer cohort separately from the share breakdown.")
     if repeat_volume:
@@ -412,7 +425,7 @@ def answer(con, question: str) -> Answer:
     whole_text = intent.denominator or (whole[1] if whole else "")
     if reader.has("day") and reader.has("night") and reader.has("customers|users|buyers") and reader.has("orders"):
         return _refuse("For a buyer cohort, ask ‘How many day orders did night customers place?’")
-    if intent.subset and not reader.has(r"night|day|morning|evening|afternoon|free|control|by|from|in"):
+    if intent.subset and not reader.has(r"night|day|morning|evening|afternoon|free|control|by|from|in|weekly|each|per"):
         return _refuse("Which part of that total do you want? Try the share placed at night.")
     if intent.subset:
         if sum(bool(reader.has(p)) for p in ("refunded", "on[- ]time", "within 10 minutes")) > 1:

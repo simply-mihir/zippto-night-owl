@@ -30,6 +30,10 @@ def web():
     ("How many repeat night orders?", "20,375"),
     ("How many night orders after the first?", "20,375"),
     ("What percentage of orders that were refunded were at night?", "1,357 / 5,677"),
+    ("Share of refunded orders at night", "1,357 / 5,677"),
+    ("Share of on-time orders at night", "19.69%"),
+    ("Percent of night orders refunded", "4.62%"),
+    ("Percent of night orders that were refunded", "4.62%"),
     ("What fraction of orders which were refunded were at night?", "23.90%"),
     ("What percent of refund amount was at night?", "20.13%"),
     ("What share of all orders were refunded at night?", "1,357 / 173,726"),
@@ -54,6 +58,10 @@ def test_reference_populations(question, expected, native, web, monkeypatch):
 
 
 @pytest.mark.parametrize("question", [
+    "What percent of customers were on time?",
+    "What percentage of buyers with a refund were night buyers?",
+    "What share of orders were placed by repeat night buyers?",
+    "What percentage of repeat customers ordered at night?",
     "What percent of refunds were at night?",
     "What percent of night orders are day orders?",
     "How many customers ordered at night in both weeks 15 and 16?",
