@@ -57,6 +57,8 @@ class Connection:
                              within_ten=part.within_ten.sum(), discount_total=discounts, refunded_orders=part.refunded_orders.sum(), on_time_count=part.on_time_count.sum(),
                              refund_incidence=100*part.refunded_orders.sum()/n, ten_rate=100*part.within_ten.sum()/n,
                              margin_pct=100*margin/gmv, on_time=100*part.on_time_count.sum()/n, refund_rate=100*refunds/gmv,
+                             subsequent=n-customers, subsequent_share=100*(n-customers)/n,
+                             repeat_volume=n-customers+repeat, repeat_share=100*(n-customers+repeat)/n,
                              refund_amount=refunds, repeat_customers=repeat, orders_per_customer=n/customers,
                              delivery_minutes=part.minutes.sum()/n, discount_rate=100*discounts/gmv))
         return pd.DataFrame(rows, columns=["dim", *groups])

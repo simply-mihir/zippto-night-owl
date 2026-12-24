@@ -125,7 +125,11 @@
   "high": 14220.2,
   "actual": 14280,
   "seasonal": 14152,
-  "ensemble": 13995.2558
+  "ensemble": 13995.2558,
+  "stress_low": 13392.3819,
+  "stress_high": 14598.1297,
+  "weekly_mae": 61.4586393,
+  "weeks_tested": 6
  },
  "forecast_coverage_of_80pct_interval": 0.803571429,
  "forecast_decay": {

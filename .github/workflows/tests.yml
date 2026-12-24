@@ -46,6 +46,6 @@ jobs:
           python -m zippto.analyse
           python -m zippto.report_pdf
           python tests/verify_answers.py
-          git diff --exit-code -- report/answer_table.md report/data_quality.md
+          python tests/verify_artifacts.py
       - name: Run all tests including independent raw-data checks
         run: python -m pytest -q

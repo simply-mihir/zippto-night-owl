@@ -332,7 +332,13 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
-The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:,.0f} orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective.
+The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:,.0f} orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
+
+### Weekly capacity check
+
+Refitting through each cutoff from 14 to 49 nights gives {fc["check"]["weeks_tested"]} non-overlapping target weeks. The blend missed by {fc["check"]["weekly_mae"]:.0f} orders per week on average in absolute terms. If its largest absolute weekly miss repeated in the same direction for four weeks, demand would span **{fc["check"]["stress_low"]:,.0f}–{fc["check"]["stress_high"]:,.0f} orders**. This is a staffing stress test. The endpoints carry no probability guarantee. These weeks reuse observations from the longer backtest.
+
+{table(fc["weekly"].groupby("model", as_index=False)[["error","absolute_error"]].mean(), {"model":"Model","error":"Mean signed weekly error","absolute_error":"Weekly MAE"})}
 
 ### Residual sensitivity
 

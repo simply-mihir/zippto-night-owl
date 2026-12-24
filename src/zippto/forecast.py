@@ -171,6 +171,20 @@ def block_check(counts, size, seed=173):
     return pd.DataFrame(rows)
 
 
+def weekly_checks(counts, size):
+    """Disjoint target weeks. Each fit sees only observations prior to its cutoff."""
+    rows = []
+    for end in range(14, counts.shape[2] - 6, 7):
+        train = counts[:, :, :end]
+        forecasts = {name: predict(name, train, size, 7).sum() for name in MODELS}
+        forecasts["Equal seasonal and decay"] = (forecasts[MODELS[0]] + forecasts[MODELS[-1]]) / 2
+        actual = counts[:, :, end:end+7].sum()
+        for name, estimate in forecasts.items():
+            rows.append(dict(training=end, model=name, predicted=estimate, actual=actual,
+                             error=estimate-actual, absolute_error=abs(estimate-actual)))
+    return pd.DataFrame(rows)
+
+
 def run(con, users) -> dict:
     counts, size, cities = load(con, users)
     unit = unit_margins(users, cities)
@@ -197,6 +211,12 @@ def run(con, users) -> dict:
     check = dict(low=float(bounds[0]), high=float(bounds[1]), actual=int(counts[:,:,HORIZON:].sum()),
                  seasonal=int(predict(MODELS[0], counts, size, HORIZON).sum()))
     check["ensemble"] = float((check["seasonal"] + predict(MODELS[-1], counts, size, HORIZON).sum())/2)
-    return {"block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    weekly = weekly_checks(counts, size)
+    blend = weekly[weekly.model == "Equal seasonal and decay"]
+    # Stress case: the worst observed weekly miss persists in all four weeks.
+    stress = float(blend.absolute_error.max() * HORIZON / 7)
+    check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
+                 weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
+    return {"weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

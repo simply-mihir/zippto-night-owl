@@ -29,6 +29,10 @@ METRICS = {
     "orders": "Orders", "gmv": "GMV", "net_revenue": "Net revenue", "net_gmv": "Net GMV", "aov": "Average order value",
     "margin_per_order": "Margin per order", "margin_total": "Total margin", "repeat_rate": "Repeat rate",
     "on_time": "On-time", "refund_rate": "Refund rate", "refund_amount": "Refunds", "customers": "Customers",
+    "repeat_volume": "Orders by buyers with 2+ orders (including first)",
+    "repeat_share": "Share of orders by buyers with 2+ orders (including first)",
+    "subsequent": "Orders after each buyer’s first",
+    "subsequent_share": "Share of orders after each buyer’s first",
     "repeat_customers": "Customers with 2 or more orders", "orders_per_customer": "Orders per customer",
     "delivery_minutes": "Average delivery time", "discount_rate": "Discounts as a share of GMV",
 }
@@ -56,6 +60,18 @@ class Result:
     data: pd.DataFrame
     store_cost_included: bool
     sql: str = field(repr=False, default="")
+
+
+def quick_filters(selection):
+    """Decode the same four string keys used by the static summary cube."""
+    city, week, arm, band = selection
+    if (city not in ("All", *CITIES) or arm not in ("All", *GROUPS)
+            or band not in ("All", "Day", "Night", *BANDS)
+            or week not in {"0", *map(str, range(LAUNCH_WEEK, LAST_WEEK + 1))}):
+        raise ValueError("Invalid quick filter")
+    return dict(weeks=(LAUNCH_WEEK, LAST_WEEK) if week == "0" else (int(week), int(week)),
+                cities=[] if city == "All" else [city], group=None if arm == "All" else arm,
+                bands={"All": [], "Night": [NIGHT_BAND], "Day": list(BANDS[1:])}.get(band, [band]))
 
 
 def connect() -> duckdb.DuckDBPyConnection:
@@ -128,6 +144,9 @@ SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        ten_count AS within_ten, discounts AS discount_total, refunded_orders, on_time_count, ten_rate, 100.0 * refunded_orders / orders AS refund_incidence,
        100.0 * (margin - coalesce(store_cost, 0)) / gmv AS margin_pct,
        repeat_rate, on_time, 100.0 * refunds / gmv AS refund_rate, refunds AS refund_amount,
+       orders - customers AS subsequent, 100.0 * (orders - customers) / orders AS subsequent_share,
+       orders - customers + repeat_customers AS repeat_volume,
+       100.0 * (orders - customers + repeat_customers) / orders AS repeat_share,
        repeat_customers, 1.0 * orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
 FROM totals JOIN repeats USING (dim) LEFT JOIN costs USING (dim) ORDER BY dim"""
     if BROWSER:
@@ -179,7 +198,7 @@ def show(metric: str, value: float) -> str:
         return "-"
     if metric in ("discount_total", "gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
-    if metric in ("margin_pct", "ten_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
+    if metric in ("repeat_share", "subsequent_share", "margin_pct", "ten_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"
     if metric == "orders_per_customer":
         return f"{value:.2f}"

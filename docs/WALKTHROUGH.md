@@ -23,3 +23,17 @@ Account age differed by roughly three days. Adjustment for tenure, city and prio
 1. Open Daytime. Classify early night users in the first four launch weeks and measure daytime demand in the next four. The estimated relative change is −0.005 orders per user, with a 95% interval from −0.051 to +0.042. Selection remains possible.
 2. In Forecast, change fee policy and city. At the current fee mix the next 28 nights project 13,847 orders across four cities (80% prediction interval 13,645–14,046). Only one backtest covers 28 nights. The policy model assumes lift decays. The full holdout exceeded the 80% upper bound. Repeating the latest week projects 14,152 next month.
 3. In Ask the data, try “night orders per assigned user”, “net revenue by city”, “percent of night orders by city” and “percent of orders at night by city”. The last two change the denominator. Follow up a metric question with “by week” to refine it. The chat uses fixed rules and saved results.
+
+## Verify the dashboard and bonus work
+
+Select a city, week, group and hour band while Streamlit loads. Open the full dashboard and check the six values. Switch views and return to check that the filters persist. Other views have their own stated scope.
+
+Try these three questions. Each numerator is 8,973 Mumbai night orders.
+
+| Question | Reference orders | Answer |
+| --- | ---: | ---: |
+| What percent of orders were at night in Mumbai? | 53,326 Mumbai | 16.83% |
+| What percent of night orders came from Mumbai? | 29,343 night | 30.58% |
+| What percent of all orders came from Mumbai at night? | 173,726 network | 5.17% |
+
+For unchanged fees, use 13,995 orders for initial planning. Six separate target weeks gave the equal blend 61 orders of mean absolute weekly error. The worst miss repeated over four weeks gives a stress range of 13,392–14,598. The fee model remains useful for policy scenarios, but the actual full holdout exceeded its 80% interval. Reassess weekly.

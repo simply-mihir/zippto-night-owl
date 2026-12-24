@@ -61,3 +61,9 @@ The forecast had highlighted nightly coverage. Repeating the full four-week hold
 Codex checked previously unseen questions against warehouse totals. The earlier parser counted free-delivery buyers (4,542) when asked for their night orders (15,754). It also answered the reverse conditional probability for the share of refunded orders at night (23.90%). The parser now distinguishes the requested unit and reference population. Separate anonymous city-by-arm counts support the 30,842 daytime orders placed by night buyers.
 
 The four-week paired pilot includes full-coverage comparison nights. Its modeled loss at 50% transfer is ₹98,031, even though it improves on keeping all stores open by ₹1,24,980. Presenting eight-week reduced-coverage earnings as the pilot outcome would have understated the budget required.
+
+### Repeat buyers and repeat orders
+
+An audit found the chat returned the buyer count for “How many night orders were placed by repeat customers?” A repeat buyer placed at least two orders within the selection. There are 8,968 night buyers, including 7,687 repeat buyers. Subtract 1,281 one-time buyers from 29,343 orders to get 28,062 orders from repeat buyers. Subtracting all buyers instead gives 20,375 orders after the first. The revised tests independently group delivered orders by customer and city, exercise the browser and SQL paths, and check which population each percentage uses.
+
+Ambiguous refund shares now request a choice between money and affected orders. The rules still have a finite vocabulary. For a new question, check the displayed population and denominator before using the result.

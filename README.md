@@ -90,3 +90,9 @@ The dashboard and the chat share one set of metric definitions, `app/metrics.py`
 The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. A 72 KB aggregate file powers six immediately filterable KPIs during startup. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser reads compressed CSV copies of the same aggregate tables, built by the pipeline, and aggregates them in pandas. The local server uses DuckDB. The test suite checks both engines against each other.
 
 The current release uses aggregates only. Earlier commits in this repository contain the original order-level dashboard extract.
+
+### Reading the bonus results
+
+Quick filters carry over to the full browser dashboard. The chat uses the scope in your question. Try “What share of night orders were from repeat customers?” for orders including first purchases, or “How many repeat night orders?” for purchases after the first. Repeat status is recalculated within each displayed slice. Ask about refunded orders for counts and refund amount for money. Use “of all orders” for a joint share across dimensions.
+
+The [weekly backtests](report/tables/forecast_weekly.csv) use six non-overlapping target weeks. The [forecast notes](report/bonus.md) distinguish the fee scenarios from capacity planning. After a full rebuild, run `python tests/verify_artifacts.py` to compare generated report text, PDF pages, tables and public inputs with the checked-in commit.

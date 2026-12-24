@@ -97,7 +97,19 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
-The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective.
+The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
+
+### Weekly capacity check
+
+Refitting through each cutoff from 14 to 49 nights gives 6 non-overlapping target weeks. The blend missed by 61 orders per week on average in absolute terms. If its largest absolute weekly miss repeated in the same direction for four weeks, demand would span **13,392–14,598 orders**. This is a staffing stress test. The endpoints carry no probability guarantee. These weeks reuse observations from the longer backtest.
+
+| Model | Mean signed weekly error | Weekly MAE |
+| --- | --- | --- |
+| Average of all nights | 156.34 | 156.34 |
+| Average of last 14 nights | 69.58 | 98.92 |
+| Control rate + decaying lift | -49.06 | 74.67 |
+| Equal seasonal and decay | -5.53 | 61.46 |
+| Same night last week | 38.00 | 79.33 |
 
 ### Residual sensitivity
 

@@ -105,6 +105,20 @@ def reset_filters():
 
 
 def dashboard() -> None:
+    if m.BROWSER:
+        # Keep a separate copy because Streamlit drops unrendered widget keys.
+        state = st.session_state
+        handoff = Path(__file__).with_name("selection.json")
+        if "saved_selection" not in state:
+            state.saved_selection = m.quick_filters(["All", "0", "All", "Night"])
+        if not state.get("imported") and handoff.exists():
+            state.saved_selection = m.quick_filters(json.loads(handoff.read_text()))
+            state.update(state.saved_selection)
+            state.imported = True
+        for key, value in state.saved_selection.items():
+            state.setdefault(key, value)
+        if not state.get("imported"):
+            st.button("Apply quick filters", key="quick_import")
     st.button("Reset filters", on_click=reset_filters, key="reset")
     a, b, c, d = st.columns([3, 2, 2, 2])
     weeks = a.select_slider("Weeks", list(range(m.FIRST_WEEK, m.LAST_WEEK + 1)), (m.LAUNCH_WEEK, m.LAST_WEEK),
@@ -112,6 +126,8 @@ def dashboard() -> None:
     cities = b.multiselect("City", m.CITIES, placeholder="All cities", key="cities")
     bands = c.multiselect("Hour band (IST)", m.BANDS, placeholder="All hours", key="bands")
     group = d.selectbox("Experiment group", [None, *m.GROUPS], format_func=lambda g: m.GROUPS.get(g, "Both groups"), key="group")
+    if m.BROWSER:
+        st.session_state.saved_selection = dict(weeks=tuple(weeks), cities=list(cities), bands=list(bands), group=group)
     filters = m.Filters(tuple(cities) or m.CITIES, tuple(bands) or m.BANDS, tuple(weeks), group)
 
     total, cost_included = run(filters)
@@ -313,7 +329,10 @@ def forecast_view():
     check = scalars()["forecast_check"]
     st.caption(f"Staffing benchmark at unchanged fees · {check['seasonal']:,} orders repeating the last week. "
                f"The only full holdout exceeded the model range ({check['actual']:,} vs {check['high']:,.0f} upper bound).")
-    st.caption(f"Equal-weight benchmark · {check['ensemble']:,.0f} orders. The validation panel compares volume errors and weekly residual blocks.")
+    st.caption(f"Unchanged fees · plan for {check['ensemble']:,.0f} orders using an equal blend. "
+               f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
+               f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
+               "The stress range has no assigned probability.")
     with st.expander("Weekly network demand and forecast validation"):
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
         st.markdown((REPORT / "bonus.md").read_text().split("### Backtest")[-1].replace("tables/forecast_validation.csv", "https://github.com/simply-mihir/zippto-night-owl/blob/main/report/tables/forecast_validation.csv"))
@@ -404,7 +423,7 @@ def show_answer(reply: ask.Answer, key: str) -> None:
 def chat() -> None:
     st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
-    st.caption("Ask one metric at a time. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
+    st.caption("Ask one metric at a time. Repeat buyers have 2+ orders in the selected slice. Orders by repeat buyers include their first order. Repeat orders exclude it. For a joint share, say “of all orders”. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
     history = st.session_state.setdefault("chat", [])
     picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")
     typed = st.chat_input("Which city has the lowest AOV at night?", key="question", max_chars=300)
@@ -425,7 +444,8 @@ def chat() -> None:
 
 st.title("Zippto Night Owl")
 st.caption("Public edition · aggregate data only · [Report](https://github.com/simply-mihir/zippto-night-owl/blob/main/report/zippto_report.pdf) · [CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · [Code and SQL](https://github.com/simply-mihir/zippto-night-owl)")
-st.caption("Midnight-to-4 AM delivery: 316,981 delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
+delivered = int(run(m.Filters(weeks=(m.FIRST_WEEK, m.LAST_WEEK)))[0].orders.sum())
+st.caption(f"Midnight-to-4 AM delivery: {delivered:,} delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
 pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
          ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
          ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))

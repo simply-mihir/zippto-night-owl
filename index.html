@@ -22,6 +22,7 @@ body{margin:0}
 #boot strong{display:block;font-size:clamp(18px,3vw,26px);font-variant-numeric:tabular-nums}
 #boot progress{width:100%;accent-color:#175bb0}
 @media(max-width:630px){#boot article{margin:0;padding:16px}#boot form,#boot section{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#boot section div{padding:9px}#boot strong{font-size:17px}}
+.st-key-quick_import{display:none!important}
 </style>
 </head>
 <body>
@@ -39,7 +40,7 @@ body{margin:0}
 <section id="tiles" aria-live="polite"></section>
 <aside id="scope"></aside>
 <p id="loading">Opening Streamlit for drill-downs, chat, forecast and experiments. You can use the filters above while it loads.</p>
-<progress></progress><button hidden id="open">Open full dashboard with default filters</button>
+<progress></progress><button hidden id="open">Open full dashboard with these filters</button>
 <nav><a href="report/zippto_report.pdf">Full report</a><a href="report/cfo_memo.pdf">CFO memo</a><a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers &amp; SQL</a></nav>
 </article>
 </main><div id="root" inert></div>
@@ -48,6 +49,7 @@ const el=id=>document.getElementById(id);
 for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
 const selects=[...el('filters').querySelectorAll('select')];
 let explored=false;
+el('filters').addEventListener('change',()=>{explored=true});
 el('filters').onfocusin=()=>{explored=true};
 fetch('./app/data/quick.json').then(r=>r.json()).then(data=>{
  function refresh(){
@@ -71,20 +73,39 @@ fetch('./app/data/quick.json').then(r=>r.json()).then(data=>{
 </script>
 <script type="module">
 const root = document.getElementById('root');
+let runtime;
 const show=()=>{root.inert=false;el('boot').remove()};
 const observer=new MutationObserver(()=>{
  if(!root.querySelector('[data-testid="stMetric"]'))return;
  observer.disconnect();
  if(!explored){show();return}
- el('loading').textContent='Streamlit is ready. The full view starts with all hours and cities.';
+ el('loading').textContent='Streamlit is ready. Your filters will carry over.';
  document.querySelector('#boot progress').remove();
- el('open').hidden=false;el('open').onclick=show;
+ el('open').hidden=false;
+ el('open').onclick=async()=>{
+   el('open').disabled=true;
+   selects.forEach(s=>s.disabled=true);
+   try {
+     await runtime.writeFile('app/selection.json',JSON.stringify(selects.map(s=>s.value)));
+     const button=root.querySelector('.st-key-quick_import button') ||
+        [...root.querySelectorAll('button')].find(b=>b.textContent.trim()==='Apply quick filters');
+     root.inert=false;
+     if(button) button.click();
+     show();
+   } catch(err) {
+     el('loading').textContent='Could not transfer the selection. Retry or open the full view and select filters manually.';
+     selects.forEach(s=>s.disabled=false);
+     el('open').disabled=false;
+     const skip=document.createElement('button');
+     skip.textContent='Open without transfer';skip.onclick=show;el('open').after(skip);
+   }
+ };
 });
 observer.observe(root,{subtree:true,childList:true});
 try {
  const [{mount},paths]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js'),fetch('./browser-files.json').then(r=>r.json())]);
  const files=Object.fromEntries(paths.map(path=>[path,{url:'./'+path}]));
- mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py',files,requirements:['plotly==6.5.0']},root);
+ runtime=mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py',files,requirements:['plotly==6.5.0']},root);
 } catch(error) {
  el('loading').textContent='Streamlit could not load. The filters and public reports are available above and below.';
  document.querySelector('#boot progress').remove();
