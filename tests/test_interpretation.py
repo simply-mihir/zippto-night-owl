@@ -92,4 +92,92 @@ def test_rolling_horizon(con):
         assert r.actual == con.execute("""SELECT count(*) FROM fct_orders WHERE is_night
             AND week_no BETWEEN ? AND ?""",[9+r.training//7,12+r.training//7]).fetchone()[0]
         assert r.miss == pytest.approx(max(r.low-r.actual,r.actual-r.high,0))
+        assert r.score80 == pytest.approx(r.high-r.low+10*r.miss)
         assert r.blend == pytest.approx((r.seasonal+r.policy)/2)
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("How many orders did Hyderabad receive during week 13 at night?", "614"),
+    ("Show the night AOV for Gurgaon in the last 3 weeks", "469.57"),
+    ("What fraction of day orders in Bengaluru were on time in week 11?", "66.80%"),
+    ("Which city had the smallest average basket size during the day in week 14?", "Bengaluru: ₹571.52"),
+    ("What was the total contribution margin at night in Mumbai in weeks 10 to 13?", "-₹46,932"),
+    ("How many day orders received a refund in Hyderabad in week 15?", "100"),
+    ("How many shoppers were randomized to the treatment group in Gurugram?", "3,729"),
+    ("How many active buyers were in the control arm in Bengaluru?", "6,339"),
+    ("What percentage of assigned users in Mumbai were in the treatment group?", "6,387 / 12,641"),
+    ("How many customers in the control group never ordered at night?", "16,476"),
+    ("What was the night conversion rate for free delivery users in Hyderabad?", "773 / 3,727"),
+    ("How many people were allocated to control across all four cities?", "20,902"),
+    ("How much GMV did day buyers generate at night in Mumbai?", "3,681,140.80"),
+    ("What was the day AOV for night buyers in Hyderabad?", "570.43"),
+    ("How many orders did customers who shopped at night place in Bengaluru?", "20,597"),
+    ("What percent of day orders came from night buyers in Gurugram?", "5,236 / 25,770"),
+    ("How many orders did customers who ordered only at night place?", "4,013"),
+    ("How many night orders did buyers who ordered during the day place in week 14?", "3,145"),
+    ("What percentage of all night orders since launch were placed in Hyderabad during week 12?", "608 / 29,343"),
+    ("What percentage of night orders in Hyderabad were placed in week 12?", "608 / 5,061"),
+    ("What percentage of night orders in week 12 were placed in Hyderabad?", "608 / 3,560"),
+    ("In week 12 what percentage of Hyderabad orders were placed at night?", "608 / 3,822"),
+    ("What percent of all orders since launch were refunded in week 10?", "719 / 173,726"),
+    ("What percent of all day orders since launch were late in week 13?", "5,945 / 144,383"),
+    ("What share of all night orders since launch were refunded in Mumbai?", "440 / 29,343"),
+    ("What fraction of all orders since launch were on time in Bengaluru?", "40,432 / 173,726"),
+    ("What share of all orders since launch came from day buyers at night?", "25,330 / 173,726"),
+    ("What percentage of night orders came from control users in Bengaluru?", "4,731 / 10,070"),
+    ("What share of all refunded orders since launch were placed during week 15 at night?", "165 / 5,677"),
+    ("What share of GMV since launch came from the free delivery group in week 14?", "6,151,685.07 / 97,003,805.44"),
+    ("Which week had the smallest share of day orders refunded?", "Week 16: 2.82%"),
+    ("Which city had the highest share of its orders delivered late?", "Gurugram: 31.48%"),
+    ("What percentage of customers with a night order placed another night order?", "85.72%"),
+    ("How many night orders were delivered in under 10 minutes?", "5,769"),
+    ("What is the average order value of buyers who never placed a night order?", "575.46"),
+    ("How many orders were placed in week 11 excluding the control group?", "11,162"),
+    ("What fraction of all day orders since launch were delivered late in Hyderabad?", "8,490 / 144,383"),
+    ("What fraction of all night orders since launch were on time in Gurugram?", "4,187 / 29,343"),
+    ("What percentage of all night orders since launch were discounted in Mumbai?", "1,613 / 29,343"),
+    ("What share of all orders since launch were placed by night buyers in Bengaluru?", "20,597 / 173,726"),
+    ("What share of night orders were delivered within 10 minutes in the control group?", "28.60%"),
+    ("How many customers in the free delivery group placed at least one day order?", "18,265"),
+    ("What percent of orders with a refund were night orders?", "1,357 / 5,677"),
+    ("What percentage of night orders did buyers with at least two night orders place?", "95.63%"),
+    ("How many buyers made both a day order and a night order in Mumbai?", "2,370"),
+    ("How many buyers were in the treatment group in week 15?", "7,884"),
+    ("Which city had the worst percentage of late orders?", "Gurugram: 31.48%"),
+    ("What fraction of night orders came from night buyers?", "29,343 / 29,343"),
+])
+def test_previous_audit(engines,monkeypatch,question,expected):
+    for web, db in enumerate(engines):
+        monkeypatch.setattr(m,"BROWSER",bool(web))
+        result = ask.answer(db,question)
+        assert result.understood and expected in result.text, result.text
+
+
+@pytest.mark.parametrize("city",m.CITIES)
+@pytest.mark.parametrize("period",["day","night"])
+@pytest.mark.parametrize("outcome,condition",[
+    ("refunded","refund_amount>0"), ("delivered late","NOT is_on_time"),
+    ("on time","is_on_time"), ("discounted","discount>0"),
+    ("delivered in under 10 minutes","delivered_minutes<10"),
+    ("delivered within 10 minutes","delivered_minutes<=10"),
+])
+def test_local_and_network_base(con,engines,monkeypatch,city,period,outcome,condition):
+    affected,local,network = con.execute(f"""SELECT countif(city=? AND {condition}),
+        countif(city=?),count(*) FROM fct_orders WHERE is_post_launch AND is_night=?""",
+        [city,city,period=="night"]).fetchone()
+    for web, db in enumerate(engines):
+        monkeypatch.setattr(m,"BROWSER",bool(web))
+        for question,den in [
+            (f"What share of all {period} orders were {outcome} in {city}?",network),
+            (f"What share of {period} orders in {city} were {outcome}?",local),
+        ]:
+            reply = ask.answer(db,question)
+            assert reply.understood and f"{affected:,} / {den:,}" in reply.text, reply.text
+            assert f"{affected/den:.2%}" in reply.text
+
+
+def test_trailing_week_shows_both_readings(engines):
+    r = ask.answer(engines[0],"What percentage of day orders with a refund came from Bengaluru in week 10?")
+    assert "187 / 4,320" in r.text and "187 / 537" in r.text
+    r = ask.answer(engines[0],"What percentage of day orders with a refund in week 10 came from Bengaluru?")
+    assert "187 / 537" in r.text and "187 / 4,320" not in r.text

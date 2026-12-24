@@ -100,3 +100,9 @@ The [query planner](app/interpret.py) separates the buyer cohort, order filters,
 The [four-week checks](report/tables/forecast_rolling.csv) use 14, 21 and 28 training nights and predict the next 28. The windows overlap and cannot establish calibration. The [weekly backtests](report/tables/forecast_weekly.csv) use six non-overlapping target weeks. The [forecast notes](report/bonus.md) distinguish the fee scenarios from capacity planning. After a full rebuild, run `python tests/verify_artifacts.py` to compare generated report text, PDF pages, tables and public inputs with the checked-in commit.
 
 Before publishing changed browser files, run `python -m zippto.release` and commit both generated files (index.html and browser-text.json) alongside them. The page versions its data and scripts together so returning visitors pick up changes.
+
+### Checking chat answers
+
+The opening view includes example answers and a four-week forecast while Streamlit loads. In **Ask the data**, specify the reference population after “of”. For example, 440 refunded night orders in Mumbai represent 1.50% of all night orders and 4.90% of Mumbai night orders. The [walkthrough](docs/WALKTHROUGH.md) illustrates how the two scopes differ.
+
+The [question replay](tests/test_holdout.py) checks 144 questions against independent SQL in both dashboard engines after the raw archive is loaded. See the [AI log](docs/AI_LOG.md) for first-pass failures and limitations. The forecast now reports an 80% interval score alongside coverage so wider ranges incur a penalty.

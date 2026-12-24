@@ -101,13 +101,15 @@ The equal-weight seasonal and decay benchmark projects 13,995 orders at unchange
 
 ### Four-week sensitivity to the training cutoff
 
-Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered 2 of 3 windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. Refit each week and log forecasts before observing new demand.
+Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered 2 of 3 windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. The mean 80% interval score was **908.5 orders**. Each score adds the interval width to ten times the miss. Lower is better, so widening an interval has a cost.
 
-| Training nights | Actual | Seasonal | Policy | Blend | Blend minus actual | Policy low | Policy high | Miss |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 14 | 14,526 | 15,064 | 14,248 | 14,656 | 129.84 | 13,825 | 14,720 | 0.00 |
-| 21 | 14,302 | 15,164 | 14,225 | 14,695 | 392.51 | 13,951 | 14,542 | 0.00 |
-| 28 | 14,280 | 14,240 | 13,958 | 14,099 | -180.77 | 13,688 | 14,208 | 71.90 |
+Log the forecast, fee mix and store footprint before each weekly refit. After 28 nights compare signed error, absolute error and interval score against the archived predictions. Review disjoint windows separately and flag policy changes before updating staffing assumptions.
+
+| Training nights | Actual | Seasonal | Policy | Blend | Blend minus actual | Policy low | Policy high | Miss | Score |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 14 | 14,526 | 15,064 | 14,248 | 14,656 | 129.84 | 13,825 | 14,720 | 0.00 | 895.30 |
+| 21 | 14,302 | 15,164 | 14,225 | 14,695 | 392.51 | 13,951 | 14,542 | 0.00 | 591.10 |
+| 28 | 14,280 | 14,240 | 13,958 | 14,099 | -180.77 | 13,688 | 14,208 | 71.90 | 1,239 |
 
 ### Weekly capacity check
 

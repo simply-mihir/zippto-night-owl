@@ -336,9 +336,11 @@ The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:
 
 ### Four-week sensitivity to the training cutoff
 
-Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered {fc["check"]["covered"]} of {fc["check"]["origins"]} windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. Refit each week and log forecasts before observing new demand.
+Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered {fc["check"]["covered"]} of {fc["check"]["origins"]} windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. The mean 80% interval score was **{fc["check"]["score80"]:.1f} orders**. Each score adds the interval width to ten times the miss. Lower is better, so widening an interval has a cost.
 
-{table(fc["rolling"], {"training":"Training nights", "actual":"Actual", "seasonal":"Seasonal", "policy":"Policy", "blend":"Blend", "blend_error":"Blend minus actual", "low":"Policy low","high":"Policy high","miss":"Miss"})}
+Log the forecast, fee mix and store footprint before each weekly refit. After 28 nights compare signed error, absolute error and interval score against the archived predictions. Review disjoint windows separately and flag policy changes before updating staffing assumptions.
+
+{table(fc["rolling"], {"training":"Training nights", "actual":"Actual", "seasonal":"Seasonal", "policy":"Policy", "blend":"Blend", "blend_error":"Blend minus actual", "low":"Policy low","high":"Policy high","miss":"Miss","score80":"Score"})}
 
 ### Weekly capacity check
 

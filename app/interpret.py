@@ -30,17 +30,107 @@ class Plan:
         return frame.head(self.limit) if self.limit else frame
 
 
-def share_plan(metric, reference, filters, by, axes, rank, limit, day_base=False):
-    """Project only numerator-specific constraints out of the reference query."""
-    base = replace(filters,
-        weeks=(m.LAUNCH_WEEK, m.LAST_WEEK) if "week" in axes else filters.weeks,
-        bands=(m.BANDS[1:] if day_base else m.BANDS) if "band" in axes else filters.bands,
-        cities=m.CITIES if "city" in axes else filters.cities,
-        group=None if "group" in axes else filters.group)
-    return Plan(metric, Population(filters), Population(base) if axes else None, reference, by, rank, limit)
+WINDOW = (m.LAUNCH_WEEK, m.LAST_WEEK)
 
 
-def week_is_slice(text, selected, by):
+@dataclass(frozen=True)
+class Intent:
+    """Resolve the unit and the reference population before removing metric words."""
+    unit: str | None
+    subset: str | None
+    denominator: str
+
+    @classmethod
+    def read(cls, text):
+        head = re.search(r"(?:how many|count of|number of) (?:[a-z-]+ )*?(orders?|deliveries|users?|buyers?|customers?)\b", text)
+        unit = None if not head else ("orders" if head[1].startswith(("order","deliver")) else "customers")
+        part = re.search(r"percent of (.+?) (?:were|are|is|was|came|come|occurred|happened|did)\b", text)
+        # A fragment such as "share of refunded orders by city" has
+        # no linking verb. Only a modifier before the head noun belongs
+        # to its reference set. Trailing outcomes describe incidence.
+        fragment = re.search(r"percent of (.+?\borders?)\b", text)
+        noun = re.search(r"percent of (.*?)(?: (?:in|from|at|by) |$)",text)
+        base = part[1] if part else fragment[1] if fragment else noun[1] if noun else ""
+        subset = None
+        if re.search(r"\borders?\b", base):
+            if "refunded" in base:
+                subset = "refunded_orders"
+            elif re.search("on[- ]time",base):
+                subset = "on_time_count"
+            elif re.search(r"\blate (?:night |day )?orders?\b",base):
+                subset = "late_count"
+            elif "discounted" in base:
+                subset = "discounted_count"
+            elif "within 15 minutes" in base:
+                subset = "fifteen_count"
+            elif "under 10 minutes" in base:
+                subset = "under_ten"
+            elif "within 10 minutes" in base:
+                subset = "within_ten"
+        return cls(unit, subset, base)
+
+
+@dataclass(frozen=True)
+class Scope:
+    """Only constraints outside the reference phrase can narrow the numerator."""
+    text: str
+    whole: str
+    filters: m.Filters
+    split: str | None
+    city_pattern: str
+
+    def project(self, *, incidence=False, cohort=False, day_base=False):
+        f = self.filters
+        prefix = self.text.partition("percent of ")[0]
+        fixed = prefix + " " + self.whole
+        joint = bool(re.search(r"\b(?:all|total)\b", self.whole))
+        active = {
+            "band": (f.bands != m.BANDS, r"\b(?:night|day|morning|afternoon|evening)\b"),
+            "city": (f.cities != m.CITIES, self.city_pattern),
+            "group": (bool(f.group), r"\b(?:free|control)\b"),
+        }
+        axes = [key for key,(used,pattern) in active.items() if used and not re.search(pattern, fixed)]
+        if not joint:
+            # Local incidence and qualified buyer shares inherit the location and arm.
+            if incidence:
+                axes = []
+            elif cohort:
+                axes = [x for x in axes if x == "band"]
+            elif axes in (["band","city"],["band","group"]) and re.search(
+                    r"\b(?:at|during) (?:the )?(?:night|day) (?:in|for) ", self.text):
+                axes = ["band"]
+            elif axes == ["city","group"] and re.search(r"\bfrom (?:the )?(?:control|free delivery)(?: group)? in ", self.text):
+                axes = ["group"]
+            if len(axes)>1:
+                raise ValueError("Say ‘of all orders’ for a joint share, or put the reference city or group before ‘were’.")
+        if week_is_slice(self.text, f.weeks, self.split, distribution=bool(axes) and not cohort):
+            axes.append("week")
+        if day_base and "day" in self.whole and "band" not in axes:
+            axes.append("band")
+        if self.split in axes or (self.split in ("period","hour_band") and "band" in axes):
+            raise ValueError("Select a different breakdown from the slice being measured.")
+        base = replace(f, weeks=WINDOW if "week" in axes else f.weeks,
+            bands=(m.BANDS[1:] if day_base else m.BANDS) if "band" in axes else f.bands,
+            cities=m.CITIES if "city" in axes else f.cities,
+            group=None if "group" in axes else f.group)
+        return Population(base,"all"), tuple(axes)
+
+    def compile(self, metric, share, ratio, rank, limit, day_base=False):
+        denominator = reference = None
+        axes = ()
+        if share or ratio:
+            base, axes = self.project(incidence=bool(ratio), day_base=day_base)
+            if axes:
+                denominator = base
+                metric, reference = ratio or (metric, metric)
+            elif share:
+                if not self.split:
+                    raise ValueError("Specify the part of the total, for example ‘percent of orders at night’.")
+                reference = metric
+        return Plan(metric, Population(self.filters), denominator, reference, self.split, rank, limit), axes
+
+
+def week_is_slice(text, selected, by, *, distribution=False):
     """Distinguish 'of orders in week X' from 'of all orders ... in week X'."""
     if selected == (m.LAUNCH_WEEK, m.LAST_WEEK) or by == "week":
         return False
@@ -55,6 +145,10 @@ def week_is_slice(text, selected, by):
     before = tail[:pos.start()]
     link = re.search(r"\b(were|was|are|is|occurred|happened|came|come|placed|made|did)\b", before)
     if link:
+        # A trailing week and a destination in the predicate jointly
+        # identify a slice. Keep weeks before the verb in the reference.
+        if distribution:
+            return True
         return bool(re.search(r"\b(?:since launch|all|total)\b", before[:link.start()])) or not re.search(
             r"\b(?:at night|day|night|refunded|on[- ]time|from|delivery|control|by|in [a-z]+ in)\b", before[link.end():])
     return bool(re.search(r"\b(?:since launch|all)\b", before)) and not before.strip().endswith("orders placed in")
@@ -67,14 +161,39 @@ COHORT = (rf"\b(?:(night|day|repeat) {PEOPLE}|{PEOPLE} (?:who|that|with) "
           rf"{PEOPLE} (?:who|that) (?:(?:have|had) )?(?:ordered|bought|shopped|(?:made|placed) (?:an? |at least one )?orders?) (?:at|during|in) (?:the )?(night|day))\b")
 
 
-def population_plan(text, cities, group, weeks, split, original):
+def population_plan(text, cities, group, weeks, split, original, city_pattern, intent):
     """Parse closed-world populations before falling back to the order grammar."""
     filters = m.Filters(cities=tuple(cities) or m.CITIES, group=group, weeks=weeks)
     clean = " ".join(text.replace("|", " ").split())
+    if len(cities)>1:
+        if re.search(COHORT, clean) or "assigned" in clean:
+            raise ValueError("Choose one city or ask for a breakdown by city.")
+        return None
+    simple = re.sub(r"\b(?:since launch|in|for|the|group|to|by|across)\b", "", clean)
+    simple = " ".join(simple.split())
+    both = rf"(?:how many|number of) {PEOPLE} (?:made|placed|ordered) (?:orders? )?(?:at |during )?(?:both )?(?:a )?(night|day)(?: orders?)? and (?:a )?(night|day)(?: orders?)?"
+    pair = re.fullmatch(both,simple)
+    conversion = re.fullmatch(rf"(?:what (?:is |was )?)?night conversion(?: rate)?(?: assigned)?(?: {PEOPLE})?",simple)
+    never = re.fullmatch(rf"(?:how many|number of) (?:assigned )?{PEOPLE} (?:never|did not) (?:order(?:ed)? at night|(?:place|placed|make|made) a night order)",simple)
+    converted = re.fullmatch(rf"(?:what )?percent of (?:all )?(assigned |active )?{PEOPLE} (?:made|placed|had|ordered) (?:an? night orders?|night orders?|at night)",simple)
+    if (pair and pair[1]!=pair[2]) or never or converted or (conversion and (cities or group or split=="city")):
+        if weeks != WINDOW or split not in (None,"city","group"):
+            raise ValueError("Assignment and buyer overlap cover weeks 9–16 together.")
+        if pair:
+            return Plan("both",Population(filters,"both"),split=split)
+        if never:
+            return Plan("assigned",Population(filters,"never"),split=split)
+        kind = "assigned"
+        if converted and converted[1] != "assigned ":
+            kind = "active" if converted[1] or "buyers" in simple else "dual"
+        return Plan("assigned",Population(filters,"night"),Population(filters,kind),"assigned",split)
     if re.search(r"\b(?:assigned|experiment|control|group|free delivery|treatment)\b", clean) or group or split=="group":
         clean = re.sub(r"^what (?:is|was) the number of ", "number of ", clean)
-        if group and not split and re.fullmatch(r"(?:what )?percent of (?:all )?(?:assigned )?(?:users|customers) (?:were|are)(?: assigned)?(?: to| in)?(?: the)?(?: group)?", clean):
-            return Plan("assigned", Population(filters, "assigned"), Population(filters.without_group(),"assigned"),"assigned")
+        if group and not split and re.fullmatch(r"(?:what )?percent of (?:all )?(?:assigned )?(?:users|customers) (?:were|are)(?: assigned)?", simple):
+            base, _ = Scope(original,intent.denominator,filters,split,city_pattern).project()
+            if base.filters.group:
+                raise ValueError("Name the experiment group after ‘were assigned to’.")
+            return Plan("assigned", Population(filters, "assigned"), Population(base.filters,"assigned"),"assigned")
         assignment = re.fullmatch(
             rf"(?:(?:what (?:is|was) the |show |how many |number of |count of |total )?)(?:assigned |randomized |randomised )?{PEOPLE}"
             r"(?: (?:were|are|assigned|randomized|randomised|there|to|in|the|each|experiment|group|arm|for|since launch|by|overall))*", clean)
@@ -88,7 +207,9 @@ def population_plan(text, cities, group, weeks, split, original):
         return Plan("both", Population(filters,"both"), split=split)
     if not re.search(r"\b(?:orders|gmv|sales|aov|average order value|revenue)\b", clean):
         return None
-    match = re.search(COHORT, clean)
+    clean = re.sub(PEOPLE+r" who (?:ordered|shopped) only (?:at|during) (?:the )?(night|day)\b",r"only-\1 buyers",clean)
+    clean = re.sub(PEOPLE+r" who never (?:placed|made|had) a (night|day) order\b",r"no-\1 buyers",clean)
+    match = re.search(r"\b((?:only|no)-(?:night|day)) buyers\b|"+COHORT, clean)
     if not match:
         if re.search(r"\borders\b.*\b"+PEOPLE+r" (?:who|that|with) ", clean) and not re.search(r"\brepeat\b", clean):
             raise ValueError("Please specify a supported cohort, such as night buyers or day buyers.")
@@ -103,7 +224,7 @@ def population_plan(text, cities, group, weeks, split, original):
         return None
     if split not in (None, "city", "week", "group"):
         raise ValueError("Buyer cohorts support city, week or experiment group breakdowns.")
-    if re.search(PEOPLE+r" (?:who|that|with) .*?(?:in|during|last) (?:the )?weeks?(?: \d+)?\b", original):
+    if re.search(PEOPLE+r" (?:who|that|with) (?:(?!\b(?:place|make|generate|contribute)\b).)*?(?:in|during|last) (?:the )?weeks?(?: \d+)?\b", original):
         raise ValueError("Buyer membership is measured over weeks 9–16. Put the week on the orders, e.g. ‘week 16 GMV from night buyers’.")
     if weeks[0] < m.LAUNCH_WEEK:
         raise ValueError("Buyer cohorts cover launch weeks only.")
@@ -124,16 +245,13 @@ def population_plan(text, cities, group, weeks, split, original):
         raise ValueError("I can measure orders, AOV or GMV for a single buyer cohort. Specify the order period separately.")
     bands = m.BANDS[:1] if "night" in words.split() else m.BANDS[1:] if "day" in words.split() else m.BANDS
     selected = replace(filters,bands=bands)
-    reference = selected
-    if percent and week_is_slice(original, weeks, split):
-        reference = replace(reference, weeks=(m.LAUNCH_WEEK,m.LAST_WEEK))
-    if percent and re.search(r"percent of (?:all |total )(?:orders|gmv|sales)(?: since launch)? (?:came|were|did|was|are|is) ", original):
-        reference = replace(reference, cities=m.CITIES, group=None, bands=m.BANDS)
-    base = Population(reference, "all") if percent else None
+    base = None
+    if percent:
+        base, _ = Scope(original,intent.denominator,selected,split,city_pattern).project(cohort=True)
     return Plan(metric, Population(selected, cohort), base, metric if percent else None, split)
 
 
-def evaluate(plan, saved):
+def evaluate(plan, saved, con):
     """Evaluate only published aggregate cells. No user-provided SQL is executed."""
     f = plan.numerator.filters
     source = "day_orders_cohorts" if plan.metric in ("assigned","both") else "day_orders_segments"
@@ -143,7 +261,13 @@ def evaluate(plan, saved):
         rows = raw[raw.city.isin(scope.cities)]
         if scope.group:
             rows = rows[rows.experiment_group.eq(scope.group)]
+        if plan.metric=="assigned" and pop.buyers in ("never","night"):
+            rows = rows[rows.night_buyer.eq(pop.buyers=="night")]
         if plan.metric not in ("assigned","both"):
+            excluded = {"only-night":"day","only-day":"night","no-night":"night","no-day":"day"}.get(pop.buyers)
+            if excluded:
+                return pd.concat([select(replace(pop,buyers="all")),
+                    select(replace(pop,buyers=excluded)).assign(orders=lambda x:-x.orders,gmv=lambda x:-x.gmv)])
             rows = rows[rows.week_no.between(*scope.weeks) & rows.cohort.eq(pop.buyers)]
             if scope.bands != m.BANDS:
                 rows = rows[rows.is_night.eq(scope.bands == m.BANDS[:1])]
@@ -154,7 +278,8 @@ def evaluate(plan, saved):
     if plan.metric == "both":
         title = "Buyers active in both periods, weeks 9–16"
     elif plan.metric == "assigned":
-        title = "Assigned users including non-buyers"
+        title = {"never":"Assigned users with no night order", "night":"Night conversion"}.get(
+            plan.numerator.buyers, "Assigned users including non-buyers")
     else:
         band = "all hours"
         if f.bands != m.BANDS:
@@ -166,8 +291,23 @@ def evaluate(plan, saved):
         label += f" · buyers qualified over weeks {first}–{last}"
     if plan.denominator:
         ref = plan.denominator.filters
+        if plan.metric=="assigned":
+            label += " · active buyers" if plan.denominator.buyers=="active" else " · assigned users including non-buyers"
+        else:
+            label += " · base hours: " + ("all" if ref.bands==m.BANDS else "night" if ref.bands==m.BANDS[:1] else "day")
         label += f" · denominator: {m.GROUPS.get(ref.group,'both arms')}, {', '.join(ref.cities) if ref.cities != m.CITIES else 'all cities'}, weeks {ref.weeks[0]}–{ref.weeks[1]}"
     dim = {"week":"week_no","group":"experiment_group","city":"city"}.get(plan.split)
+    if plan.denominator and plan.denominator.buyers=="dual" and not dim:
+        active = int(m.query(con,f).data.customers.iloc[0])
+        n, assigned = int(data.assigned.sum()), int(total.assigned.sum())
+        return (f"**{n/assigned:.2%}** of assigned users ({n:,} / {assigned:,}) and "
+                f"**{n/active:.2%}** of active buyers ({n:,} / {active:,}) ordered at night · {label}. "
+                "Sources: day_orders_cohorts.csv and order metrics."), None
+    if plan.denominator and plan.denominator.buyers=="active":
+        total = m.query(con,f,plan.split).data.rename(columns={"customers":"assigned","dim":dim or "total"})
+        if plan.split=="group":
+            total[dim] = total[dim].map({v:k for k,v in m.GROUPS.items()})
+        label += " · active total from order metrics"
     rows = []
     detail = ""
     for key, part in (data.groupby(dim) if dim else [(None,data)]):
@@ -179,8 +319,9 @@ def evaluate(plan, saved):
             row[title] = value
             display = f"{value:,}"
             if plan.denominator:
-                den = int(total.assigned.sum())
+                den = int((total[total[dim].eq(key)] if dim else total).assigned.sum())
                 display = f"{value/den:.2%}"
+                row.update({title:display,"Numerator":value,"Denominator":den})
                 detail = f" ({value:,} / {den:,})"
         else:
             selected = part

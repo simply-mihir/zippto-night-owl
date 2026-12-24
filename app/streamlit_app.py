@@ -428,6 +428,8 @@ def chat() -> None:
         st.markdown("""
 - **Experiment group size** includes everyone assigned. Ask for *active buyers* to count purchasers.
 - **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
+- **Shares** use the population after “of”. Compare “What share of all night orders were refunded in Mumbai?” with “What share of night orders in Mumbai were refunded?” The first uses the network total and the second uses Mumbai.
+- **Delivery speed** distinguishes *under 10 minutes* from *within 10 minutes*. Only the latter includes deliveries at exactly 10 minutes.
 - **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
 - **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities.
 """)

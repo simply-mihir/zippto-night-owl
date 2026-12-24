@@ -50,3 +50,11 @@ For unchanged fees, use 13,995 orders for initial planning. Six separate target 
 | Which city had the lowest share of orders at night? | Hyderabad, 16.52% |
 
 The app displays the chosen population. Ask about a single measure. For cohort questions, weeks restrict purchases while buyer membership stays fixed across the launch period. The experiment tests the delivery fee. It cannot establish the effect of opening at night.
+
+## Demonstrate the denominator
+
+1. Ask “What share of all night orders were refunded in Mumbai?” The chat shows 440 of 29,343, or 1.50%.
+2. Ask “What share of night orders in Mumbai were refunded?” The same 440 orders represent 4.90% of 8,973.
+3. Ask “What percent of orders with a refund were night orders?” The base now contains 5,677 refunded orders. Of those, 1,357 were night orders, or 23.90%.
+
+For shares with a week and a city, put the week before “were” to fix the week in the denominator. Read both percentages if the app shows two interpretations. Under 10 minutes excludes delivery at minute 10. Within 10 minutes includes it.

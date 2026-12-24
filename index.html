@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/quick.json?release=3cf6ddfaf804f647" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/quick.json?release=6505d1c0c820c7ec" as="fetch" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
 <style>
@@ -48,17 +48,22 @@ body{margin:0}
 <details id="weekly"><summary>Compare launch weeks and select a week</summary>
 <table><thead><tr><th>Week</th><th>Orders</th><th>GMV (₹)</th><th>AOV (₹)</th><th>Margin / order (₹)</th><th>Repeat</th><th>On time</th></tr></thead><tbody id="rows"></tbody></table>
 </details>
+<details id="preview"><summary>Explore chat examples and the four-week forecast</summary>
+<aside>These examples use the scope in each question. Type your own question in Ask the data when Streamlit opens.</aside>
+<div id="examples"><details><summary>What share of all night orders were refunded in Mumbai?</summary><p>1.50% (440 / 29,343)</p></details><details><summary>What share of night orders in Mumbai were refunded?</summary><p>4.90%</p></details><details><summary>How many day orders did night buyers place?</summary><p>30,842 · Orders for night buyers · all cities · both arms · day · order weeks 9–16 · buyers qualified over weeks 9–16. Source: day_orders_segments.csv.</p></details><details><summary>Forecast night orders for the next 4 weeks</summary><p>At the current fee mix, expect 13,847 orders across four cities (80% range 13,650–14,046). Night orders forecast for 23 November to 20 December 2026, with 80% ranges. Margin is after store cost with all 16 night stores open, and before refunds.</p></details></div>
+</details>
 <p id="loading">Opening Streamlit for drill-downs, chat, forecast and experiments. You can use the filters above while it loads.</p>
 <progress></progress><button hidden id="open">Open full dashboard with these filters</button>
 <nav><a href="report/zippto_report.pdf">Full report</a><a href="report/cfo_memo.pdf">CFO memo</a><a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers &amp; SQL</a></nav>
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=3cf6ddfaf804f647';
+const asset=path=>'./'+path+'?release=6505d1c0c820c7ec';
 const el=id=>document.getElementById(id);
 for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
 const selects=[...el('filters').querySelectorAll('select')];
 let explored=false;
+el('preview').ontoggle=()=>{explored=true};
 el('weekly').ontoggle=()=>{explored=true};
 el('filters').addEventListener('change',()=>{explored=true});
 el('filters').onfocusin=()=>{explored=true};
@@ -116,10 +121,12 @@ const observer=new MutationObserver(()=>{
      const button=root.querySelector('.st-key-quick_import button') ||
         [...root.querySelectorAll('button')].find(b=>b.textContent.trim()==='Apply quick filters');
      root.inert=false;
-     if(button) button.click();
+     if(!button) throw new Error('Missing filter transfer control');
+     button.click();
      show();
    } catch(err) {
      el('loading').textContent='Could not transfer the selection. Retry or open the full view and select filters manually.';
+     root.inert=true;
      selects.forEach(s=>s.disabled=false);
      el('open').disabled=false;
      const skip=document.createElement('button');

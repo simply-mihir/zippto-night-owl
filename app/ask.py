@@ -4,6 +4,7 @@ Rule-based on purpose: no API key, no cost, and the same question always gives t
 Every word must be used, or be on a short list of words that cannot change the answer. Words that do change it
 (percent, total, average, per, how many) pick a different calculation or cause a refusal. They are never skipped.
 """
+from copy import copy
 import json
 import re
 from dataclasses import dataclass, replace
@@ -15,7 +16,8 @@ import metrics as m
 import interpret as ip
 
 TABLES = Path(__file__).resolve().parents[1] / "report" / "tables"
-EXAMPLES = ("How many users were in the control group?", "What is the AOV for night buyers?",
+EXAMPLES = ("What share of all night orders were refunded in Mumbai?", "What share of night orders in Mumbai were refunded?",
+            "How many users were in the control group?", "What is the AOV for night buyers?",
             "Which city had the lowest share of orders at night?", "What share of orders since launch were placed at night in week 16?",
             "What percent of orders are at night?", "What share of refunded orders were at night?", "How many day orders did night buyers place?", "Which city has the worst night margin per order?", "Compare AOV for night and day",
             "Night orders by week in Mumbai", "Did free delivery work?", "How many night stores should we run?",
@@ -23,6 +25,15 @@ EXAMPLES = ("How many users were in the control group?", "What is the AOV for ni
 
 # Rewrites run first, so one meaning has one wording below.
 REWRITES = [
+    (r"\bacross all (?:four |4 )?cities\b", ""),
+    (r"\ballocated\b","assigned"),
+    (r"\b(?:under|less than|fewer than) (?:ten|10) (?:minutes?|mins?)\b","under 10 minutes"),
+    (r"\borders (?:with|(?:that|which) (?:had|have|received)) (?:a )?refund\b","refunded orders"),
+    (r"\borders with (?:a )?discount\b","discounted orders"),
+    (r"\b(?:customers|users|buyers) with a (night|day) order (?:placed|made) another \1 order\b", r"\1 repeat customers"),
+    (r"\b(night|day) orders did (?:buyers|users|customers) with at least (?:2|two) \1 orders place\b",r"\1 orders from repeat buyers"),
+    (r"\bexcluding (?:the )?control(?: group)?\b","free delivery group"),
+    (r"\bexcluding (?:the )?(?:treatment|free delivery)(?: group)?\b","control group"),
     (r"\bhow many orders did (?:customers|users|buyers) place on average\b", "orders per customer"),
     (r"\b(?:at least one|at least 1) (night|day) order\b", r"a \1 order"),
     (r"\b(?:shoppers|individuals)\b", "customers"),
@@ -64,6 +75,7 @@ REWRITES = [
     (r"\bon[- ]time performance\b", "on-time"), (r"\bthe 4 cities\b|\bfour cities\b|\ball cities\b", "by city"),
 ]
 METRIC_WORDS = [
+    ("under_rate", r"under 10 minutes"),
     ("late_rate", r"late(?! evenings?)(?: delivery)?(?: rate)?"),
     ("discounted_rate", r"discounted"),
     ("fifteen_rate", r"within 15 minutes"),
@@ -103,13 +115,13 @@ DIMENSION_WORDS = [
 # Words that cannot change which number is being asked for.
 FILLER = set("""a an the is are was were be been do does did of for in at on to from and with during me us we our i it its this that
 show give tell what whats which who how much many please have has had there since launch all any overall placed ordered place delivered made make
-get compare comparison versus vs between each you can find list zippto rank ranked by data performance company business
+get receive compare comparison versus vs between each you can find list zippto rank ranked by data performance company business
 come comes came coming""".split())
 RANK_WORDS = {"high": r"highest|most|top|biggest|largest", "low": r"lowest|least|bottom|smallest|fewest", "best": r"best", "worst": r"worst|negative"}
 COMPARE_WORDS = r"higher|lower|better|worse|more|less|bigger|smaller|faster|slower"
 LOW_IS_GOOD = {"late_rate", "late_count", "refund_incidence", "refund_rate", "refund_amount", "delivery_minutes", "discount_rate"}
-CAN_BE_SHARED = {"late_count","discounted_count","fifteen_count","refunded_orders","on_time_count","within_ten","discount_total","orders", "gmv", "net_revenue", "net_gmv", "refund_amount"}  # parts of these add up to the whole
-RATES = {"late_rate", "discounted_rate", "fifteen_rate", "discount_per_order", "repeat_share", "subsequent_share", "refund_incidence", "ten_rate", "margin_pct", "aov", "margin_per_order", "on_time", "refund_rate", "repeat_rate", "orders_per_customer", "delivery_minutes", "discount_rate"}
+CAN_BE_SHARED = {"under_ten","late_count","discounted_count","fifteen_count","refunded_orders","on_time_count","within_ten","discount_total","orders", "gmv", "net_revenue", "net_gmv", "refund_amount"}  # parts of these add up to the whole
+RATES = {"under_rate", "late_rate", "discounted_rate", "fifteen_rate", "discount_per_order", "repeat_share", "subsequent_share", "refund_incidence", "ten_rate", "margin_pct", "aov", "margin_per_order", "on_time", "refund_rate", "repeat_rate", "orders_per_customer", "delivery_minutes", "discount_rate"}
 
 
 @dataclass
@@ -281,8 +293,9 @@ def _share(con, plan: ip.Plan) -> Answer:
     return Answer(f"**{100*a/b:.2f}%** ({a:{fmt}} / {b:{fmt}})", sql=sql)
 
 
-COUNTS = {"late_count", "discounted_count", "fifteen_count", "repeat_volume", "subsequent", "orders","customers","repeat_customers","refunded_orders","on_time_count","within_ten"}
+COUNTS = {"under_ten", "late_count", "discounted_count", "fifteen_count", "repeat_volume", "subsequent", "orders","customers","repeat_customers","refunded_orders","on_time_count","within_ten"}
 RATIOS = {
+    "under_rate": ("under_ten","orders"),
     "late_rate": ("late_count","orders"), "discounted_rate": ("discounted_count","orders"),
     "fifteen_rate": ("fifteen_count","orders"),
     "repeat_share": ("repeat_volume", "orders"), "subsequent_share": ("subsequent", "orders"),
@@ -293,85 +306,9 @@ RATIOS = {
 }
 
 
-@dataclass(frozen=True)
-class Intent:
-    """Resolve the unit and the reference population before removing metric words."""
-    unit: str | None
-    subset: str | None
-    denominator: str
-
-    @classmethod
-    def read(cls, text):
-        head = re.search(r"(?:how many|count of|number of) (?:[a-z-]+ )*?(orders?|deliveries|users?|buyers?|customers?)\b", text)
-        unit = None if not head else ("orders" if head[1].startswith(("order","deliver")) else "customers")
-        part = re.search(r"percent of (.+?) (?:were|are|is|was|came|come|occurred|happened)\b", text)
-        # A fragment such as "share of refunded orders by city" has
-        # no linking verb. Only a modifier before the head noun belongs
-        # to its reference set. Trailing outcomes describe incidence.
-        fragment = re.search(r"percent of (.+?\borders?)\b", text)
-        base = part[1] if part else fragment[1] if fragment else ""
-        subset = None
-        if re.search(r"\borders?\b", base):
-            if "refunded" in base:
-                subset = "refunded_orders"
-            elif re.search("on[- ]time",base):
-                subset = "on_time_count"
-            elif re.search(r"\blate (?:night |day )?orders?\b",base):
-                subset = "late_count"
-            elif "discounted" in base:
-                subset = "discounted_count"
-            elif "within 15 minutes" in base:
-                subset = "fifteen_count"
-            elif "within 10 minutes" in base:
-                subset = "within_ten"
-        return cls(unit, subset, base)
-
-
-def cohort_answer(con, reader):
-    """Only support populations whose exact joint counts have been published."""
-    text = reader.text.strip()
-    people = r"(?:customers|buyers|users)"
-    both = rf"(?:how many|number of) {people} (?:ordered|placed orders) (?:in |at |during )?(?:both )?(?:day and night|night and day)"
-    cross = rf"(?:how many |total |number of )?day orders (?:did |from |by |were placed by )(?:the )?(?:night {people}|{people} who ordered at night)(?: place| placed)?"
-    all_orders = rf"(?:how many |total |number of )?(?:all )?orders (?:did |from |by |were (?:placed|made) by )(?:the )?(?:night {people}|{people} who ordered at night)(?: place| placed)?"
-    percent = rf"(?:what )?percent of (?:all )?(?:assigned |active )?{people} (?:made|placed|had|ordered) (?:a night order|an? night orders?|at least one night order|night orders?|at night)"
-    if not any(re.match(x,text) for x in (both,cross,all_orders,percent)):
-        return None
-    scoped = _Reader(text)
-    cities = _cities(scoped)
-    group = "free_delivery" if scoped.take(r"free delivery(?: group)?") else "control" if scoped.take(r"control(?: group)?") else None
-    cleaned = " ".join(scoped.text.replace("|","").split())
-    cleaned = re.sub(r"(?: since launch| in| for| the)+$", "",cleaned)
-    kind = next((key for key,pat in (("both",both),("cross",cross),("all_orders",all_orders),("percent",percent)) if re.fullmatch(pat,cleaned)),None)
-    if not kind or len(cities)>1:
-        return _refuse("Cohorts cover weeks 9–16 together. Ask about one city or the whole network.")
-    t = _saved("day_orders_cohorts")
-    if cities:
-        t = t[t.city.isin(cities)]
-    if group:
-        t = t[t.experiment_group.eq(group)]
-    active = t[t.night_buyer]
-    label = f"weeks 9–16 · {', '.join(cities) or 'all cities'} · {m.GROUPS.get(group,'both arms')}"
-    if kind == "all_orders":
-        filters = m.Filters(cities=tuple(cities) or m.CITIES, group=group, bands=(m.NIGHT_BAND,))
-        night = int(m.query(con, filters).data.orders.iloc[0])
-        day = int(active.day_orders.sum())
-        return Answer(f"**{night+day:,}** orders by night buyers ({night:,} night + {day:,} day) · {label}. "
-                      "Sources: night order totals and day_orders_cohorts.csv.")
-    if kind == "percent":
-        filters = m.Filters(cities=tuple(cities) or m.CITIES,group=group)
-        b = int(m.query(con, filters).data.customers.iloc[0])
-        n, assigned = int(active.assigned.sum()), int(t.assigned.sum())
-        return Answer(f"**{n/assigned:.2%}** of assigned users ({n:,} / {assigned:,}) and "
-                      f"**{n/b:.2%}** of active buyers ({n:,} / {b:,}) ordered at night · {label}.")
-    count = active.both.sum() if kind=="both" else active.day_orders.sum()
-    unit = "buyers who ordered in both periods" if kind=="both" else "day orders by night buyers"
-    return Answer(f"**{count:,.0f}** {unit} · {label}. Source: day_orders_cohorts.csv.")
-
-
-def structured_population(reader):
+def structured_population(con, reader, intent):
     """Resolve user membership before the generic metric tokenizer consumes it."""
-    scoped = _Reader(reader.original)
+    scoped = copy(reader)
     cities = _cities(scoped)
     weeks = _weeks(scoped)
     if not m.FIRST_WEEK <= weeks[0] <= weeks[1] <= m.LAST_WEEK:
@@ -389,7 +326,7 @@ def structured_population(reader):
         if scoped.unknown() or weeks[0] < m.LAUNCH_WEEK:
             return _refuse("Specify a launch-period week range for calendar nights.")
         return Answer(f"**{7*(weeks[1]-weeks[0]+1)}** calendar nights · weeks {weeks[0]}–{weeks[1]}.")
-    if not scoped.has(ip.PEOPLE):
+    if not scoped.has(ip.PEOPLE+"|conversion"):
         return None
     split = next((key for key,pattern in DIMENSION_WORDS if key in ("week","city","group") and scoped.take(pattern)),None)
     group = "free_delivery" if scoped.take("free delivery") else "control" if scoped.take("control") else None
@@ -400,11 +337,11 @@ def structured_population(reader):
         reader.take("active")
         return None
     try:
-        plan = ip.population_plan(scoped.text,cities,group,weeks,split,reader.text)
+        plan = ip.population_plan(scoped.text,cities,group,weeks,split,reader.text,"|".join(CITY_WORDS.values()),intent)
     except ValueError as exc:
         return _refuse(str(exc))
     if plan:
-        text, frame = ip.evaluate(plan, _saved)
+        text, frame = ip.evaluate(plan, _saved, con)
         return Answer(text, frame)
     return None
 
@@ -447,19 +384,20 @@ def answer(con, question: str) -> Answer:
         reader.text = reader.text.replace("night percent of orders", "percent of orders at night")
     if reader.has(r"percent of (?:all )?(?:(?:night|day) )?refunds?\b(?! amount)"):
         return _refuse("Do you mean refunded orders (count) or refund amount (rupees)?")
-    if reader.has("percent of") and reader.has("night") and reader.has("day") and not reader.has(r"(?:night|day) (?:and|vs|versus) (?:day|night)"):
-        return _refuse("Night and day are mutually exclusive. Ask for a comparison by period.")
+    if reader.has(r"percent of (?:all )?assigned") and reader.has(r"weeks?|before launch|pre[- ]launch"):
+        return _refuse("Assignment is fixed across weeks 9–16. Ask about assigned users over the full launch window.")
     if reader.has(r"before launch|pre[- ]launch") and reader.has("since launch"):
         return _refuse("Choose a single time window.")
     if reader.has(r"orders? .*?(?:repeat|returning) (?:night|day) (?:users|customers|buyers)") or re.search(r"orders? .*?(?:repeat|returning) (?:night|day) (?:users|customers|buyers)", reader.original):
         return _refuse("Specify night orders from repeat buyers or all orders from night buyers.")
-    if special := structured_population(reader):
+    intent = ip.Intent.read(reader.text)
+    if special := structured_population(con, reader, intent):
         return special
-    if cohort := cohort_answer(con, reader):
-        return cohort
+    if reader.has("percent of") and reader.has("night") and reader.has("day") and not reader.has(r"(?:night|day) (?:and|vs|versus) (?:day|night)"):
+        return _refuse("Night and day are mutually exclusive. Ask for a comparison by period.")
     people = r"(?:buyers|users|customers)"
     if reader.has(rf"percent of (?:all )?(?:(?:night|day|repeat|active|assigned|control|free delivery) )*{people}"):
-        if reader.has(r"refunded|refunds?|on[- ]time|within 10 minutes|discounted|delivered"):
+        if reader.has(r"refunded|refunds?|on[- ]time|under 10 minutes|within 10 minutes|discounted|delivered"):
             return _refuse("Service outcomes are available per order. I cannot identify distinct affected buyers.")
         if reader.has(rf"percent of (?:all )?repeat {people}"):
             return _refuse("Ask for the repeat rate within one selected population. I cannot split a preselected repeat cohort.")
@@ -494,17 +432,17 @@ def answer(con, question: str) -> Answer:
     if reader.has(r"per (?:night|day|hour)(?! orders?)|nightly|daily|per (?:week|store) per"):
         return _refuse("I report totals and per-order figures, not averages per night or day.")
     # "percent of night orders in Mumbai": the words after "of" are the whole, the rest is the part.
-    whole = re.search(r"percent of (.*?)(?: (?:is|are|was|were|come|comes|came|happen|happens|in|from|at) |$)", reader.text)
-    intent = Intent.read(reader.text)
-    whole_text = intent.denominator or (whole[1] if whole else "")
+    whole_text = intent.denominator
     if reader.has("day") and reader.has("night") and reader.has("customers|users|buyers") and reader.has("orders"):
         return _refuse("For a buyer cohort, ask ‘How many day orders did night customers place?’")
+    if intent.subset and reader.has(r"(?:worst|best|highest|lowest) percent of") and not reader.has(r"(?:were|are|came|occurred|happened)\b") and not reader.has(r"percent of .*orders (?:at|from|in)"):
+        intent = replace(intent, subset=None)
     if intent.subset and not reader.has(r"night|day|morning|evening|afternoon|free|control|by|from|in|weekly|each|per"):
         return _refuse("Which part of that total do you want? Try the share placed at night.")
     if intent.subset:
-        if sum(bool(reader.has(p)) for p in ("refunded", "on[- ]time", "within 10 minutes", "late", "discounted", "within 15 minutes")) > 1:
+        if sum(bool(reader.has(p)) for p in ("refunded", "on[- ]time", "within 10 minutes", "under 10 minutes", "late", "discounted", "within 15 minutes")) > 1:
             return _refuse("I cannot measure the intersection of two service outcomes.")
-        reader.take_all(r"percent of|refunded|on[- ]time|within 10 minutes|late|discounted|within 15 minutes")
+        reader.take_all(r"percent of|refunded|on[- ]time|under 10 minutes|within 10 minutes|late|discounted|within 15 minutes")
         reader.take_all("occurred|happened")
     ranks = {name: reader.has(words) for name, words in RANK_WORDS.items()}
     losing = reader.has(r"lose|loses|losing|lost|burn|burns|burning|loss")
@@ -588,7 +526,7 @@ def answer(con, question: str) -> Answer:
             metric = "refund_incidence"
         else:
             return _refuse("Specify refunded orders, total refunds or refund rate by GMV.")
-    if metric in ("late_rate", "discounted_rate", "fifteen_rate"):
+    if metric in ("under_rate", "late_rate", "discounted_rate", "fifteen_rate"):
         if intent.unit == "customers" or "customers" in chosen:
             return _refuse("Only order counts are available for this outcome.")
         if wants_count:
@@ -625,41 +563,24 @@ def answer(con, question: str) -> Answer:
     if night and bands:
         return _refuse("Select a single hour band or compare by hour band.")
     filters = m.Filters(cities=cities or m.CITIES, bands=band_filter, weeks=weeks, group=group)
-    relax = ()
-    # Explicit global denominators can pair a filtered event count with an
-    # unfiltered order total, unlike within-slice incidence.
-    reference = metric
-    if percent and re.search(r"\ball orders\b", whole_text) and metric in RATIOS and RATIOS[metric][1] == "orders" and (cities or group or band_filter != m.BANDS):
-        metric, reference = RATIOS[metric]
-        share = True
-    temporal = ip.week_is_slice(raw_scope, weeks, by)
-    if temporal and metric in RATIOS and RATIOS[metric][1] == "orders":
-        metric, reference = RATIOS[metric]
-        share = True
-    if share:
-        # The noun phrase following "of" fixes the denominator. An explicit
-        # "all" projects every remaining dimension together into the numerator.
-        fixed = {"band": r"\b(?:night|day|morning|afternoon|evening)",
-                 "city": "|".join(CITY_WORDS.values()), "group": r"\b(?:free|control)\b"}
-        active = {"band": band_filter != m.BANDS, "city": bool(cities), "group": group is not None}
-        if (len(cities) > 1 and not total) or len(bands) + int(night) > 1:
-            return _refuse("Choose one slice or ask for a breakdown by city or hour band.")
-        candidates = [k for k in active if active[k] and not re.search(fixed[k], whole_text)]
-        if not re.search(r"\ball\b", whole_text):
-            if candidates in (["band", "city"], ["band", "group"]) and re.search(r"\b(?:at|during) (?:the )?(?:night|day) (?:in|for) ", reader.original):
-                candidates = ["band"]
-            if len(candidates) > 1:
-                return _refuse("Say ‘of all orders’ for a joint share, or specify a reference city or group before ‘were’.")
-        if temporal:
-            candidates.append("week")
-        if day and bands and re.search(r"\bday\b", whole_text):
-            candidates.append("band")
-        relax = tuple(candidates)
-        if not relax and not by:
-            return _refuse("Specify the part of the total, for example ‘percent of orders at night’.")
-        if by in relax or (by in ("hour_band", "period") and "band" in relax):
-            return _refuse("Select a different breakdown from the slice being measured.")
-
+    if share and ((len(cities)>1 and not total) or len(bands)+int(night)>1):
+        return _refuse("Choose one slice or ask for a breakdown by city or hour band.")
+    direction = None
+    if any(ranks.values()) or losing:
+        low_good = metric in LOW_IS_GOOD
+        direction = "low" if (ranks["low"] or losing or (ranks["best"] and low_good)
+                              or (ranks["worst"] and not low_good)) else "high"
+    if limit and int(limit[1]) < 1:
+        return _refuse("Choose a positive ranking limit.")
+    ratio = RATIOS.get(metric) if percent else None
+    scope_plan = ip.Scope(raw_scope,whole_text,filters,by,"|".join(CITY_WORDS.values()))
+    try:
+        plan, relax = scope_plan.compile(metric,share,ratio if ratio and ratio[1]=="orders" else None,
+                                         direction,int(limit[1]) if limit else None,day_base=bool(day and bands))
+    except ValueError as exc:
+        return _refuse(str(exc))
+    metric, reference = plan.metric, plan.base_metric
+    share = reference is not None
     name = m.METRICS[metric]
     band_name = ", ".join(bands) if bands else "Night" if band_filter == (m.NIGHT_BAND,) else "Day" if day else ", ".join(band_filter)
     scope = [band_name if band_filter != m.BANDS else "All hours", ", ".join(cities) if cities else "all cities",
@@ -671,12 +592,7 @@ def answer(con, question: str) -> Answer:
 
     if share and by and not relax:
         scope.append("share of selected total")
-    if limit and int(limit[1]) < 1:
-        return _refuse("Choose a positive ranking limit.")
     if share:
-        direction = "low" if ranks["low"] or ranks["worst"] else "high" if any(ranks.values()) else None
-        plan = ip.share_plan(metric, reference, filters, by, relax, direction,
-                             int(limit[1]) if limit else None, day_base=bool(day and bands))
         result = _share(con, plan)
         label = f"Percent of {name if name.isupper() or 'GMV' in name else name.lower()}"
         if reference != metric:
@@ -684,6 +600,13 @@ def answer(con, question: str) -> Answer:
         against = " and ".join({"band": "day hours" if day and bands else "all hours", "city": "all cities", "group": "both groups", "week": "all launch weeks"}[k] for k in relax)
         note = f"\n\n*{label} · {' · '.join(scope)}{f' · as a share of {against}' if against else ''}*"
         if result.table is None:
+            # Show both valid readings when an unqualified trailing week
+            # could describe either the destination or the entire population.
+            if (not by and "week" in relax and len(relax)>1 and plan.denominator
+                    and not re.search(r"\b(?:all|total|since launch)\b",whole_text)):
+                local = replace(plan.denominator,filters=replace(plan.denominator.filters,weeks=weeks))
+                within = _share(con,replace(plan,denominator=local))
+                note += f"\n\nWithin the selected week window alone, the share is {within.text}."
             return replace(result, text=result.text + note)
         shown = plan.ordered(result.table)
         lead = ""
@@ -721,17 +644,9 @@ def answer(con, question: str) -> Answer:
         data["Numerator"] = result.data[num]
         data["Denominator"] = result.data[den]
     lead = ""
-    if any(ranks.values()) or losing:
-        low_is_good = metric in LOW_IS_GOOD
-        ascending = (ranks["low"] or (ranks["best"] and low_is_good) or (ranks["worst"] and not low_is_good) or (losing and not ranks["low"]))
-        data = data.sort_values(metric, ascending=ascending)
+    data = plan.ordered(data)
+    if plan.rank:
         first = data.iloc[0]
-        lead = f"**{'Week ' if by == 'week' else ''}{first['dim']}: {m.show(metric, first[metric])}**"
-    elif by != "week":
-        data = data.sort_values(metric, ascending=False)
-    if limit:
-        if int(limit[1]) < 1:
-            return _refuse("Choose a positive ranking limit.")
-        data = data.head(int(limit[1]))
+        lead = f"**{'Week ' if by == 'week' else ''}{data['dim'].iloc[0]}: {m.show(metric, first[metric])}**"
     shown = data.rename(columns={"dim": m.DIMENSIONS[by][0], metric: name}).reset_index(drop=True)
     return Answer((lead or f"{name} by {m.DIMENSIONS[by][0].lower()}:") + note, shown, metric, by, result.sql)

@@ -239,6 +239,9 @@ def run(con, users) -> dict:
                             blend=blend_point, blend_error=blend_point-actual, low=low, high=high,
                             miss=max(0., low-actual, actual-high)))
     rolling = pd.DataFrame(rolling)
+    # Central interval score = width + 2/alpha times distance outside.
+    rolling["score80"] = rolling.high - rolling.low + 10 * rolling.miss
+    check["score80"] = float(rolling.score80.mean())
     check["covered"] = int(rolling.miss.eq(0).sum())
     check["origins"] = len(rolling)
     weekly = weekly_checks(counts, size)
