@@ -1,7 +1,6 @@
 """Bonus: 4-week night demand forecast by city, with a rolling-origin backtest."""
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
 
 from zippto.policy import PLAN, NIGHTS, STORES_PER_CITY, NIGHT_COST
 
@@ -37,16 +36,28 @@ def fit_decay(counts, size):
         lift = 1 + np.exp(theta[0]) * np.exp(-days / np.exp(theta[1]))
         return counts.sum(axis=(1, 2)) / (size[:, 0] * len(days) + size[:, 1] * lift.sum())
 
-    def loss(theta):
-        mu = decay_rates(theta, profile(theta), days) * size[:, :, None]
-        return (mu - counts * np.log(mu)).sum()
-    best = minimize(loss, [np.log(0.4), np.log(20)], method="L-BFGS-B", bounds=[(-5, 1), (np.log(2), np.log(400))])
-    if not best.success or not np.isfinite(best.fun):
-        best = minimize(loss, [0, np.log(15)], method="Powell",
-                        bounds=[(-5, 1), (np.log(2), np.log(400))])
-    if not best.success or not np.isfinite(best.fun):
-        raise RuntimeError(f"Demand fit failed: {best.message}")
-    return best.x, profile(best.x)
+    # With base rates profiled out, only the city totals and free daily
+    # counts depend on the lift parameters. Search a fixed log grid, then
+    # refine around its minimum. A deterministic tie rule prevents machine
+    # precision differences from changing seeded bootstrap trajectories.
+    totals = counts.sum(axis=(1, 2))
+    free_daily = counts[:, 1].sum(axis=0)
+    lower, upper = np.array([-5., np.log(2)]), np.array([1., np.log(400)])
+    center, radius = (lower + upper)/2, (upper - lower)/2
+    for level in range(10):
+        steps = 16 if level == 0 else 4
+        axis = np.linspace(-1., 1., 2*steps + 1)
+        amp, tau = np.meshgrid(*(np.clip(center[i] + radius[i]*axis, lower[i], upper[i]) for i in range(2)))
+        lift = 1 + np.exp(amp.ravel()[:,None] - days / np.exp(tau.ravel()[:,None]))
+        exposure = size[:,0] * len(days) + size[:,1] * lift.sum(axis=1)[:,None]
+        loss = (totals * np.log(exposure)).sum(axis=1) - (free_daily * np.log(lift)).sum(axis=1)
+        if not np.isfinite(loss).all():
+            raise ValueError("Invalid forecast exposures")
+        winner = np.argmin(loss.round(8))
+        center = np.array([amp.flat[winner], tau.flat[winner]])
+        radius = radius * (1.5 / steps)
+    theta = center.round(5)
+    return theta, profile(theta)
 
 
 def predict(name, counts, size, horizon):

@@ -121,20 +121,20 @@
   "hi": 1.02500787
  },
  "forecast_check": {
-  "low": 13711.9,
-  "high": 14220.2,
+  "low": 13688.0,
+  "high": 14208.1,
   "actual": 14280,
   "seasonal": 14152,
-  "ensemble": 13995.2558,
-  "stress_low": 13392.3819,
-  "stress_high": 14598.1297,
-  "weekly_mae": 61.4586393,
+  "ensemble": 13995.2568,
+  "stress_low": 13392.3824,
+  "stress_high": 14598.1312,
+  "weekly_mae": 61.4573978,
   "weeks_tested": 6
  },
- "forecast_coverage_of_80pct_interval": 0.803571429,
+ "forecast_coverage_of_80pct_interval": 0.810714286,
  "forecast_decay": {
-  "starting_lift": 0.352893244,
-  "half_life_days": 17.646987
+  "starting_lift": 0.352893136,
+  "half_life_days": 17.6468462
  },
  "stores_crossover": {
   "0": 0.813227387,

@@ -21,6 +21,11 @@ def web():
 @pytest.mark.parametrize("question,expected", [
     ("How many night orders were placed by repeat customers?", "28,062"),
     ("What share of night orders were from repeat customers?", "28,062 / 29,343"),
+    ("How many customers placed two or more night orders?", "7,687"),
+    ("How many repeat customers placed night orders?", "7,687"),
+    ("What share of night orders did control customers place?", "13,589 / 29,343"),
+    ("What percent of orders were at night for free delivery users?", "15,754 / 88,625"),
+    ("How many night orders came from customers who ordered more than once?", "28,062"),
     ("How many repeat night buyers were there?", "7,687"),
     ("How many repeat night orders?", "20,375"),
     ("How many night orders after the first?", "20,375"),
@@ -82,6 +87,11 @@ def test_repeat_volume_independent(native, con):
             SELECT sum(n) FILTER (WHERE n>1),sum(n-1) FROM buyer""", [city]).fetchone()
         for question, value in zip(("night orders from repeat customers", "repeat night orders"), expected):
             assert f"**{value:,}**" in ask.answer(native, f"How many {question} in {city}?").text
+
+
+@pytest.mark.parametrize("question", ["How many orders did night buyers place?", "How many orders were placed by night customers?"])
+def test_total_orders_of_night_buyers(native, question):
+    assert "60,185" in ask.answer(native, question).text
 
 
 def test_quick_handoff():

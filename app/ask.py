@@ -24,6 +24,8 @@ REWRITES = [
     (r"\b(?:in|within) (?:ten|10) (?:mins?|minutes?)\b", "within 10 minutes"),
 
     (r"\b(?:returning|repeat(?:ing)?) (night|day) (customers?|buyers?|users?)\b", r"\1 repeat \2"),
+    (r"\b(customers|buyers|users) who (?:repeat(?:ed)?|ordered more than once)\b", r"repeat \1"),
+    (r"\b(customers|buyers|users) (?:placed|made|had) (?:at least (?:two|2)|(?:two|2) or more) ((?:night |day )?)orders\b", r"\2repeat \1"),
     (r"\breturning (buyers?|customers?|users?)\b", r"repeat \1"),
     (r"\b(repeat|subsequent) (night|day) orders\b", r"\2 \1 orders"),
     (r"\b(?:value of refunds|refund value|amount refunded|refunded gmv)\b", "refund amount"),
@@ -297,15 +299,16 @@ def cohort_answer(con, reader):
     people = r"(?:customers|buyers|users)"
     both = rf"(?:how many|number of) {people} (?:ordered|placed orders) (?:in |at |during )?(?:both )?(?:day and night|night and day)"
     cross = rf"(?:how many |total |number of )?day orders (?:did |from |by |were placed by )(?:the )?(?:night {people}|{people} who ordered at night)(?: place| placed)?"
+    all_orders = rf"(?:how many |total |number of )?(?:all )?orders (?:did |from |by |were (?:placed|made) by )(?:the )?(?:night {people}|{people} who ordered at night)(?: place| placed)?"
     percent = rf"(?:what )?percent of (?:all )?(?:assigned |active )?{people} (?:made|placed|had|ordered) (?:a night order|an? night orders?|at least one night order|night orders?|at night)"
-    if not any(re.match(x,text) for x in (both,cross,percent)):
+    if not any(re.match(x,text) for x in (both,cross,all_orders,percent)):
         return None
     scoped = _Reader(text)
     cities = _cities(scoped)
     group = "free_delivery" if scoped.take(r"free delivery(?: group)?") else "control" if scoped.take(r"control(?: group)?") else None
     cleaned = " ".join(scoped.text.replace("|","").split())
     cleaned = re.sub(r"(?: since launch| in| for| the)+$", "",cleaned)
-    kind = next((key for key,pat in (("both",both),("cross",cross),("percent",percent)) if re.fullmatch(pat,cleaned)),None)
+    kind = next((key for key,pat in (("both",both),("cross",cross),("all_orders",all_orders),("percent",percent)) if re.fullmatch(pat,cleaned)),None)
     if not kind or len(cities)>1:
         return _refuse("Cohorts cover weeks 9–16 together. Ask about one city or the whole network.")
     t = _saved("day_orders_cohorts")
@@ -315,6 +318,12 @@ def cohort_answer(con, reader):
         t = t[t.experiment_group.eq(group)]
     active = t[t.night_buyer]
     label = f"weeks 9–16 · {', '.join(cities) or 'all cities'} · {m.GROUPS.get(group,'both arms')}"
+    if kind == "all_orders":
+        filters = m.Filters(cities=tuple(cities) or m.CITIES, group=group, bands=(m.NIGHT_BAND,))
+        night = int(m.query(con, filters).data.orders.iloc[0])
+        day = int(active.day_orders.sum())
+        return Answer(f"**{night+day:,}** orders by night buyers ({night:,} night + {day:,} day) · {label}. "
+                      "Sources: night order totals and day_orders_cohorts.csv.")
     if kind == "percent":
         filters = m.Filters(cities=tuple(cities) or m.CITIES,group=group)
         b = int(m.query(con, filters).data.customers.iloc[0])
@@ -370,8 +379,11 @@ def answer(con, question: str) -> Answer:
         return _refuse("Choose a single time window.")
     if cohort := cohort_answer(con, reader):
         return cohort
+    if reader.has(r"orders? .*?(?:night|day) (?:buyers|users|customers)") and not reader.has(r"repeat (?:buyers|users|customers)"):
+        return _refuse("For a cohort, ask how many day orders or total orders night buyers placed since launch.")
     # A modifier on the buyer describes whose orders to count, not a second unit.
     if reader.has("orders?"):
+        reader.text = re.sub(r"\borders did (?:the )?(free delivery|control)(?: group)? (?:customers|users|buyers) place\b", r"orders were from \1 group", reader.text)
         reader.text = re.sub(r"\b(free delivery|control)(?: group)? (?:customers|users|buyers)\b", r"\1 group", reader.text)
     repeat_volume = reader.has(r"orders?.*\brepeat (?:buyers|customers|users)\b")
     subsequent = reader.has(r"(?:subsequent|repeat) orders?\b|orders? after (?:the |their )?first\b")
@@ -502,7 +514,7 @@ def answer(con, question: str) -> Answer:
     if wants_count and metric not in COUNTS:
         return _refuse("Please specify a countable quantity such as orders or customers.")
     # Words that change the calculation must fit the metric.
-    if metric in ("repeat_customers", "repeat_rate") and "orders" in chosen and not reader.has("rate") and "repeat rate" not in question.lower():
+    if metric in ("repeat_customers", "repeat_rate") and "orders" in chosen and intent.unit != "customers" and "repeat rate" not in question.lower():
         return _refuse("Specify repeat buyers, orders by repeat buyers or repeat orders.")
     if percent and metric == "repeat_customers":
         metric = "repeat_rate"
@@ -538,7 +550,7 @@ def answer(con, question: str) -> Answer:
             return _refuse("Choose one slice or ask for a breakdown by city or hour band.")
         candidates = [k for k in active if active[k] and not re.search(fixed[k], whole_text)]
         if not re.search(r"\ball\b", whole_text):
-            if candidates == ["band", "city"] and re.search(r"\b(?:at|during) (?:the )?(?:night|day) (?:in|for) ", reader.original):
+            if candidates in (["band", "city"], ["band", "group"]) and re.search(r"\b(?:at|during) (?:the )?(?:night|day) (?:in|for) ", reader.original):
                 candidates = ["band"]
             if len(candidates) > 1:
                 return _refuse("Say ‘of all orders’ for a joint share, or specify a reference city or group before ‘were’.")

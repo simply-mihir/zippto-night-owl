@@ -54,7 +54,7 @@ Codex found that the earlier write-up confused a basket band's average with indi
 
 The chat had treated a question about refunded orders as a share of refund money. A direct numerator check gives 1,357 affected night orders out of 29,343, or 4.62%. The separate refund-to-GMV ratio is 2.72%. The [regression tests](../tests/test_release.py) exercise counts, rates, geographic denominators and follow-ups.
 
-The forecast had highlighted nightly coverage. Repeating the full four-week holdout showed that 14,280 actual orders exceeded the model's upper bound of 14,220. The report now separates nightly coverage from horizon uncertainty and compares the fee scenarios with a simpler staffing benchmark.
+The forecast had highlighted nightly coverage. Repeating the full four-week holdout showed that 14,280 actual orders exceeded the model's upper bound of 14,208 after the reproducibility update. The report now separates nightly coverage from horizon uncertainty and compares the fee scenarios with a simpler staffing benchmark.
 
 ## Follow-up audit
 

@@ -210,3 +210,22 @@ def test_transfer_sensitivity_matches_options(users):
     half = risk.query("transfer_pct == 50 and extra_rider == 0")
     assert half.margin.to_numpy() == pytest.approx(stores.options(users, base, draws).after_refunds_half_kept.tail(2).to_numpy())
     assert (risk.lo < risk.margin).all() and (risk.hi > risk.margin).all()
+
+
+def test_grid_fit_against_direct_poisson_likelihood(con, users):
+    """Check the profiled grid against the full joint likelihood at each cutoff."""
+    from scipy.optimize import minimize
+    counts, size, _ = forecast.load(con, users)
+    for end in range(14, 57, 7):
+        y = counts[:, :, :end]
+        theta, baseline = forecast.fit_decay(y, size)
+
+        def loss(params):
+            mu = forecast.decay_rates(params[:2], np.exp(params[2:]), np.arange(end)) * size[:, :, None]
+            return (mu - y * np.log(mu)).sum()
+
+        bounds = [(-5, 1), (np.log(2), np.log(400))] + [(None, None)]*len(size)
+        initial = np.r_[np.log([.4, 20]), np.log(y.sum(axis=(1,2)) / (size.sum(axis=1)*end))]
+        fit = minimize(loss, initial, method="L-BFGS-B", bounds=bounds, options={"ftol":1e-13})
+        assert fit.success
+        assert loss(np.r_[theta, np.log(baseline)]) <= fit.fun + 0.001

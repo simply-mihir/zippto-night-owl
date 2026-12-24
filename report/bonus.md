@@ -37,38 +37,38 @@ All four cities combined. Each range uses the 10th and 90th percentiles of summe
 
 | Scenario | Week starting | Orders | 80% low | 80% high |
 | --- | --- | --- | --- | --- |
-| Offer stays as is (half free) | All 28 nights | 13,847 | 13,645 | 14,046 |
+| Offer stays as is (half free) | All 28 nights | 13,847 | 13,650 | 14,046 |
 | Offer stays as is (half free) | 2026-11-23 | 3,481 | 3,397 | 3,565 |
-| Offer stays as is (half free) | 2026-11-30 | 3,466 | 3,385 | 3,548 |
+| Offer stays as is (half free) | 2026-11-30 | 3,466 | 3,385 | 3,547 |
 | Offer stays as is (half free) | 2026-12-07 | 3,455 | 3,372 | 3,539 |
-| Offer stays as is (half free) | 2026-12-14 | 3,446 | 3,363 | 3,526 |
-| Everyone pays Rs 25 | All 28 nights | 13,684 | 13,481 | 13,889 |
-| Everyone pays Rs 25 | 2026-11-23 | 3,421 | 3,339 | 3,501 |
-| Everyone pays Rs 25 | 2026-11-30 | 3,422 | 3,339 | 3,502 |
-| Everyone pays Rs 25 | 2026-12-07 | 3,420 | 3,337 | 3,503 |
-| Everyone pays Rs 25 | 2026-12-14 | 3,422 | 3,341 | 3,506 |
-| Everyone gets free delivery | All 28 nights | 14,017 | 13,808 | 14,226 |
-| Everyone gets free delivery | 2026-11-23 | 3,540 | 3,454 | 3,626 |
-| Everyone gets free delivery | 2026-11-30 | 3,511 | 3,427 | 3,596 |
-| Everyone gets free delivery | 2026-12-07 | 3,492 | 3,412 | 3,577 |
-| Everyone gets free delivery | 2026-12-14 | 3,473 | 3,393 | 3,555 |
+| Offer stays as is (half free) | 2026-12-14 | 3,446 | 3,362 | 3,527 |
+| Everyone pays Rs 25 | All 28 nights | 13,684 | 13,477 | 13,896 |
+| Everyone pays Rs 25 | 2026-11-23 | 3,420 | 3,341 | 3,503 |
+| Everyone pays Rs 25 | 2026-11-30 | 3,421 | 3,335 | 3,506 |
+| Everyone pays Rs 25 | 2026-12-07 | 3,422 | 3,340 | 3,504 |
+| Everyone pays Rs 25 | 2026-12-14 | 3,420 | 3,337 | 3,506 |
+| Everyone gets free delivery | All 28 nights | 14,017 | 13,815 | 14,225 |
+| Everyone gets free delivery | 2026-11-23 | 3,539 | 3,458 | 3,625 |
+| Everyone gets free delivery | 2026-11-30 | 3,512 | 3,430 | 3,594 |
+| Everyone gets free delivery | 2026-12-07 | 3,491 | 3,412 | 3,572 |
+| Everyone gets free delivery | 2026-12-14 | 3,475 | 3,391 | 3,559 |
 
 ### By city
 
 | Scenario | City | Orders | 80% low | 80% high | Orders per store-night | Margin | Margin 80% low | Margin 80% high |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Offer stays as is (half free) | Bengaluru | 4,756 | 4,653 | 4,862 | 42.46 | -20,569 | -25,865 | -15,243 |
-| Offer stays as is (half free) | Gurugram | 2,474 | 2,395 | 2,551 | 22.09 | -136,974 | -140,858 | -133,146 |
-| Offer stays as is (half free) | Hyderabad | 2,388 | 2,313 | 2,461 | 21.32 | -137,900 | -141,774 | -134,124 |
-| Offer stays as is (half free) | Mumbai | 4,230 | 4,129 | 4,330 | 37.77 | -50,712 | -55,788 | -45,632 |
-| Everyone pays Rs 25 | Bengaluru | 4,699 | 4,592 | 4,812 | 41.95 | 32,929 | 26,327 | 39,929 |
-| Everyone pays Rs 25 | Gurugram | 2,446 | 2,366 | 2,522 | 21.84 | -108,222 | -113,088 | -103,560 |
-| Everyone pays Rs 25 | Hyderabad | 2,359 | 2,282 | 2,439 | 21.07 | -108,301 | -113,200 | -103,266 |
-| Everyone pays Rs 25 | Mumbai | 4,180 | 4,077 | 4,285 | 37.33 | 1,307 | -5,102 | 7,780 |
-| Everyone gets free delivery | Bengaluru | 4,813 | 4,708 | 4,921 | 42.98 | -72,905 | -76,949 | -68,776 |
-| Everyone gets free delivery | Gurugram | 2,505 | 2,427 | 2,582 | 22.37 | -166,183 | -169,034 | -163,378 |
-| Everyone gets free delivery | Hyderabad | 2,417 | 2,338 | 2,497 | 21.58 | -167,416 | -170,369 | -164,437 |
-| Everyone gets free delivery | Mumbai | 4,281 | 4,171 | 4,389 | 38.23 | -101,483 | -105,503 | -97,553 |
+| Offer stays as is (half free) | Bengaluru | 4,756 | 4,652 | 4,861 | 42.46 | -20,567 | -25,915 | -15,282 |
+| Offer stays as is (half free) | Gurugram | 2,474 | 2,396 | 2,551 | 22.09 | -136,974 | -140,901 | -133,087 |
+| Offer stays as is (half free) | Hyderabad | 2,388 | 2,314 | 2,462 | 21.32 | -137,906 | -141,789 | -134,149 |
+| Offer stays as is (half free) | Mumbai | 4,230 | 4,129 | 4,330 | 37.77 | -50,704 | -55,879 | -45,625 |
+| Everyone pays Rs 25 | Bengaluru | 4,698 | 4,591 | 4,812 | 41.95 | 32,895 | 26,265 | 39,929 |
+| Everyone pays Rs 25 | Gurugram | 2,445 | 2,364 | 2,523 | 21.83 | -108,264 | -113,211 | -103,493 |
+| Everyone pays Rs 25 | Hyderabad | 2,359 | 2,280 | 2,436 | 21.06 | -108,316 | -113,327 | -103,456 |
+| Everyone pays Rs 25 | Mumbai | 4,182 | 4,079 | 4,286 | 37.34 | 1,397 | -4,978 | 7,842 |
+| Everyone gets free delivery | Bengaluru | 4,814 | 4,707 | 4,923 | 42.98 | -72,888 | -76,991 | -68,695 |
+| Everyone gets free delivery | Gurugram | 2,504 | 2,426 | 2,584 | 22.36 | -166,221 | -169,071 | -163,301 |
+| Everyone gets free delivery | Hyderabad | 2,418 | 2,341 | 2,496 | 21.59 | -167,382 | -170,261 | -164,475 |
+| Everyone gets free delivery | Mumbai | 4,281 | 4,176 | 4,384 | 38.22 | -101,486 | -105,324 | -97,735 |
 
 Margin is after store cost and before refunds, with all 16 night stores open.
 
@@ -76,24 +76,24 @@ Margin is after store cost and before refunds, with all 16 night stores open.
 
 | City | Night stores | Orders | 80% low | 80% high | Orders per store-night | Margin | Margin 80% low | Margin 80% high |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bengaluru | 3 | 4,699 | 4,592 | 4,812 | 55.94 | 97,329 | 90,727 | 104,329 |
-| Gurugram | 2 | 2,446 | 2,366 | 2,522 | 43.67 | 20,578 | 15,712 | 25,240 |
-| Hyderabad | 2 | 2,359 | 2,282 | 2,439 | 42.13 | 20,499 | 15,600 | 25,534 |
-| Mumbai | 3 | 4,180 | 4,077 | 4,285 | 49.77 | 65,707 | 59,298 | 72,180 |
+| Bengaluru | 3 | 4,698 | 4,591 | 4,812 | 55.93 | 97,295 | 90,665 | 104,329 |
+| Gurugram | 2 | 2,445 | 2,364 | 2,523 | 43.66 | 20,536 | 15,589 | 25,307 |
+| Hyderabad | 2 | 2,359 | 2,280 | 2,436 | 42.13 | 20,484 | 15,473 | 25,344 |
+| Mumbai | 3 | 4,182 | 4,079 | 4,286 | 49.78 | 65,797 | 59,422 | 72,242 |
 
 Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
-**Planning check.** Repeating the latest week gives 14,152 orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The sole 28-night holdout had 14,280 orders, outside the model’s simulated 80% range of 13,712–14,220. Allow spare capacity. Neither method has enough independent validation to establish a winner.
+**Planning check.** Repeating the latest week gives 14,152 orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The sole 28-night holdout had 14,280 orders, outside the model’s simulated 80% range of 13,688–14,208. Allow spare capacity. Neither method has enough independent validation to establish a winner.
 
 | Full holdout | Actual | Projected | Forecast minus actual | Nightly MAE | Nightly WAPE % | Total error % |
 | --- | --- | --- | --- | --- | --- | --- |
 | Same night last week | 14,280 | 14,240 | -40.00 | 20.86 | 4.09 | 0.2801 |
 | Average of last 14 nights | 14,280 | 14,702 | 422.00 | 18.48 | 3.62 | 2.96 |
 | Average of all nights | 14,280 | 15,063 | 783.00 | 29.26 | 5.74 | 5.48 |
-| Control rate + decaying lift | 14,280 | 13,958 | -321.52 | 20.14 | 3.95 | 2.25 |
-| Equal seasonal and decay | 14,280 | 14,099 | -180.76 | 17.91 | 3.51 | 1.27 |
+| Control rate + decaying lift | 14,280 | 13,958 | -321.54 | 20.14 | 3.95 | 2.25 |
+| Equal seasonal and decay | 14,280 | 14,099 | -180.77 | 17.91 | 3.51 | 1.27 |
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
@@ -133,6 +133,6 @@ Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 
 | Average of all nights | 8.04 | 4.65 |
 
 - Three of the four methods are about equally accurate. The decaying-lift model is not the most accurate; it is used because it is the only one of these models that explicitly models fading fee effects.
-- Its 80% intervals contained 80% of nights in the backtest.
+- Its 80% intervals contained 81% of nights in the backtest.
 - The free-delivery lift is estimated to start at 35% and halve every 18 days.
 - Limits: 8 weeks of history, overlapping backtest windows, no holidays or new marketing, and margin per order held constant. The model's shape was chosen after seeing all 8 weeks, so the backtest is slightly flattering.

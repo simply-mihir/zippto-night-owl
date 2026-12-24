@@ -2,16 +2,16 @@ origin_night,horizon,model,abs_error,actual,total_abs_error
 28,28,Same night last week,1350,14280,242
 28,28,Average of last 14 nights,1033.71428571,14280,430
 28,28,Average of all nights,1163.78571429,14280,783
-28,28,Control rate + decaying lift,1040.14113059,14280,321.518543719
+28,28,Control rate + decaying lift,1040.14697359,14280,321.539157922
 35,21,Same night last week,1070,10742,290
 35,21,Average of last 14 nights,776.714285714,10742,220
 35,21,Average of all nights,836.485714286,10742,418.6
-35,21,Control rate + decaying lift,834.871125487,10742,332.325113513
+35,21,Control rate + decaying lift,834.871314209,10742,332.325664269
 42,14,Same night last week,541,7105,169
 42,14,Average of last 14 nights,534,7105,110
 42,14,Average of all nights,578.80952381,7105,307.666666667
-42,14,Control rate + decaying lift,554.493621487,7105,149.913130529
+42,14,Control rate + decaying lift,554.49330943,7105,149.913216499
 49,7,Same night last week,377,3538,133
 49,7,Average of last 14 nights,304,3538,119
 49,7,Average of all nights,287,3538,148.428571429
-49,7,Control rate + decaying lift,294.292689293,3538,101.481816546
+49,7,Control rate + decaying lift,294.292265216,3538,101.481148343

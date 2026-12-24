@@ -21,7 +21,7 @@ Account age differed by roughly three days. Adjustment for tenure, city and prio
 ## Three bonus demonstrations
 
 1. Open Daytime. Classify early night users in the first four launch weeks and measure daytime demand in the next four. The estimated relative change is −0.005 orders per user, with a 95% interval from −0.051 to +0.042. Selection remains possible.
-2. In Forecast, change fee policy and city. At the current fee mix the next 28 nights project 13,847 orders across four cities (80% prediction interval 13,645–14,046). Only one backtest covers 28 nights. The policy model assumes lift decays. The full holdout exceeded the 80% upper bound. Repeating the latest week projects 14,152 next month.
+2. In Forecast, change fee policy and city. At the current fee mix the next 28 nights project 13,847 orders across four cities (80% prediction interval 13,650–14,046). Only one backtest covers 28 nights. The policy model assumes lift decays. The full holdout exceeded the 80% upper bound. Repeating the latest week projects 14,152 next month.
 3. In Ask the data, try “night orders per assigned user”, “net revenue by city”, “percent of night orders by city” and “percent of orders at night by city”. The last two change the denominator. Follow up a metric question with “by week” to refine it. The chat uses fixed rules and saved results.
 
 ## Verify the dashboard and bonus work
