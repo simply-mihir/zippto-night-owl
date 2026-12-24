@@ -348,6 +348,12 @@ Refitting through each cutoff from 14 to 49 nights gives {fc["check"]["weeks_tes
 
 {table(fc["weekly"].groupby("model", as_index=False)[["error","absolute_error"]].mean(), {"model":"Model","error":"Mean signed weekly error","absolute_error":"Weekly MAE"})}
 
+### One-week interval check
+
+Using only the nights available at each cutoff, the fee model covered **{fc["check"]["weekly_covered"]} of {fc["check"]["weeks_tested"]}** disjoint target weeks. The mean 80% interval score was {fc["check"]["weekly_score"]:.1f} orders. These checks concern the next seven nights. They cannot establish four-week coverage. The training periods overlap.
+
+{table(fc["intervals"], {"week":"Week","actual":"Actual","low":"Low","high":"High","miss":"Miss","score80":"Score"})}
+
 ### Residual sensitivity
 
 Pearson dispersion compares squared errors with Poisson variance across city, arm and night. Lag one measures consecutive network residual correlation. Resample 2,000 paths of centered seven-night residual blocks jointly for the network around the current-mix decay forecast. This preserves within-week dependence and common shocks. The conditional 10th–90th percentiles omit parameter uncertainty and have only four to eight historical blocks. A dash marks the future. Keep the parametric intervals for policy scenarios.

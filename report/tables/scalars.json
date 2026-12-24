@@ -129,6 +129,8 @@
   "score80": 908.5,
   "covered": 2,
   "origins": 3,
+  "weekly_covered": 5,
+  "weekly_score": 268.75,
   "stress_low": 13392.3824,
   "stress_high": 14598.1312,
   "weekly_mae": 61.4573978,

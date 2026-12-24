@@ -52,6 +52,10 @@ class Connection:
             margin, discounts = part.margin_before_store.sum() - fixed, part.discount.sum()
             customers, repeat = buyers.customers.sum(), buyers.repeat_customers.sum()
             rows.append(dict(dim=dim, orders=n, customers=customers, gmv=gmv, net_gmv=gmv-refunds,
+                             late_refunded=part.late_refunded.sum(), joint_rate=100*part.late_refunded.sum()/n,
+                             exact_ten=part.within_ten.sum()-part.under_ten.sum(),
+                             exact_rate=100*(part.within_ten.sum()-part.under_ten.sum())/n,
+                             fee_total=part.delivery_fee.sum(),
                              net_revenue=self.gross*(gmv-discounts)+part.delivery_fee.sum(), aov=gmv/n,
                              margin_per_order=margin/n, margin_total=margin, repeat_rate=100*repeat/customers,
                              under_ten=part.under_ten.sum(), under_rate=100*part.under_ten.sum()/n,

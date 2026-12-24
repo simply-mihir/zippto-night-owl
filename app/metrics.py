@@ -22,6 +22,9 @@ GROUPS = {"free_delivery": "Free delivery", "control": "Control"}
 FIRST_WEEK, LAUNCH_WEEK, LAST_WEEK = 1, 9, 16
 
 METRICS = {
+    "fee_total":"Delivery fees collected", "exact_ten":"Orders in exactly 10 minutes",
+    "exact_rate":"Delivered in exactly 10 minutes", "late_refunded":"Late and refunded orders",
+    "joint_rate":"Share of orders late and refunded",
     "late_count":"Late orders", "late_rate":"Late delivery rate",
     "discounted_count":"Discounted orders", "discounted_rate":"Orders with a discount",
     "fifteen_count":"Orders within 15 minutes", "fifteen_rate":"Within 15 minutes",
@@ -137,6 +140,7 @@ repeats AS (
 costs AS (SELECT {cost_key} AS dim, sum(store_cost) AS store_cost FROM store_nights WHERE {cost_where} GROUP BY 1),
 totals AS (SELECT dim, sum(n)::BIGINT AS orders, sum(gmv)::DOUBLE AS gmv, sum(gmv - refund_amount)::DOUBLE AS net_gmv,
                   sum({SETTINGS["gross"]} * (gmv - discount) + delivery_fee)::DOUBLE AS net_revenue,
+                  sum(delivery_fee)::DOUBLE AS fee_total, sum(late_refunded)::BIGINT AS joint_count,
                   sum(refund_amount)::DOUBLE AS refunds, sum(margin_before_store) AS margin,
                   sum(refunded_orders)::BIGINT AS refunded_orders, sum(on_time_count)::BIGINT AS on_time_count,
                   sum(within_fifteen)::BIGINT AS fifteen_count, sum(discounted)::BIGINT AS discounted_count,
@@ -146,6 +150,8 @@ totals AS (SELECT dim, sum(n)::BIGINT AS orders, sum(gmv)::DOUBLE AS gmv, sum(gm
                   sum(minutes) / sum(n) AS delivery_minutes, sum(discount)::DOUBLE AS discounts
            FROM o GROUP BY dim)
 SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
+       fee_total, joint_count AS late_refunded, 100.0 * joint_count / orders AS joint_rate,
+       ten_count - strict_count AS exact_ten, 100.0 * (ten_count-strict_count) / orders AS exact_rate,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
        orders - on_time_count AS late_count, 100.0 - on_time AS late_rate,
@@ -207,9 +213,9 @@ def rupees(value: float, decimals: int = 2) -> str:
 def show(metric: str, value: float) -> str:
     if pd.isna(value):
         return "-"
-    if metric in ("discount_per_order", "discount_total", "gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
+    if metric in ("fee_total", "discount_per_order", "discount_total", "gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
-    if metric in ("late_rate", "discounted_rate", "fifteen_rate", "repeat_share", "subsequent_share", "margin_pct", "ten_rate", "under_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
+    if metric in ("exact_rate", "joint_rate", "late_rate", "discounted_rate", "fifteen_rate", "repeat_share", "subsequent_share", "margin_pct", "ten_rate", "under_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"
     if metric == "orders_per_customer":
         return f"{value:.2f}"

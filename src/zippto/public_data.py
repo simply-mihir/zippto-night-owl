@@ -44,6 +44,7 @@ def export(con, target):
               count(*) AS n, sum(gmv) AS gmv, sum(discount) AS discount, sum(delivery_fee) AS delivery_fee,
               sum(refund_amount) AS refund_amount, sum(is_on_time::INT) AS on_time_count,
               countif(refund_amount > 0) AS refunded_orders, countif(delivered_minutes <= 10) AS within_ten,
+              countif(refund_amount > 0 AND NOT is_on_time) AS late_refunded,
               countif(delivered_minutes < 10) AS under_ten, countif(delivered_minutes <= 15) AS within_fifteen, countif(discount > 0) AS discounted,
               sum(delivered_minutes) AS minutes, round(sum(margin_before_store),4) AS margin_before_store
               FROM fct_orders GROUP BY ALL ORDER BY ALL""",

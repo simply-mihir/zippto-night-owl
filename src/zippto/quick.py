@@ -29,3 +29,46 @@ def publish(con, path):
     """).fetchall()
     cube = {"|".join(map(str,row[:4])):[round(float(v),2) for v in row[4:]] for row in rows}
     path.write_text(json.dumps(cube, separators=(",",":"))+"\n")
+    # Independent store grain. Distinct buyers cannot be summed across stores.
+    stores = con.execute("""
+      WITH expanded AS (
+        SELECT city, store_id, week_no, experiment_group, customer_id, gmv, margin_before_store, is_on_time,
+               unnest(if(is_night, ['All','Night'], ['All','Day',hour_band])) AS band
+        FROM fct_orders WHERE is_post_launch
+      ), buyers AS (
+        SELECT city,store_id,week_no,experiment_group,band,customer_id,
+               count(*) AS n,sum(gmv) AS amount,sum(margin_before_store) AS cm,countif(is_on_time) AS timely
+        FROM expanded GROUP BY city,store_id,band,customer_id,CUBE(week_no,experiment_group)
+      ), fixed AS (
+        SELECT store_id,week_no,sum(store_cost) AS cost FROM (
+            SELECT store_id,date_diff('day',p.period_start,night_date)//7+1 AS week_no,store_cost
+            FROM fct_store_nights CROSS JOIN params p
+        ) GROUP BY store_id,ROLLUP(week_no)
+      )
+      SELECT city,b.store_id,coalesce(b.week_no,0),coalesce(experiment_group,'All'),band,
+             sum(n),sum(amount),sum(amount)/sum(n),
+             (sum(cm)-if(experiment_group IS NULL AND band IN ('All','Night'),coalesce(cost,0),0))/sum(n),
+             100*avg((n>=2)::int),100*sum(timely)/sum(n)
+      FROM buyers b LEFT JOIN fixed f ON b.store_id=f.store_id AND b.week_no IS NOT DISTINCT FROM f.week_no
+      GROUP BY city,b.store_id,b.week_no,experiment_group,band,cost ORDER BY ALL
+    """).fetchall()
+    drill = {}
+    for city,store,week,arm,band,*values in stores:
+        drill.setdefault(city,{}).setdefault(store,{})[f"{week}|{arm}|{band}"] = [round(float(v),2) for v in values]
+    path.with_name("drill.json").write_text(json.dumps(drill,separators=(",",":"))+"\n")
+
+    # Medians do not add. Compute them for each supported selection directly.
+    medians = con.execute("""
+        SELECT coalesce(city,'All'),coalesce(experiment_group,'All'),coalesce(week_no,0),
+               coalesce(if(is_night IS NULL,NULL,if(is_night,'night','day')),'all'),
+               median(delivered_minutes),count(*) FROM fct_orders WHERE is_post_launch
+        GROUP BY CUBE(city,experiment_group,week_no,is_night) ORDER BY ALL
+    """).fetchall()
+    hours = con.execute("""
+        SELECT city,experiment_group,week_no,order_hour,count(*) FROM fct_orders
+        WHERE is_post_launch GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    if min(row[-1] for row in hours+medians) < 5:
+        raise ValueError("Review small service cells before publication")
+    service = {"hours":hours,"medians":{"|".join(map(str,r[:4])):float(r[4]) for r in medians}}
+    path.with_name("service.json").write_text(json.dumps(service,separators=(",",":"))+"\n")

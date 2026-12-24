@@ -245,11 +245,25 @@ def run(con, users) -> dict:
     check["covered"] = int(rolling.miss.eq(0).sum())
     check["origins"] = len(rolling)
     weekly = weekly_checks(counts, size)
+    # Independent target weeks for a shorter-horizon interval diagnostic.
+    # Freeze each simulated forecast before looking at the next seven nights.
+    intervals = []
+    for end in range(14, counts.shape[2]-6, 7):
+        sim = np.random.default_rng(1000+end)
+        rates = simulate(counts[:,:,:end], size, np.arange(end,end+7), sim)
+        draws = sim.poisson((rates * size[None,:,:,None]).sum(axis=2)).sum(axis=(1,2))
+        low,high = np.quantile(draws,[.1,.9])
+        observed = int(counts[:,:,end:end+7].sum())
+        miss = max(0.,low-observed,observed-high)
+        intervals.append(dict(training=end,week=9+end//7,actual=observed,low=low,high=high,
+                              miss=miss,score80=high-low+10*miss))
+    intervals = pd.DataFrame(intervals)
+    check.update(weekly_covered=int(intervals.miss.eq(0).sum()),weekly_score=float(intervals.score80.mean()))
     blend = weekly[weekly.model == "Equal seasonal and decay"]
     # Stress case: the worst observed weekly miss persists in all four weeks.
     stress = float(blend.absolute_error.max() * HORIZON / 7)
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
-    return {"rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    return {"intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

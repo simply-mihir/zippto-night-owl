@@ -55,15 +55,16 @@ def run(con, users, seed: int = 13) -> dict:
         WITH scoped AS (
             SELECT *, bool_or(is_night) OVER w AS night_buyer,
                    bool_or(NOT is_night) OVER w AS day_buyer,
+                   count(*) OVER (PARTITION BY customer_id,week_no) >= 2 AS weekly_repeat,
                    count(*) OVER w >= 2 AS repeat_buyer
             FROM fct_orders WHERE is_post_launch WINDOW w AS (PARTITION BY customer_id)
         )
         SELECT cohort, city, experiment_group, week_no, is_night,
                count(*) AS orders, sum(gmv) AS gmv, sum(refund_amount) AS refunds,
                sum(discount) AS discounts, countif(is_on_time) AS on_time
-        FROM scoped CROSS JOIN unnest(['all','night','day','repeat']) t(cohort)
+        FROM scoped CROSS JOIN unnest(['all','night','day','repeat','weekly-repeat']) t(cohort)
         WHERE CASE cohort WHEN 'night' THEN night_buyer WHEN 'day' THEN day_buyer
-                          WHEN 'repeat' THEN repeat_buyer ELSE true END
+                          WHEN 'weekly-repeat' THEN weekly_repeat WHEN 'repeat' THEN repeat_buyer ELSE true END
         GROUP BY ALL ORDER BY ALL""").df()
     if segments.orders.min() < 5:
         raise ValueError("Review small cohort cells before publication")

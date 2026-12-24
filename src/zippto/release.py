@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def version(read):
     manifest = read("browser-files.json")
     digest = hashlib.sha256(manifest)
-    for filename in ["app/data/quick.json", *json.loads(manifest)]:
+    for filename in ["app/data/quick.json", "app/data/drill.json", *json.loads(manifest)]:
         digest.update(hashlib.sha256(read(filename)).digest())
     return digest.hexdigest()[:16]
 

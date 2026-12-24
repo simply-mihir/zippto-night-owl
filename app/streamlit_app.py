@@ -113,7 +113,12 @@ def dashboard() -> None:
         if "saved_selection" not in state:
             state.saved_selection = m.quick_filters(["All", "0", "All", "Night"])
         if not state.get("imported") and handoff.exists():
-            state.saved_selection = m.quick_filters(json.loads(handoff.read_text()))
+            selection = json.loads(handoff.read_text())
+            state.saved_selection = m.quick_filters(selection[:4])
+            if len(selection)==5 and selection[0] in m.CITIES:
+                state.drill_city = selection[0]
+                if selection[4] in m.stores(connection(), selection[0]):
+                    state.drill_store = selection[4]
             state.update(state.saved_selection)
             state.imported = True
         for key, value in state.saved_selection.items():
@@ -328,6 +333,8 @@ def forecast_view():
     overall = network.iloc[0]
     st.markdown(f"**All cities · {overall.orders:,.0f} orders over 28 nights** · 80% prediction interval {overall.lo80:,.0f}–{overall.hi80:,.0f}")
     check = scalars()["forecast_check"]
+    st.caption(f"One-week 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} separate target weeks. "
+               "Forecast validation uses the historical fee mix.")
     st.caption(f"Staffing benchmark at unchanged fees · {check['seasonal']:,} orders repeating the last week. "
                f"The policy interval covered {check['covered']} of {check['origins']} overlapping four-week windows. The primary holdout exceeded the model range ({check['actual']:,} vs {check['high']:,.0f} upper bound).")
     st.caption(f"Unchanged fees · plan for {check['ensemble']:,.0f} orders using an equal blend. "
@@ -430,6 +437,9 @@ def chat() -> None:
 - **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
 - **Shares** use the population after “of”. Compare “What share of all night orders were refunded in Mumbai?” with “What share of night orders in Mumbai were refunded?” The first uses the network total and the second uses Mumbai.
 - **Delivery speed** distinguishes *under 10 minutes* from *within 10 minutes*. Only the latter includes deliveries at exactly 10 minutes.
+- **Clock times** support whole-hour order counts and shares with AM or PM at both ends. Median delivery time is available for one launch week or all eight together.
+- **Rankings** compare each city’s own rate. For a distribution ask “What share of all refunded orders came from each city?”.
+- **Buyers** can qualify in one period only, in both, or across all assigned users. Ask for *active* users to exclude non-buyers.
 - **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
 - **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities.
 """)

@@ -106,3 +106,9 @@ Before publishing changed browser files, run `python -m zippto.release` and comm
 The opening view includes example answers and a four-week forecast while Streamlit loads. In **Ask the data**, specify the reference population after “of”. For example, 440 refunded night orders in Mumbai represent 1.50% of all night orders and 4.90% of Mumbai night orders. The [walkthrough](docs/WALKTHROUGH.md) illustrates how the two scopes differ.
 
 The [question replay](tests/test_holdout.py) checks 144 questions against independent SQL in both dashboard engines after the raw archive is loaded. See the [AI log](docs/AI_LOG.md) for first-pass failures and limitations. The forecast now reports an 80% interval score alongside coverage so wider ranges incur a penalty.
+
+### Startup and validation
+
+The initial dashboard supports city, arm, hour band and week filters, weekly comparisons and city-to-store drill-down without waiting for Python. Store figures are computed from each store’s own buyers. Selecting a store carries it into the full Streamlit drill-down. Day-only stores have no night volume and display a dash in that view. The Python runtime still needs to download before free-text chat and advanced views become available.
+
+The [scope tests](tests/test_scope_matrix.py) replay 450 generated questions against warehouse SQL in both execution engines. They also verify the instant store table and the [six disjoint weekly forecast targets](report/tables/forecast_intervals.csv). See the [walkthrough](docs/WALKTHROUGH.md) for examples.

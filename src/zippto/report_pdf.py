@@ -349,7 +349,7 @@ def dashboard(d) -> list:
     return [KeepTogether([
         p("5. Dashboard", "h1"),
         p(f'<a href="{LIVE}" color="{BLUE}">{LIVE}</a>'),
-        p("Quick filters cover all six KPIs and carry over to the full dashboard. Streamlit adds multi-city, hour-band and week-range filters, experiment groups, store drill-down and CSV export. Each analysis view has its own scope."),
+        p("Instant filters and city-to-store drill-downs cover all six KPIs while Streamlit loads. Streamlit adds multi-city, hour-band and week-range filters, experiment groups, store drill-down and CSV export. Each analysis view has its own scope."),
         *grid(["View", "Try this", "Expected result"], [
             ("Dashboard","Night only, launch weeks",f"{n.orders:,.0f} orders and {rs(d.gap['Night margin per order'])} each"),
             ("Margin","Compare one ten-minute target",f"{n.ten_pct:.2f}% night vs {day.ten_pct:.2f}% day"),
@@ -412,9 +412,9 @@ def bonus(d, con) -> list:
         p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one explicitly modelling fee decay. "
           f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The 80% range covered {check['covered']} of {check['origins']} overlapping 28-night windows. The primary holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was {errors['Control rate + decaying lift']:.2f}% versus {errors['Same night last week']:.2f}% repeating the last week. Margins exclude refunds."),
         p(f"An equal seasonal and decay blend projects {d.s['forecast_check']['ensemble']:,.0f} orders. Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
-        p(f"Across {check['weeks_tested']} disjoint target weeks the blend missed by {check['weekly_mae']:.0f} orders on average in absolute terms. Repeating its worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee. Mean 80% interval score (width plus ten times the miss) was {check['score80']:.1f} orders."),
+        p(f"Across {check['weeks_tested']} disjoint target weeks the blend missed by {check['weekly_mae']:.0f} orders on average in absolute terms. Repeating its worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee. The four-week interval score averaged {check['score80']:.1f} orders. At a seven-night horizon, 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} target weeks."),
         p("Ask the data", "h2"),
-        p(f"Night buyers qualify in weeks 9-16 even when counting their orders in one week. Group sizes include non-buyers. For a joint share, ask about all night orders. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the scope and counts against the SQL or named tables."),
+        p(f"City rankings use local rates. A week inside the reference population stays in the denominator. Night buyers qualify in weeks 9-16. Group sizes include non-buyers. For a joint share, ask about all night orders. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the scope and counts against the SQL or named tables."),
     ]
 
 

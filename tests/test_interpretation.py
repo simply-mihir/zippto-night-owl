@@ -181,3 +181,52 @@ def test_trailing_week_shows_both_readings(engines):
     assert "187 / 4,320" in r.text and "187 / 537" in r.text
     r = ask.answer(engines[0],"What percentage of day orders with a refund in week 10 came from Bengaluru?")
     assert "187 / 537" in r.text and "187 / 4,320" not in r.text
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("What proportion of all day orders since launch were refunded in Gurugram in week 15?", "87 / 144,383"),
+    ("Of the night orders in Hyderabad, how many were late in week 14?", "105"),
+    ("What fraction of night orders were refunded during the last two weeks in Mumbai?", "4.82%"),
+    ("What share of day orders in Mumbai during week 13 were discounted?", "985 / 5,472"),
+    ("How many day orders were delivered in fewer than 10 minutes in Bengaluru in week 9?", "3,326"),
+    ("In Hyderabad what share of all orders were placed at night in week 12?", "608 / 30,642"),
+    ("What percentage of orders that received a refund were day orders in week 11?", "529 / 5,677"),
+    ("What fraction of all orders since launch came from Mumbai customers at night in week 14?", "1,137 / 173,726"),
+    ("Which city had the lowest percentage of on-time day orders in week 15?", "Mumbai: 65.88%"),
+    ("Which city had the largest percentage of refunded orders at night in week 16?", "Hyderabad: 5.13%"),
+    ("What share of all night orders placed in week 12 were refunded in Bengaluru?", "56 / 3,560"),
+    ("What was the percentage of late night orders in Gurugram in week 14?", "139 / 654"),
+    ("How many buyers placed at least one night order but no day orders?", "1,228"),
+    ("How many buyers in Hyderabad made a night order and a day order?", "1,342"),
+    ("How many day orders did customers with a night order place in week 15 in Bengaluru?", "1,327"),
+    ("What share of all day GMV since launch came from night buyers in Mumbai?", "5,642,476.62 / 83,063,651.18"),
+    ("How many orders were placed by customers who never ordered at night in Mumbai?", "34,527"),
+    ("How many active customers in Gurugram never ordered at night?", "5,193"),
+    ("How many night orders in week 10 came from buyers who placed at least two orders that week?", "2,010"),
+    ("How many control users in Hyderabad placed a night order?", "787"),
+    ("What fraction of active customers in the treatment arm ordered at night in Gurugram?", "803 / 3,352"),
+    ("What share of all assigned users were in the control group in Hyderabad?", "3,731 / 42,000"),
+    ("What percentage of assigned users in the control arm placed a night order in Mumbai?", "1,318 / 6,254"),
+    ("What percentage of all users assigned to control were in Bengaluru?", "7,119 / 20,902"),
+    ("How many night buyers in the control arm ordered again at night?", "3,685"),
+    ("What was the night conversion rate in the control group?", "4,426 / 20,902"),
+    ("How much did free delivery change night conversion in Mumbai?", "+1.13 percentage points"),
+    ("How many orders per active customer were placed in Mumbai in week 9?", "1.40"),
+    ("What was the net GMV of night orders after refunds in Hyderabad in week 16?", "₹2.71 lakh"),
+    ("What is the GMV per night order in the control group in Gurugram?", "₹470.52"),
+    ("How much margin did we make per day order during week 13 in Mumbai?", "₹96.49"),
+    ("How much contribution margin did Hyderabad lose on night orders in week 10?", "-₹31,246"),
+    ("What was the total delivery fee collected at night in Bengaluru?", "₹1.18 lakh"),
+    ("What percentage of GMV was refunded on day orders in week 15 in Mumbai?", "1.61%"),
+    ("What fraction of all night GMV since launch was refunded in Mumbai?", "119,528.61 / 13,940,154.26"),
+    ("What share of all orders were delivered on time by the control group in week 14?", "7,408 / 173,726"),
+    ("What percentage of night orders in Bengaluru were both late and refunded?", "0.80%"),
+    ("How many day orders were delivered in exactly ten minutes in Hyderabad?", "2,732"),
+    ("What share of Mumbai orders were placed between 1 AM and 2 AM?", "2,706 / 53,326"),
+    ("What was the median night delivery time for the control arm in Mumbai?", "13 minutes"),
+])
+def test_rate_and_scope_review(engines, monkeypatch, question, expected):
+    for web, engine in enumerate(engines):
+        monkeypatch.setattr(m, "BROWSER", bool(web))
+        result = ask.answer(engine, question)
+        assert result.understood and expected in result.text, result.text

@@ -123,6 +123,19 @@ Refitting through each cutoff from 14 to 49 nights gives 6 non-overlapping targe
 | Equal seasonal and decay | -5.53 | 61.46 |
 | Same night last week | 38.00 | 79.33 |
 
+### One-week interval check
+
+Using only the nights available at each cutoff, the fee model covered **5 of 6** disjoint target weeks. The mean 80% interval score was 268.8 orders. These checks concern the next seven nights. They cannot establish four-week coverage. The training periods overlap.
+
+| Week | Actual | Low | High | Miss | Score |
+| --- | --- | --- | --- | --- | --- |
+| 11 | 3,791 | 3,560 | 3,800 | 0.00 | 240.20 |
+| 12 | 3,560 | 3,540 | 3,738 | 0.00 | 198.00 |
+| 13 | 3,538 | 3,462 | 3,645 | 0.00 | 183.10 |
+| 14 | 3,637 | 3,414 | 3,590 | 47.00 | 646.00 |
+| 15 | 3,567 | 3,418 | 3,588 | 0.00 | 170.10 |
+| 16 | 3,538 | 3,407 | 3,582 | 0.00 | 175.10 |
+
 ### Residual sensitivity
 
 Pearson dispersion compares squared errors with Poisson variance across city, arm and night. Lag one measures consecutive network residual correlation. Resample 2,000 paths of centered seven-night residual blocks jointly for the network around the current-mix decay forecast. This preserves within-week dependence and common shocks. The conditional 10th–90th percentiles omit parameter uncertainty and have only four to eight historical blocks. A dash marks the future. Keep the parametric intervals for policy scenarios.

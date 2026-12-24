@@ -58,3 +58,13 @@ The app displays the chosen population. Ask about a single measure. For cohort q
 3. Ask “What percent of orders with a refund were night orders?” The base now contains 5,677 refunded orders. Of those, 1,357 were night orders, or 23.90%.
 
 For shares with a week and a city, put the week before “were” to fix the week in the denominator. Read both percentages if the app shows two interpretations. Under 10 minutes excludes delivery at minute 10. Within 10 minutes includes it.
+
+## Inspect a city ranking and its denominator
+
+Open **Compare cities and drill down to stores** on the initial page. Select a city, then a store, then a week. Streamlit carries the store into **Drill down**. The top row of Streamlit metrics covers the selected city.
+
+In **Ask the data**, ask “Which city had the lowest percentage of on-time day orders in week 15?” Mumbai had 65.88%. The comparison divides each city's successful deliveries by its own daytime volume.
+
+Ask “What share of all night orders placed in week 12 were refunded in Bengaluru?” The answer is 56 out of 3,560, or 1.57%. The week defines the total. In contrast, “What share of all night orders since launch were refunded in Bengaluru during week 12?” uses 29,343 as the denominator.
+
+A week attached to a buyer cohort usually restricts the purchases. To qualify a customer by activity that week, say “buyers who placed at least two orders that week”. Median delivery time uses precomputed medians for individual launch weeks and the whole launch period. Whole-hour order shares use IST, including the start and excluding the end.
