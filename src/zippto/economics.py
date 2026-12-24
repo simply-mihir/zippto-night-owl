@@ -5,7 +5,7 @@ import pandas as pd
 from zippto.stats import bootstrap_sums, interval
 
 REPS = 2000
-STORES_PER_CITY, NIGHTS, NIGHT_COST = 4, 56, 2300.0
+from zippto.policy import STORES_PER_CITY, NIGHTS, NIGHT_COST, GROSS
 
 
 def scenarios(users: pd.DataFrame, seed: int = 7) -> pd.DataFrame:
@@ -39,8 +39,8 @@ def gap(con) -> pd.DataFrame:
         FROM fct_orders WHERE is_post_launch GROUP BY 1 ORDER BY 1""").df()
     day, night = f.iloc[0], f.iloc[1]
     cost = con.execute("SELECT sum(store_cost) FROM fct_store_nights").fetchone()[0]
-    steps = [("Day margin per order", day.before_store), ("Smaller baskets", 0.22 * (night.gmv - day.gmv)),
-             ("Discounts", -0.22 * (night.discount - day.discount)), ("Delivery fee", night.fee - day.fee),
+    steps = [("Day margin per order", day.before_store), ("Smaller baskets", GROSS * (night.gmv - day.gmv)),
+             ("Discounts", -GROSS * (night.discount - day.discount)), ("Delivery fee", night.fee - day.fee),
              ("Rider cost", day.rider - night.rider), ("Night store cost", -cost / night.n)]
     steps.append(("Night margin per order", sum(value for _, value in steps)))
     return pd.DataFrame(steps, columns=["step", "inr_per_order"])

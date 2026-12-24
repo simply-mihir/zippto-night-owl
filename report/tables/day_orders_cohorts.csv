@@ -1,0 +1,17 @@
+city,experiment_group,night_buyer,assigned,day_orders,both
+Bengaluru,control,False,5578,18617,0
+Bengaluru,control,True,1541,5130,1324
+Bengaluru,free_delivery,False,5707,19535,0
+Bengaluru,free_delivery,True,1548,5397,1340
+Gurugram,control,False,3018,10347,0
+Gurugram,control,True,780,2560,669
+Gurugram,free_delivery,False,2926,10187,0
+Gurugram,free_delivery,True,803,2676,695
+Hyderabad,control,False,2944,10257,0
+Hyderabad,control,True,787,2761,676
+Hyderabad,free_delivery,False,2954,10071,0
+Hyderabad,free_delivery,True,773,2492,666
+Mumbai,control,False,4936,17183,0
+Mumbai,control,True,1318,4657,1146
+Mumbai,free_delivery,False,4969,17344,0
+Mumbai,free_delivery,True,1418,5169,1224

@@ -181,6 +181,7 @@ def chart_forecast(d, con):
 def memo(d) -> list:
     o, late, money = d.orders, d.s["experiment_novelty"]["weeks_7_8"], d.s["experiment_economics"]
     fee = d.s["stores_fee_test"]
+    pilot = d.t["stores_pilot"].query("transfer_pct == 50 and extra_rider == 0").iloc[0]
     stress = d.t["stores_sensitivity"].query("transfer_pct == 50 and extra_rider == 5").set_index("stores")
     return [
         p("Midnight delivery: keep it, charge for it, and run fewer stores", "title"),
@@ -189,6 +190,7 @@ def memo(d) -> list:
           "and in Gurugram for 4 weeks, and close nights there if the trial misses its target."),
         p(f"<b>Eight-week scenarios.</b> With the refund adjustment and 50% transfer, six stores earn {rs(d.start.after_refunds_half_kept)}. Ten earn "
           f"{rs(d.plan.after_refunds_half_kept)}. Ten overtake six above {d.s['stores_crossover']['0']:.1%} transfer at current rider costs, assuming closed-store costs disappear."),
+        p(f"<b>Four-week pilot exposure.</b> Pair 14 reduced nights with 14 full nights in each city. At 50% transfer and current rider cost, budget a loss of {rs(-pilot.contribution)}, an improvement of {rs(pilot.incremental)} over keeping 16 stores at Rs 25. Both scenarios include the refund adjustment."),
         p("Three pieces of evidence", "h2"),
         p(f"<b>1. Free delivery does not pay.</b> In a test on 42,000 users it raised night orders by {o.lift:.1%} (95% range {o.lift_lo:.1%} to {o.lift_hi:.1%}) "
           f"but cut night margin by {rs(-money['net_per_user'])} per user, about {rs(money['cost_over_8_weeks'])} in total. It needed a {money['lift_needed_to_pay_back']:.0%} lift "
@@ -204,9 +206,9 @@ def memo(d) -> list:
         p("Risks", "h2"),
         *bullets(
             f"<b>Orders may not move.</b> Hyderabad needs {d.kept[('Hyderabad', 2)]:.0%} and Gurugram {d.kept[('Gurugram', 2)]:.0%} of the closed stores' orders to move to break even "
-            f"after refunds. Stop there if orders fall below {fee['stop_hyderabad']:.0f} and {fee['stop_gurugram']:.0f} per open store a night. "
+            f"after refunds. At current costs target {fee['stop_hyderabad']:.0f} and {fee['stop_gurugram']:.0f} per open store a night. "
             f"Bengaluru and Mumbai alone still earn {rs(d.start.after_refunds_half_kept)} if only half move.",
-            "<b>Deliveries may get slower.</b> The data has no distances. Watch on-time and rider cost every week, and reopen a store if either worsens.",
+            "<b>Deliveries may get slower.</b> The data has no distances. Check rider spend weekly. Restore coverage if late or cancellation rates rise by over two percentage points versus paired nights for two consecutive weekly reviews. At week four, stop trial cities whose reduced nights miss cost coverage.",
             "<b>Users who lose free delivery may order less</b> than those who always paid. The projection assumes they behave the same.",
             "<b>Eight weeks is short.</b> It cannot show seasonal swings or slow habit building."),
         p("<b>Next.</b> Approve the 4-week trial. Then test a Rs 35 fee against Rs 25 in Bengaluru and Mumbai."),
@@ -327,32 +329,40 @@ def experiment(d) -> list:
         p("Could the result be wrong?", "h2"),
         *bullets("<b>The method:</b> unequal-variance user means and user-clustered delta intervals for ratios. Intervals are pointwise. Holm adjusts p-values within each table. Secondary results are exploratory.",
                  f"<b>Sensitivity:</b> the smallest lift it could reliably detect is {h['experiment_minimum_detectable_lift']:.1%}, so smaller effects could be missed.",
-                 "<b>Spillover:</b> both groups share stores and riders. On-time rates match, which is reassuring but not proof.",
+                 f"Across 4,999 assignment shuffles both primary volume and margin tests give p = {d.t['experiment_randomization_check'].p_random.iloc[0]:.4f}.",
+                 "<b>Spillover.</b> Above each store's order-weighted median volume, 80.31% of free and 79.63% of paid orders met the promise. Post-assignment load cannot isolate shared delays.",
                  "<b>Limits:</b> it tests Rs 0 against Rs 25 only, over 8 weeks. City differences are not significant, so no city ranking should be read from it."),
     ]
 
 
 def dashboard(d) -> list:
-    shot = Image(str(REPORT / "images" / "dashboard.jpg"))
-    shot.drawHeight, shot.drawWidth = 0.63 * WIDTH * shot.imageHeight / shot.imageWidth, 0.63 * WIDTH
     return [KeepTogether([
         p("5. Dashboard", "h1"),
         p(f'<a href="{LIVE}" color="{BLUE}">{LIVE}</a>'),
-        p("Shows orders, GMV, AOV, margin per order, repeat rate and on-time, filtered by city, hour band, week and experiment group. Drill down from city to store, week and hour band. "
-          "Further tabs cover the margin build-up, the decision with a store planner, the experiment, a chat and the 12 answers. Automatic tests check its totals against the answer table."),
-        shot, Spacer(1, 6)])]
+        p("Quick filters cover all six KPIs during startup. Streamlit adds multi-city, hour-band and week-range filters, experiment groups, store drill-down and CSV export. Each analysis view has its own scope."),
+        *grid(["View", "Try this", "Expected result"], [
+            ("Dashboard","Night only, launch weeks","29,343 orders and -Rs 21.52 each"),
+            ("Margin","Compare one ten-minute target","28.35% night vs 66.58% day"),
+            ("Decision","Half transfer, baseline rider cost","Four-week trial loss of Rs 98,031"),
+            ("Experiment","Check the assignment shuffles","p = 0.0002 for volume and margin"),
+            ("Daytime","Freeze early buyers, compare later weeks","-0.005 day orders per user"),
+            ("Forecast","Compare unchanged fees and staffing","13,847 vs 14,152 orders"),
+            ("Ask the data","What share of refunded orders were at night?","1,357 of 5,677 or 23.90%"),
+            ("12 answers","Find Q12 and its SQL","14.85% lift per assigned user")
+        ],[.19,.43,.38],left=3), Spacer(1, 6)])]
 
 
 def ai(d) -> list:
     return [
         p("6. AI judgment", "h1"),
+        p("An audit exposed a reversal in the share of refunded orders placed at night. The numerator stays at 1,357. Changing the denominator from 29,343 night orders to 5,677 refunded orders changes the answer from 4.62% to 23.90%. Both questions now have separate tests."),
         p("<b>Where AI helped.</b> Claude Code did most of the building: it profiled the files, wrote the SQL, statistics, dashboard, chat and tests, and drafted this report. "
           "Codex audited the analysis, tested cost assumptions and corrected a chat error that treated net revenue as net GMV."),
         p("How it was checked", "h2"),
         *bullets("The 12 answers were recomputed in plain Python from the raw files, with none of the project's code (tests/verify_answers.py). Every figure matched.",
                  "The row counts must reconcile at every cleaning step, or the tests fail.",
                  "The experiment method was run on 1,000 random reshuffles, and the forecast model on simulated data with a known answer.",
-                 "GitHub tests the public files on push. Local tests also check raw orders and rebuild both PDFs. Browser checks cover all six tabs."),
+                 "GitHub tests the public files on push. Local tests also check raw orders and rebuild both PDFs. Browser checks exercise the public app separately."),
         p("Where it was wrong", "h2"),
         p("<b>The main mistake was in reasoning, not code.</b> The AI treated 4 night stores per city as fixed. It advised pausing Hyderabad and Gurugram, a plan worth about Rs 69,000 over 8 weeks before refunds. "
           "The tests checked the calculations but missed the narrow choice of options. It came to light only when the entrant asked whether the solution could be improved. Comparing 1 to 4 stores in every city "
@@ -384,9 +394,10 @@ def bonus(d, con) -> list:
                              for r in sorted(plan.itertuples(), key=lambda r: order[r.city])], [0.18, 0.13, 0.12, 0.19, 0.2, 0.18])]),
         p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one explicitly modelling fee decay. "
           f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The only 28-night holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was 2.25% versus 0.28% repeating the last week. Margins exclude refunds."),
+        p(f"An equal seasonal and decay blend projects {d.s['forecast_check']['ensemble']:,.0f} orders. Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
         p("Ask the data", "h2"),
         p("The dashboard has a chat that answers plain-English questions from the same definitions as the charts. It uses fixed rules, not a language model, so answers are reproducible. "
-          "Metric queries show SQL. Questions about policy or the experiment draw on saved results. Short follow-ups can change the city or grouping."),
+          "Metric queries show SQL. Cohort and policy responses use saved aggregates. Simple follow-ups change city, period, group or measure."),
     ]
 
 
@@ -415,7 +426,7 @@ def main(folder: Path = REPORT) -> None:
         build(con)
         d = Data(con)
         write(folder / "cfo_memo.pdf", "CFO memo: Zippto night delivery", memo(d), 15 * mm)
-        story = [*front(d), *memo(d), PageBreak(), *quality(d), PageBreak(), *economics(d), *questions(d), *experiment(d), *dashboard(d), *ai(d), *bonus(d, con), *appendix()]
+        story = [*front(d), *memo(d), PageBreak(), *quality(d), PageBreak(), *economics(d), *questions(d), *experiment(d), *dashboard(d), *ai(d), PageBreak(), *bonus(d, con), *appendix()]
         write(folder / "zippto_report.pdf", "Zippto Night Owl: report", story, 15 * mm)
     print(f"Wrote cfo_memo.pdf and zippto_report.pdf to {folder}")
 

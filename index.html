@@ -2,38 +2,92 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+<link rel="preload" href="./app/data/quick.json" as="fetch" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
 <style>
-body{margin:0;font:16px system-ui;color:#202327}
-#boot{max-width:760px;margin:12vh auto;padding:24px;line-height:1.6}
-a{color:#1460b7}progress{width:100%;accent-color:#257de0}
+body{margin:0}
+#boot{position:fixed;inset:0;background:#f6f8fc;color:#142543;font:16px/1.5 system-ui;overflow:auto;z-index:2147483646}
+#boot article{max-width:860px;margin:5vh auto;padding:24px}
+#boot h1{font:700 clamp(27px,5vw,42px)/1.15 system-ui;letter-spacing:-1px;color:#112542;margin:12px 0}
+#boot a{color:#1257aa}#boot nav{display:flex;gap:16px;flex-wrap:wrap}
+#boot form,#boot section{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#boot section{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+#boot small,#boot label,#boot aside{font-size:14px;color:#475b76}
+#boot select,#boot button{font:inherit;width:100%;padding:10px 6px;border:1px solid #cbd5e6;border-radius:7px;background:white;color:#142543}
+#boot button{cursor:pointer;color:white;background:#175bb0;font-weight:600}
+#boot section div{background:white;border:1px solid #dfe6ef;border-radius:10px;padding:15px;overflow-wrap:anywhere}
+#boot strong{display:block;font-size:clamp(18px,3vw,26px);font-variant-numeric:tabular-nums}
+#boot progress{width:100%;accent-color:#175bb0}
+@media(max-width:630px){#boot article{margin:0;padding:16px}#boot form,#boot section{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#boot section div{padding:9px}#boot strong{font-size:17px}}
 </style>
 </head>
 <body>
-<main id="boot" aria-live="polite">
-<h1>Zippto Night Owl</h1>
-<p>28 September – 22 November 2026 · Four cities</p>
-<h2>29,343 night orders · −₹21.52 per order</h2>
-<p>Free delivery raised night orders per assigned user by 14.85% and cut night contribution by ₹12.48 per user. Restore the ₹25 fee and test fewer stores.</p>
-<p>Starting Streamlit in your browser. The first visit downloads Python and the aggregate tables.</p>
-<progress></progress>
-<p><a href="report/zippto_report.pdf">Read the report</a> · <a href="report/cfo_memo.pdf">CFO memo</a> · <a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers</a></p>
-</main><div id="root"></div>
-<script type="module">
-import { mount } from 'https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js';
-const paths = await (await fetch('./browser-files.json')).json();
-const files = Object.fromEntries(paths.map(path => [path, {url: './'+path}]));
-const root = document.getElementById('root');
-const observer = new MutationObserver(() => {
-  if (root.querySelector('[data-testid="stMetric"],[data-testid="stException"]')) {
-    document.getElementById('boot').remove();
-    observer.disconnect();
-  }
-});
-observer.observe(root, {subtree:true,childList:true});
-mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py', files, requirements:['plotly==6.5.0']},document.getElementById('root'));
+<main id="boot">
+<article>
+<small>ZIPPTO &nbsp; / &nbsp; 28 SEP – 22 NOV 2026 &nbsp; · &nbsp; IST</small>
+<h1>Night Owl</h1>
+<p>Free delivery lifted night orders per user by 14.85% and cut night contribution by ₹12.48 per user. Restore the ₹25 fee and test fewer stores.</p>
+<form id="filters">
+<label>City<select><option>All</option><option>Bengaluru</option><option>Mumbai</option><option>Hyderabad</option><option>Gurugram</option></select></label>
+<label>Week<select id="week"><option value="0">Since launch</option></select></label>
+<label>Experiment<select><option value="All">Both groups</option><option value="control">Control</option><option value="free_delivery">Free delivery</option></select></label>
+<label>Hour band<select><option selected value="Night">00-04 Night</option><option>Day</option><option>All</option><option>06-11 Morning</option><option>11-16 Afternoon</option><option>16-22 Evening</option><option>22-24 Late evening</option></select></label>
+</form>
+<section id="tiles" aria-live="polite"></section>
+<aside id="scope"></aside>
+<p id="loading">Opening Streamlit for drill-downs, chat, forecast and experiments. You can use the filters above while it loads.</p>
+<progress></progress><button hidden id="open">Open full dashboard with default filters</button>
+<nav><a href="report/zippto_report.pdf">Full report</a><a href="report/cfo_memo.pdf">CFO memo</a><a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers &amp; SQL</a></nav>
+</article>
+</main><div id="root" inert></div>
+<script>
+const el=id=>document.getElementById(id);
+for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
+const selects=[...el('filters').querySelectorAll('select')];
+let explored=false;
+el('filters').onfocusin=()=>{explored=true};
+fetch('./app/data/quick.json').then(r=>r.json()).then(data=>{
+ function refresh(){
+   const keys=selects.map(select=>select.value);
+   const values=data[keys.join('|')];
+   const labels=['Orders','GMV','AOV','Margin / order','Repeat rate','On time'];
+   const tiles=values.map((value,i)=>{
+     const digit=i===0?0:2;
+     const display=value.toLocaleString('en-IN',{minimumFractionDigits:digit,maximumFractionDigits:digit});
+     const number=i===0?display:i>3?display+'%':'₹'+display;
+     const tile=document.createElement('div');
+     const label=document.createElement('small'), result=document.createElement('strong');
+     label.textContent=labels[i];result.textContent=number;tile.append(label,result);
+     return tile;
+   });
+   el('tiles').replaceChildren(...tiles);
+   el('scope').textContent=(keys[2]==='All'?'Includes applicable night store costs.':'Arm margins exclude shared store costs.')+' Before refunds. Repeat means two or more orders in the selection. On time uses the 15-minute night or 10-minute day promise.';
+ }
+ el('filters').onchange=refresh;refresh();
+}).catch(()=>{el('scope').textContent='Quick totals unavailable. Full results are in the report.'});
 </script>
-</body>
-</html>
+<script type="module">
+const root = document.getElementById('root');
+const show=()=>{root.inert=false;el('boot').remove()};
+const observer=new MutationObserver(()=>{
+ if(!root.querySelector('[data-testid="stMetric"]'))return;
+ observer.disconnect();
+ if(!explored){show();return}
+ el('loading').textContent='Streamlit is ready. The full view starts with all hours and cities.';
+ document.querySelector('#boot progress').remove();
+ el('open').hidden=false;el('open').onclick=show;
+});
+observer.observe(root,{subtree:true,childList:true});
+try {
+ const [{mount},paths]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js'),fetch('./browser-files.json').then(r=>r.json())]);
+ const files=Object.fromEntries(paths.map(path=>[path,{url:'./'+path}]));
+ mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py',files,requirements:['plotly==6.5.0']},root);
+} catch(error) {
+ el('loading').textContent='Streamlit could not load. The filters and public reports are available above and below.';
+ document.querySelector('#boot progress').remove();
+}
+</script>
+</body></html>

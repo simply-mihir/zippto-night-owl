@@ -3,11 +3,10 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from zippto.stores import PLAN
-from zippto.economics import NIGHTS, STORES_PER_CITY, NIGHT_COST
+from zippto.policy import PLAN, NIGHTS, STORES_PER_CITY, NIGHT_COST
 
 HORIZON, SIMULATIONS = 28, 2000
-ORIGINS = (28, 35, 42, 49)
+ORIGINS = tuple(range(NIGHTS-HORIZON, NIGHTS, 7))
 FEE_PAID, FREE = "Everyone pays Rs 25", "Everyone gets free delivery"
 AS_RUN = "Offer stays as is (half free)"
 
@@ -151,6 +150,27 @@ def plan_forecast(projection: pd.DataFrame, plan: dict[str, int]) -> pd.DataFram
     return paid[["city", "night_stores", "orders", "lo80", "hi80", "orders_per_store_night", "margin", "margin_lo80", "margin_hi80"]]
 
 
+def block_check(counts, size, seed=173):
+    """Resample whole calendar weeks jointly across cities and arms. No extra Poisson draws."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for origin in (*ORIGINS, counts.shape[2]):
+        train = counts[:,:,:origin]
+        horizon = counts.shape[2]-origin or HORIZON
+        theta, base = fit_decay(train, size)
+        mu = decay_rates(theta, base, np.arange(origin))*size[:,:,None]
+        dispersion = ((train-mu)**2/mu).sum()/(train.size-len(base)-2)
+        residual = (train-mu).sum(axis=(0,1))
+        blocks = (residual-residual.mean()).reshape(-1,7).sum(axis=1)
+        center = predict(MODELS[-1], train, size, horizon).sum()
+        samples = center + rng.choice(blocks, size=(SIMULATIONS,horizon//7)).sum(axis=1)
+        low, high = np.quantile(samples,[.1,.9])
+        rows.append(dict(training=origin, horizon=horizon, dispersion=dispersion,
+                         lag1=np.corrcoef(residual[1:],residual[:-1])[0,1],
+                         low=low, high=high, actual=counts[:,:,origin:].sum() if origin < counts.shape[2] else np.nan))
+    return pd.DataFrame(rows)
+
+
 def run(con, users) -> dict:
     counts, size, cities = load(con, users)
     unit = unit_margins(users, cities)
@@ -160,8 +180,10 @@ def run(con, users) -> dict:
     validation = []
     for origin in ORIGINS:
         actual = counts[:, :, origin:].sum(axis=1)
-        for name in MODELS:
-            prediction = predict(name, counts[:, :, :origin], size, actual.shape[1]).sum(axis=1)
+        candidates = {name:predict(name, counts[:, :, :origin], size, actual.shape[1]).sum(axis=1)
+                      for name in MODELS}
+        candidates["Equal seasonal and decay"] = (candidates[MODELS[0]] + candidates[MODELS[-1]])/2
+        for name, prediction in candidates.items():
             for city, y, pred in zip([*cities, "Network"], [*actual, actual.sum(axis=0)],
                                      [*prediction, prediction.sum(axis=0)]):
                 error = pred - y
@@ -174,6 +196,7 @@ def run(con, users) -> dict:
     bounds = np.quantile(draws, [.1,.9])
     check = dict(low=float(bounds[0]), high=float(bounds[1]), actual=int(counts[:,:,HORIZON:].sum()),
                  seasonal=int(predict(MODELS[0], counts, size, HORIZON).sum()))
-    return {"validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    check["ensemble"] = float((check["seasonal"] + predict(MODELS[-1], counts, size, HORIZON).sum())/2)
+    return {"block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

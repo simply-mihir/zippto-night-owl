@@ -101,6 +101,12 @@ def decision_report(r) -> str:
 
 The eight-week scenarios deduct 22% of refunded GMV as a sensitivity. These are run rates, distinct from the four-week trial. The current 16 stores lose {-today.after_refunds:,.0f}. Ten stores project {best.after_refunds_half_kept:,.0f} if half the closed stores' orders move to the open ones, and {best.after_refunds:,.0f} if all do. Before refunds, the measure used in question 6, the range is {best.value_half_kept:,.0f} to {best.value:,.0f}.
 
+## Four-week pilot exposure
+
+Each city has 14 nights at four stores and 14 with reduced coverage. The baseline charges Rs 25 and keeps four stores in every city for 28 nights. Extra rider spend applies only on reduced nights. All figures include the refund sensitivity. A relative improvement can still leave a loss.
+
+{table(r["pilot"], {"transfer_pct":"Transfer %","extra_rider":"Extra rider Rs","baseline":"Baseline Rs","contribution":"Pilot Rs","incremental":"Change Rs"})}
+
 ## What each option is worth over 8 weeks
 
 {table(r["options"], {"option": "Option", "night_stores": "Night stores", "value": "Margin", "lo": "95% low", "hi": "95% high", "value_half_kept": "If half the closed stores' orders are lost", "after_refunds": "After refunds", "after_refunds_half_kept": "After refunds, half lost"})}
@@ -136,7 +142,7 @@ Ranges resample paid users within cities 2,000 times at fixed transfer and cost 
 
 For four weeks, randomize city nights between current and reduced coverage within weekday pairs, holding the fee fixed. Compare total city contribution per night, on-time share, cancellations and rider spend. Analyse paired nights, since stores share demand. Treat 14 pairs per city as a pilot. Go back, or close the city at night, if orders per open store fall below the after-refund break-even: about {fee["stop_hyderabad"]:.0f} a night in Hyderabad and {fee["stop_gurugram"]:.0f} in Gurugram. In Bengaluru and Mumbai, watch on-time as well.
 
-Track transfer against paid four-store nights on the same weekday. Estimate displaced volume from historical store shares. Restore coverage if late delivery or cancellation rates rise by over 2 percentage points versus paired nights for two weekly reviews. This proposed tolerance needs an operations check. Recompute thresholds with observed rider spend.
+Track transfer against paid four-store nights on the same weekday. Estimate displaced volume from historical store shares. Restore coverage if late delivery or cancellation rates rise by over 2 percentage points versus paired nights for two consecutive weekly reviews. Reprice rider spend weekly and stop a trial city if its reduced nights fall below cost at the four-week review. This proposed tolerance needs an operations check. Recompute thresholds with observed rider spend.
 
 ## Next experiment and minimum basket sensitivity
 
@@ -257,6 +263,16 @@ The cities do not differ significantly from each other (p = {r["city_heterogenei
 
 The smallest lift this test could reliably detect (80% power) is {r["minimum_detectable_lift"]:.1%} over the 8 weeks.
 
+### Assignment and congestion checks
+
+Shuffle the assignment labels of all users 4,999 times, preserving arm sizes. These two-sided Monte Carlo p-values include the observed assignment. The sharp null assumes no assignment changes any outcome. This sensitivity check complements the primary Holm tests.
+
+{table(r["randomization_check"], {"outcome":"Night outcome","effect":"Free minus control","shuffles":"Permutations","p_random":"Randomization p"})}
+
+Classify each delivery by its store’s order-weighted median nightly volume. These order-level comparisons condition on demand and purchase after assignment. Common delays could affect both arms equally. A city-night randomized saturation test would be needed to isolate interference.
+
+{table(r["congestion"], {"congestion":"Store load","experiment_group":"Arm","orders":"Orders","on_time":"On time %","minutes":"Mean minutes","margin":"Before fixed cost Rs/order"})}
+
 ## Could this be wrong?
 
 - **Spillover.** Both groups share stores and riders. On-time rates match, which is reassuring but not proof.
@@ -315,6 +331,14 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 {table(fc["validation"].query("city == 'Network' and horizon == 28"), {"model":"Full holdout","actual":"Actual","predicted":"Projected","bias":"Forecast minus actual","mae":"Nightly MAE","wape":"Nightly WAPE %","total_error_pct":"Total error %"})}
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
+
+The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:,.0f} orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective.
+
+### Residual sensitivity
+
+Pearson dispersion compares squared errors with Poisson variance across city, arm and night. Lag one measures consecutive network residual correlation. Resample 2,000 paths of centered seven-night residual blocks jointly for the network around the current-mix decay forecast. This preserves within-week dependence and common shocks. The conditional 10th–90th percentiles omit parameter uncertainty and have only four to eight historical blocks. A dash marks the future. Keep the parametric intervals for policy scenarios.
+
+{table(fc["block"], {"training":"Training nights","horizon":"Horizon","dispersion":"Dispersion","lag1":"Lag one","low":"Block low","high":"Block high","actual":"Actual"})}
 
 Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
 

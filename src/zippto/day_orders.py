@@ -46,6 +46,9 @@ def run(con, users, seed: int = 13) -> dict:
     comparison = daily[n.eq(0).to_numpy()].mean(axis=0)[idx].mean(axis=0)
     event = pd.DataFrame(dict(relative_week=np.arange(-3,4), users=cohort.sum(), adopters=path,
                               never=comparison, gap=path-comparison))
-    return {"event": event, "forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
+    cohorts = users.assign(night_buyer=n.gt(0), both=n.gt(0) & users.day_orders.gt(0)).groupby(
+        ["city", "experiment_group", "night_buyer"], as_index=False).agg(
+            assigned=("night_orders","size"), day_orders=("day_orders","sum"), both=("both","sum"))
+    return {"cohorts": cohorts, "event": event, "forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
             "offer_effect_on_day_orders": mean_difference(t[:, 1], c[:, 1]),
             "day_orders_per_extra_night_order": {"estimate": float(delta[1] / delta[0]), "lo": lo, "hi": hi}}

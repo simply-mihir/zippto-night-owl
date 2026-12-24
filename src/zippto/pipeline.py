@@ -77,17 +77,21 @@ def write_reports(con: duckdb.DuckDBPyConnection) -> None:
 
 def export_app_data(con: duckdb.DuckDBPyConnection) -> None:
     from zippto.public_data import export
-    from zippto.economics import NIGHT_COST, NIGHTS, STORES_PER_CITY
+    from zippto.policy import NIGHT_COST, NIGHTS, STORES_PER_CITY, GROSS, PAID_FEE, PACKAGING, PLAN
+    from zippto.quick import publish
     import json
     gross, cost, nights, shops = con.execute("""
         SELECT gross_margin, night_store_cost, date_diff('day',launch_date,period_end)+1,
         (SELECT count(*) / count(DISTINCT city) FROM dim_store WHERE night_enabled)
         FROM params""").fetchone()
-    if (cost, nights, shops) != (NIGHT_COST, NIGHTS, STORES_PER_CITY) or gross != .22:
+    if (cost, nights, shops) != (NIGHT_COST, NIGHTS, STORES_PER_CITY) or gross != GROSS:
         raise ValueError("Review cost, coverage and forecast assumptions for this archive")
-    config = dict(gross=gross, night_cost=cost, nights=nights, stores_per_city=int(shops))
+    if con.execute("SELECT DISTINCT packaging_cost, delivery_fee FROM fct_orders WHERE is_night AND experiment_group='control'").fetchall() != [(PACKAGING, PAID_FEE)]:
+        raise ValueError("Paid fee or packaging cost differs from policy")
+    config = dict(plan=PLAN, fee=PAID_FEE, gross=gross, night_cost=cost, nights=nights, stores_per_city=int(shops))
     APP_DATA.mkdir(parents=True, exist_ok=True)
     (APP_DATA / "settings.json").write_text(json.dumps(config, indent=2) + "\n")
+    publish(con, APP_DATA / "quick.json")
     export(con, APP_DATA)
     from zippto.browser import pack
     pack(APP_DATA)

@@ -93,8 +93,23 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 | Average of last 14 nights | 14,280 | 14,702 | 422.00 | 18.48 | 3.62 | 2.96 |
 | Average of all nights | 14,280 | 15,063 | 783.00 | 29.26 | 5.74 | 5.48 |
 | Control rate + decaying lift | 14,280 | 13,958 | -321.52 | 20.14 | 3.95 | 2.25 |
+| Equal seasonal and decay | 14,280 | 14,099 | -180.76 | 17.91 | 3.51 | 1.27 |
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
+
+The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective.
+
+### Residual sensitivity
+
+Pearson dispersion compares squared errors with Poisson variance across city, arm and night. Lag one measures consecutive network residual correlation. Resample 2,000 paths of centered seven-night residual blocks jointly for the network around the current-mix decay forecast. This preserves within-week dependence and common shocks. The conditional 10th–90th percentiles omit parameter uncertainty and have only four to eight historical blocks. A dash marks the future. Keep the parametric intervals for policy scenarios.
+
+| Training nights | Horizon | Dispersion | Lag one | Block low | Block high | Actual |
+| --- | --- | --- | --- | --- | --- | --- |
+| 28 | 28 | 1.12 | -0.1713 | 13,811 | 14,106 | 14,280 |
+| 35 | 21 | 1.07 | -0.2483 | 10,312 | 10,502 | 10,742 |
+| 42 | 14 | 1.01 | -0.1802 | 6,857 | 7,129 | 7,105 |
+| 49 | 7 | 1.02 | -0.1720 | 3,399 | 3,577 | 3,538 |
+| 56 | 28 | 1.03 | -0.2175 | 13,669 | 13,994 | - |
 
 Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
 

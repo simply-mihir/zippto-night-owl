@@ -145,7 +145,10 @@ def dashboard() -> None:
     split = right.selectbox("Split the trend by", [None, "city", "period", "group"],
                             index=2,
                             format_func=lambda s: {"period": "Night and day"}.get(s, m.DIMENSIONS[s][0]) if s else "No split", key="split")
+    scope = " · ".join([", ".join(cities) or "All cities", ", ".join(bands) or "All hours",
+                        f"Weeks {weeks[0]}–{weeks[1]}", m.GROUPS.get(group,"Both arms")])
     st.markdown(f"**{names[metric]} by week**")
+    st.caption(scope)
     if split == "group" and metric.startswith("margin"):
         st.caption("Shown before night store cost, because that cost cannot be split between groups.")
     plot(charts.trend(trend_data(filters, split), metric), "trend")
@@ -153,9 +156,11 @@ def dashboard() -> None:
     left, right = st.columns(2)
     with left:
         st.markdown(f"**{names[metric]} by city**")
+        st.caption(scope)
         plot(charts.bars(run(filters, "city")[0].sort_values(metric, ascending=False), metric), "by_city")
     with right:
         st.markdown(f"**{names[metric]} by hour band**")
+        st.caption(scope)
         plot(charts.bars(run(filters, "hour_band")[0], metric), "by_band")
     with st.expander("Download selected results"):
         export = run(filters, "week")[0].rename(columns={"dim":"Week", **m.METRICS})
@@ -234,7 +239,7 @@ def margin() -> None:
 def store_planner() -> None:
     st.subheader("Night store planner")
     st.caption("Choose how many of the 4 night stores stay open in each city. Values cover 8 weeks and assume every user pays the fee.")
-    plan = {"Bengaluru": 3, "Mumbai": 3, "Hyderabad": 2, "Gurugram": 2}
+    plan = m.SETTINGS["plan"]
     stores = {city: column.slider(city, 0, 4, plan[city], key=f"plan_{city}") for city, column in zip(plan, st.columns(4))}
     left, right = st.columns(2)
     kept = left.slider("Closed stores' orders that move to open ones", 0, 100, 100, 5, format="%d%%", key="plan_kept") / 100
@@ -259,6 +264,14 @@ def decision() -> None:
     st.markdown("#### Restore the ₹25 fee. Pilot three night stores each in Bengaluru and Mumbai. Test two each in Hyderabad and Gurugram before committing.")
     st.markdown(f"Over 8 weeks and after refunds, this turns a loss of {m.rupees(-today.after_refunds)} into a projected gain of **{m.rupees(best.after_refunds_half_kept)}** if half the closed "
                 f"stores' orders move to the open ones, and **{m.rupees(best.after_refunds)}** if all of them do. Before refunds, as in the chart, the gain is {m.rupees(best.value_half_kept)} to {m.rupees(best.value)}.")
+    pilot = saved("stores_pilot")
+    base = pilot.query("transfer_pct == 50 and extra_rider == 0").iloc[0]
+    st.markdown(f"**Four-week pilot · projected loss {m.rupees(-base.contribution)}.** "
+                f"At half transfer and current rider costs, 14 reduced nights and 14 full nights per city improve "
+                f"contribution by {m.rupees(base.incremental)} versus keeping all stores open at ₹25.")
+    with st.expander("Trial costs and stop rules"):
+        st.dataframe(pilot.round(0), hide_index=True)
+        st.write("Review rider spend weekly. Restore coverage if late or cancellation rates rise by over two percentage points versus paired nights at two consecutive weekly reviews. Stop a trial city at week four if reduced nights miss cost coverage.")
     st.markdown("**8-week night margin for each option (₹)**")
     st.caption("Before refunds, with all closed stores' orders kept. Lines show 95% ranges. Only \"Today\" is what happened. The others assume everyone behaves like the control group, who paid ₹25.")
     plot(charts.options(options), "options")
@@ -288,6 +301,7 @@ def decision() -> None:
     with st.expander("Full reasoning: every store count, stop rules, next experiment and risks"):
         st.markdown((REPORT / "decision.md").read_text().split("\n", 1)[1])
 
+def forecast_view():
     st.subheader("4-week night forecast")
     left, right, _ = st.columns([2, 2, 4])
     projection = saved("forecast_forecast_nightly")
@@ -299,6 +313,7 @@ def decision() -> None:
     check = scalars()["forecast_check"]
     st.caption(f"Staffing benchmark at unchanged fees · {check['seasonal']:,} orders repeating the last week. "
                f"The only full holdout exceeded the model range ({check['actual']:,} vs {check['high']:,.0f} upper bound).")
+    st.caption(f"Equal-weight benchmark · {check['ensemble']:,.0f} orders. The validation panel compares volume errors and weekly residual blocks.")
     with st.expander("Weekly network demand and forecast validation"):
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
         st.markdown((REPORT / "bonus.md").read_text().split("### Backtest")[-1].replace("tables/forecast_validation.csv", "https://github.com/simply-mihir/zippto-night-owl/blob/main/report/tables/forecast_validation.csv"))
@@ -346,8 +361,10 @@ def experiment() -> None:
     plot(charts.return_rates(saved("habit_return_rates")), "return_rates")
     st.markdown(f"There is no clear sign that free delivery created more regulars: early buyers placed {early['treatment']:.2f} orders each in weeks 7 and 8 with it and {early['control']:.2f} without. "
                 f"The launch had no holdout. Day orders held at about {ba['day_orders_per_week_after']:,.0f} a week, against {ba['day_orders_per_week_before']:,.0f} before launch.")
-    with st.expander("Do night buyers order more during the day?"):
-        st.markdown((REPORT / "bonus.md").read_text().split("## Do night")[1].split("\n",1)[1].split("## 4-week")[0])
+    with st.expander("Random assignment and shared capacity"):
+        st.dataframe(saved("experiment_randomization_check"), hide_index=True)
+        st.dataframe(saved("experiment_congestion").round(3), hide_index=True)
+        st.caption("The permutation test holds arm sizes fixed. Store load is measured after assignment. Shared delays could affect both arms.")
     st.markdown("**Main effects**")
     effects = main.reset_index().assign(p_holm=lambda d: d["p_holm"].map(lambda p: "<0.001" if p < 0.001 else f"{p:.2f}"))
     st.dataframe(effects[["metric", "treatment", "control", "diff", "lo", "hi", "p_holm"]].rename(columns={
@@ -362,6 +379,11 @@ def experiment() -> None:
         st.caption("Holm correction across seven secondary tests leaves the combined day and night margin effect inconclusive.")
     with st.expander("Full readout: fairness of the split, side effects, robustness and limits"):
         st.markdown((REPORT / "experiment.md").read_text().split("\n", 1)[1])
+
+
+def daytime():
+    st.subheader("Do night buyers order more during the day?")
+    st.markdown((REPORT / "bonus.md").read_text().split("## Do night")[1].split("\n",1)[1].split("## 4-week")[0])
 
 
 def show_answer(reply: ask.Answer, key: str) -> None:
@@ -382,7 +404,7 @@ def show_answer(reply: ask.Answer, key: str) -> None:
 def chat() -> None:
     st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
-    st.caption("Ask one metric at a time. Follow up with “by week” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
+    st.caption("Ask one metric at a time. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
     history = st.session_state.setdefault("chat", [])
     picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")
     typed = st.chat_input("Which city has the lowest AOV at night?", key="question", max_chars=300)
@@ -391,7 +413,7 @@ def chat() -> None:
     if picked == previous:
         picked = None
     if question := typed or picked:
-        if typed and history and history[-1][1].sql:
+        if typed and history and history[-1][1].understood:
             question = ask.follow_up(question, history[-1][0])
         history.append((question, ask.answer(connection(), question)))
         del history[:-10]
@@ -404,8 +426,15 @@ def chat() -> None:
 st.title("Zippto Night Owl")
 st.caption("Public edition · aggregate data only · [Report](https://github.com/simply-mihir/zippto-night-owl/blob/main/report/zippto_report.pdf) · [CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · [Code and SQL](https://github.com/simply-mihir/zippto-night-owl)")
 st.caption("Midnight-to-4 AM delivery: 316,981 delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
-pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment), ("Ask the data", chat),
+pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
+         ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
          ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
-for tab, (_, render) in zip(st.tabs([name for name, _ in pages]), pages):
-    with tab:
-        render()
+st.caption("Filters apply to Dashboard only. Other views use the launch window or the period shown. Explore Daytime, Forecast and Ask the data for the bonus analyses.")
+if m.BROWSER:
+    # Render one view at a time in Pyodide. Native Streamlit tests exercise every view.
+    selected = st.radio("View", list(dict(pages)), horizontal=True, label_visibility="collapsed", key="page")
+    dict(pages)[selected]()
+else:
+    for tab, (_, render) in zip(st.tabs([name for name, _ in pages]), pages):
+        with tab:
+            render()

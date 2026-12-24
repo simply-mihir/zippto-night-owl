@@ -22,3 +22,30 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Verify public dashboard and aggregate data without the raw archive
         run: python -m pytest -q -rs
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Import verified v1.1 challenge data on the ephemeral runner
+        run: |
+          curl --fail --location --retry 3 --max-time 120 -o "$RUNNER_TEMP/challenge.zip" https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip
+          python -m zippto.download "$RUNNER_TEMP/challenge.zip"
+      - name: Rebuild and check the published answers
+        run: |
+          test -s data/raw/orders.csv
+          python -m zippto.pipeline
+          python -m zippto.analyse
+          python -m zippto.report_pdf
+          python tests/verify_answers.py
+          git diff --exit-code -- report/answer_table.md report/data_quality.md
+      - name: Run all tests including independent raw-data checks
+        run: python -m pytest -q

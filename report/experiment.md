@@ -149,6 +149,24 @@ The cities do not differ significantly from each other (p = 0.32), so do not rea
 
 The smallest lift this test could reliably detect (80% power) is 6.5% over the 8 weeks.
 
+### Assignment and congestion checks
+
+Shuffle the assignment labels of all users 4,999 times, preserving arm sizes. These two-sided Monte Carlo p-values include the observed assignment. The sharp null assumes no assignment changes any outcome. This sensitivity check complements the primary Holm tests.
+
+| Night outcome | Free minus control | Permutations | Randomization p |
+| --- | --- | --- | --- |
+| Orders per user | 0.0966 | 4,999 | 0.0002 |
+| Margin per user | -12.48 | 4,999 | 0.0002 |
+
+Classify each delivery by its store’s order-weighted median nightly volume. These order-level comparisons condition on demand and purchase after assignment. Common delays could affect both arms equally. A city-night randomized saturation test would be needed to isolate interference.
+
+| Store load | Arm | Orders | On time % | Mean minutes | Before fixed cost Rs/order |
+| --- | --- | --- | --- | --- | --- |
+| Above median | control | 6,250 | 79.63 | 12.54 | 61.59 |
+| Above median | free_delivery | 7,314 | 80.31 | 12.55 | 37.29 |
+| At or below median | control | 7,339 | 80.79 | 12.49 | 62.32 |
+| At or below median | free_delivery | 8,440 | 80.40 | 12.49 | 37.23 |
+
 ## Could this be wrong?
 
 - **Spillover.** Both groups share stores and riders. On-time rates match, which is reassuring but not proof.

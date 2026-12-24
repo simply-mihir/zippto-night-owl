@@ -84,3 +84,82 @@ def test_published_files():
     assert pd.read_csv(TABLES/"experiment_secondary.csv").p_holm.iloc[-1] == pytest.approx(.1017389)
     assert pd.read_csv(TABLES/"stores_thresholds.csv").losses.iloc[-1] == 447
     assert pd.read_csv(TABLES/"day_orders_event.csv").users.nunique() == 1
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("What percentage of refunded orders were at night?", "1,357 / 5,677"),
+    ("What percentage of night orders were refunded?", "1,357 / 29,343"),
+    ("How many night orders did free delivery users place?", "15,754"),
+    ("How many night orders did control users place?", "13,589"),
+    ("How many night orders did control users place in Mumbai?", "4,067"),
+    ("How many day orders did night customers place?", "30,842"),
+    ("Day orders by night buyers in Mumbai", "9,826"),
+    ("How many customers ordered both day and night?", "7,740"),
+    ("How many orders were delivered within 10 minutes at night?", "8,319"),
+    ("How many people ordered at night?", "8,968"),
+    ("What percentage of all customers ordered at night?", "21.35%"),
+    ("What percentage of all customers ordered at night in Mumbai?", "21.64%"),
+    ("What percentage of on-time orders were at night?", "19.69%"),
+    ("What percentage of orders in the control group were at night?", "15.97%"),
+    ("What is the total discount at night?", "₹3.18 lakh"),
+])
+def test_audited_questions(db, question, expected):
+    result = ask.answer(db, question)
+    assert result.understood and expected in result.text, result.text
+
+
+@pytest.mark.parametrize("question", [
+    "Day orders by night buyers in week 4", "How many customers were refunded at night?",
+    "How many day orders did night users place in Delhi?", "GMV and customers by city",
+    "What percentage of refunded orders were delivered?",
+])
+def test_unavailable_populations(db, question):
+    assert not ask.answer(db,question).understood
+
+
+def test_refinement(db):
+    q = "Night orders in Mumbai"
+    for term, goal in [("week 12","week 12"),("control","control group"),("AOV","Average order value"),
+                       ("what about Bengaluru?", "Bengaluru"),("week 14","week 14")]:
+        q = ask.follow_up(term,q)
+        assert goal in ask.answer(db,q).text
+    assert "Mumbai" not in q and "week 12" not in q
+
+
+def test_quick_filters(db):
+    cube = json.loads((ROOT/"app/data/quick.json").read_text())
+    assert len(cube) == 5*9*3*7
+    for key in ["All|0|All|Night","Bengaluru|11|control|All","Gurugram|16|All|Day",
+                "Mumbai|0|free_delivery|06-11 Morning","Hyderabad|10|All|Night","All|0|All|All"]:
+        city,week,arm,band = key.split("|")
+        selected = {"Night":m.BANDS[:1],"All":m.BANDS,"Day":m.BANDS[1:]}.get(band,(band,))
+        filters = m.Filters(m.CITIES if city=="All" else (city,), selected,
+                            (9,16) if week=="0" else (int(week),)*2, None if arm=="All" else arm)
+        row = m.query(db,filters).data.iloc[0]
+        assert cube[key] == pytest.approx([row.orders,row.gmv,row.aov,row.margin_per_order,row.repeat_rate,row.on_time],abs=.0051)
+
+
+def test_new_sensitivities():
+    pilot = pd.read_csv(TABLES/"stores_pilot.csv")
+    assert (pilot.contribution-pilot.baseline).to_numpy() == pytest.approx(pilot.incremental.to_numpy())
+    assert pilot.query("transfer_pct==50 and extra_rider==0").contribution.iloc[0] == pytest.approx(-98031,abs=1)
+    permutations = pd.read_csv(TABLES/"experiment_randomization_check.csv")
+    assert (permutations.p_random.between(1/(permutations.shuffles+1),.001)).all()
+    loads = pd.read_csv(TABLES/"experiment_congestion.csv")
+    assert loads.orders.sum() == 29343
+    check = pd.read_csv(TABLES/"forecast_block.csv")
+    assert check.actual.isna().sum()==1 and (check.low < check.high).all()
+    assert check.iloc[0].actual > check.iloc[0].high
+    assert check.iloc[-1].training == 56
+    data = pd.read_csv(TABLES/"forecast_validation.csv").query("city=='Network' and horizon==28").set_index("model")
+    assert data.loc["Equal seasonal and decay","predicted"] == pytest.approx(
+        data.loc[["Same night last week","Control rate + decaying lift"],"predicted"].mean())
+
+
+def test_cohort_counts_match_warehouse(con):
+    expected = con.execute("""WITH users AS (
+        SELECT customer_id, countif(not is_night) AS n FROM fct_orders WHERE is_post_launch
+        GROUP BY 1 HAVING bool_or(is_night))
+        SELECT count(*),sum(n),countif(n>0) FROM users""").fetchone()
+    saved = pd.read_csv(TABLES/"day_orders_cohorts.csv").query("night_buyer")
+    assert expected == (saved.assigned.sum(),saved.day_orders.sum(),saved.both.sum())

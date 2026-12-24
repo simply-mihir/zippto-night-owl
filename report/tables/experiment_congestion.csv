@@ -1,0 +1,5 @@
+congestion,experiment_group,orders,on_time,minutes,margin
+Above median,control,6250,79.632,12.54432,61.592775328
+Above median,free_delivery,7314,80.311730927,12.5459392945,37.2921117036
+At or below median,control,7339,80.7875732389,12.4906663033,62.3195454967
+At or below median,free_delivery,8440,80.4028436019,12.4855450237,37.2291558294

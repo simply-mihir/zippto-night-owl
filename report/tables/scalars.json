@@ -124,7 +124,8 @@
   "low": 13711.9,
   "high": 14220.2,
   "actual": 14280,
-  "seasonal": 14152
+  "seasonal": 14152,
+  "ensemble": 13995.2558
  },
  "forecast_coverage_of_80pct_interval": 0.803571429,
  "forecast_decay": {

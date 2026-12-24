@@ -22,6 +22,7 @@ GROUPS = {"free_delivery": "Free delivery", "control": "Control"}
 FIRST_WEEK, LAUNCH_WEEK, LAST_WEEK = 1, 9, 16
 
 METRICS = {
+    "within_ten": "Orders within 10 minutes", "discount_total": "Total discounts",
     "refunded_orders": "Refunded orders", "refund_incidence": "Orders with a refund",
     "on_time_count": "On-time orders", "ten_rate": "Within 10 minutes",
     "margin_pct": "Margin as a share of GMV",
@@ -117,14 +118,14 @@ totals AS (SELECT dim, sum(n)::BIGINT AS orders, sum(gmv)::DOUBLE AS gmv, sum(gm
                   sum({SETTINGS["gross"]} * (gmv - discount) + delivery_fee)::DOUBLE AS net_revenue,
                   sum(refund_amount)::DOUBLE AS refunds, sum(margin_before_store) AS margin,
                   sum(refunded_orders)::BIGINT AS refunded_orders, sum(on_time_count)::BIGINT AS on_time_count,
-                  100.0 * sum(within_ten) / sum(n) AS ten_rate,
+                  sum(within_ten)::BIGINT AS ten_count, 100.0 * sum(within_ten) / sum(n) AS ten_rate,
                   100.0 * sum(on_time_count) / sum(n) AS on_time,
                   sum(minutes) / sum(n) AS delivery_minutes, sum(discount)::DOUBLE AS discounts
            FROM o GROUP BY dim)
 SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
-       refunded_orders, on_time_count, ten_rate, 100.0 * refunded_orders / orders AS refund_incidence,
+       ten_count AS within_ten, discounts AS discount_total, refunded_orders, on_time_count, ten_rate, 100.0 * refunded_orders / orders AS refund_incidence,
        100.0 * (margin - coalesce(store_cost, 0)) / gmv AS margin_pct,
        repeat_rate, on_time, 100.0 * refunds / gmv AS refund_rate, refunds AS refund_amount,
        repeat_customers, 1.0 * orders / customers AS orders_per_customer, delivery_minutes, 100.0 * discounts / gmv AS discount_rate
@@ -148,7 +149,7 @@ def stores(con: duckdb.DuckDBPyConnection, city: str) -> list[str]:
     return [r[0] for r in con.cursor().execute("SELECT DISTINCT store_id FROM orders WHERE city = ? ORDER BY 1", [city]).fetchall()]
 
 
-def store_plan(base: pd.DataFrame, stores: dict[str, int], kept: float, fee: float = 25, extra_rider: float = 0) -> pd.DataFrame:
+def store_plan(base: pd.DataFrame, stores: dict[str, int], kept: float, fee: float = SETTINGS["fee"], extra_rider: float = 0) -> pd.DataFrame:
     """8-week night margin per city for a chosen number of stores. `kept` is the share of closed stores' orders that move.
     A fee other than Rs 25 changes the margin on each order; it does not model lost orders."""
     t = base[["city", "orders", "margin", "margin_after_refunds"]].copy()
@@ -156,7 +157,7 @@ def store_plan(base: pd.DataFrame, stores: dict[str, int], kept: float, fee: flo
     nights = SETTINGS["nights"]
     share = t["stores"] / SETTINGS["stores_per_city"]
     served = (share + kept * (1 - share)).where(t["stores"] > 0, 0.0)
-    cost, extra = t["stores"] * nights * SETTINGS["night_cost"], t["orders"] * (fee - 25 - extra_rider)
+    cost, extra = t["stores"] * nights * SETTINGS["night_cost"], t["orders"] * (fee - SETTINGS["fee"] - extra_rider)
     t["value"] = (t["margin"] + extra) * served - cost
     t["value_after_refunds"] = (t["margin_after_refunds"] + extra) * served - cost
     t["orders"] = t["orders"] * served
@@ -176,7 +177,7 @@ def rupees(value: float, decimals: int = 2) -> str:
 def show(metric: str, value: float) -> str:
     if pd.isna(value):
         return "-"
-    if metric in ("gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
+    if metric in ("discount_total", "gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
     if metric in ("margin_pct", "ten_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"

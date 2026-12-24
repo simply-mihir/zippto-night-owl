@@ -7,13 +7,11 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from zippto.economics import NIGHT_COST, NIGHTS, STORES_PER_CITY
+from zippto.policy import NIGHT_COST, NIGHTS, STORES_PER_CITY, PLAN, START, TRIAL, PILOT_PAIRS
 from zippto.stats import bootstrap_sums, interval, mean_difference
 
 REPS = 2000
 COLUMNS = ["night_orders", "night_margin", "night_margin_after_refund"]
-START, TRIAL = {"Bengaluru": 3, "Mumbai": 3}, {"Hyderabad": 2, "Gurugram": 2}
-PLAN = START | TRIAL
 OPTIONS = {
     "End free delivery, keep all 16 stores": dict.fromkeys(PLAN, 4),
     "Bengaluru and Mumbai only, 4 stores each": {"Bengaluru": 4, "Mumbai": 4},
@@ -184,8 +182,22 @@ def crossover(base):
             for extra in (0, 5, 10)}
 
 
+def pilot_exposure(base):
+    """Four weeks, half the nights per city at four sites, half with reduced coverage."""
+    full = base.margin_after_refunds.sum() - len(base)*STORES_PER_CITY*NIGHTS*NIGHT_COST
+    rows = []
+    for transfer in (0,.5,1):
+        for cost in (0,5):
+            reduced = sum(plan_value(r.margin_after_refunds - cost*r.orders, PLAN[r.city], transfer)
+                          for r in base.itertuples())
+            scale = PILOT_PAIRS/NIGHTS
+            rows.append(dict(transfer_pct=100*transfer, extra_rider=cost, baseline=2*full*scale,
+                             contribution=(full+reduced)*scale, incremental=(reduced-full)*scale))
+    return pd.DataFrame(rows)
+
+
 def run(con, users) -> dict:
     base, draws = city_base(users)
-    return {"thresholds": thresholds(con), "crossover": crossover(base), "sensitivity": sensitivity(base, draws), "city_base": base, "plans": plans(base, draws), "options": options(users, base, draws), "loyalty": loyalty(con),
+    return {"pilot": pilot_exposure(base), "thresholds": thresholds(con), "crossover": crossover(base), "sensitivity": sensitivity(base, draws), "city_base": base, "plans": plans(base, draws), "options": options(users, base, draws), "loyalty": loyalty(con),
             "closed_store_users": closed_store_users(con, users), "busy_effect": busy_effect(con), "baskets": baskets(con),
             "fee_test": fee_test(users) | stop_levels(base)}

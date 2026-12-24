@@ -7,6 +7,7 @@ from statsmodels.stats.multitest import multipletests
 
 from zippto.stats import bootstrap_sums, interval, mean_difference, ratio_difference
 from zippto.users import WEEKS
+from zippto.policy import PAID_FEE
 
 REPS = 2000
 
@@ -137,18 +138,51 @@ def economics(users) -> dict:
     t, c = users[users["free"]], users[~users["free"]]
     unit_t, unit_c = (g["night_margin"].sum() / g["night_orders"].sum() for g in (t, c))
     rate_t, rate_c = t["night_orders"].mean(), c["night_orders"].mean()
-    fee_lost, new_orders = -25 * rate_c, (rate_t - rate_c) * unit_t
+    fee_lost, new_orders = -PAID_FEE * rate_c, (rate_t - rate_c) * unit_t
     total = t["night_margin"].mean() - c["night_margin"].mean()
     return {"lift_needed_to_pay_back": float(unit_c / unit_t - 1), "fee_given_up_per_user": float(fee_lost),
             "margin_from_extra_orders_per_user": float(new_orders), "mix_per_user": float(total - fee_lost - new_orders),
             "net_per_user": float(total), "cost_over_8_weeks": float(-total * len(t))}
 
 
+def randomization_check(users, draws=4999):
+    """Fixed-size assignment under the sharp null. Permute users, preserving zeros."""
+    rng = np.random.default_rng(740)
+    x = users[["night_orders", "night_margin"]].to_numpy()
+    n = int(users.free.sum())
+    total = x.sum(axis=0)
+    def effect(indices):
+        treated = x[indices].sum(axis=0)
+        return treated/n - (total-treated)/(len(x)-n)
+    observed = effect(users.free.to_numpy())
+    extreme = np.zeros(2, dtype=int)
+    for _ in range(draws):
+        extreme += np.abs(effect(rng.permutation(len(x))[:n])) >= np.abs(observed)-1e-10
+    return pd.DataFrame(dict(outcome=["Orders per user", "Margin per user"], effect=observed,
+                             shuffles=draws, p_random=(1+extreme)/(draws+1)))
+
+
+def congestion(con):
+    # The split is descriptive. Volume and the buyers selected can both respond to assignment.
+    return con.execute("""
+        WITH loads AS (
+            SELECT *, count(*) OVER (PARTITION BY store_id, order_date) AS load_n
+            FROM fct_orders WHERE is_night
+        ), ranked AS (
+            SELECT *, median(load_n) OVER (PARTITION BY store_id) AS typical FROM loads
+        ), rates AS (
+            SELECT IF(load_n > typical, 'Above median', 'At or below median') AS congestion,
+                   experiment_group, count(*) AS orders, 100*avg(is_on_time::int) AS on_time,
+                   avg(delivered_minutes) AS minutes, avg(margin_before_store) AS margin
+            FROM ranked GROUP BY ALL
+        ) SELECT * FROM rates ORDER BY 1,2""").df()
+
+
 def run(con, users) -> dict:
     primary_table = primary(users)
     cities, heterogeneity = by_city(users)
     se = float(primary_table.loc[1, "se"])
-    return {"balance": balance(users), "randomisation": randomisation(users), "primary": primary_table, "secondary": secondary(users),
+    return {"randomization_check": randomization_check(users), "congestion": congestion(con), "balance": balance(users), "randomisation": randomisation(users), "primary": primary_table, "secondary": secondary(users),
             "night_buyers": night_buyers(users), "weekly_margin": weekly_margin(users),
             "robustness": robustness(users), "weekly": weekly(users), "novelty": novelty(users), "by_city": cities,
             "city_heterogeneity_p": heterogeneity, "economics": economics(users),

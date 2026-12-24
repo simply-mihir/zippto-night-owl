@@ -54,7 +54,7 @@ class Connection:
             rows.append(dict(dim=dim, orders=n, customers=customers, gmv=gmv, net_gmv=gmv-refunds,
                              net_revenue=self.gross*(gmv-discounts)+part.delivery_fee.sum(), aov=gmv/n,
                              margin_per_order=margin/n, margin_total=margin, repeat_rate=100*repeat/customers,
-                             refunded_orders=part.refunded_orders.sum(), on_time_count=part.on_time_count.sum(),
+                             within_ten=part.within_ten.sum(), discount_total=discounts, refunded_orders=part.refunded_orders.sum(), on_time_count=part.on_time_count.sum(),
                              refund_incidence=100*part.refunded_orders.sum()/n, ten_rate=100*part.within_ten.sum()/n,
                              margin_pct=100*margin/gmv, on_time=100*part.on_time_count.sum()/n, refund_rate=100*refunds/gmv,
                              refund_amount=refunds, repeat_customers=repeat, orders_per_customer=n/customers,

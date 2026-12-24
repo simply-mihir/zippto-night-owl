@@ -1,4 +1,11 @@
 {
+  "plan": {
+    "Bengaluru": 3,
+    "Mumbai": 3,
+    "Hyderabad": 2,
+    "Gurugram": 2
+  },
+  "fee": 25,
   "gross": 0.22,
   "night_cost": 2300.0,
   "nights": 56,
