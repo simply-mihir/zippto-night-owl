@@ -21,7 +21,7 @@ Account age differed by roughly three days. Adjustment for tenure, city and prio
 ## Three bonus demonstrations
 
 1. Open Daytime. Classify early night users in the first four launch weeks and measure daytime demand in the next four. The estimated relative change is −0.005 orders per user, with a 95% interval from −0.051 to +0.042. Selection remains possible.
-2. In Forecast, change fee policy and city. At the current fee mix the next 28 nights project 13,847 orders across four cities (80% prediction interval 13,650–14,046). Only one backtest covers 28 nights. The policy model assumes lift decays. The full holdout exceeded the 80% upper bound. Repeating the latest week projects 14,152 next month.
+2. In Forecast, change fee policy and city. At the current fee mix the next 28 nights project 13,847 orders across four cities (80% prediction interval 13,650–14,046). The model interval covered two of three overlapping 28-night windows. These windows cannot establish independent coverage. The policy model assumes lift decays. The full holdout exceeded the 80% upper bound. Repeating the latest week projects 14,152 next month.
 3. In Ask the data, try “night orders per assigned user”, “net revenue by city”, “percent of night orders by city” and “percent of orders at night by city”. The last two change the denominator. Follow up a metric question with “by week” to refine it. The chat uses fixed rules and saved results.
 
 ## Verify the dashboard and bonus work
@@ -37,3 +37,16 @@ Try these three questions. Each numerator is 8,973 Mumbai night orders.
 | What percent of all orders came from Mumbai at night? | 173,726 network | 5.17% |
 
 For unchanged fees, use 13,995 orders for initial planning. Six separate target weeks gave the equal blend 61 orders of mean absolute weekly error. The worst miss repeated over four weeks gives a stress range of 13,392–14,598. The fee model remains useful for policy scenarios, but the actual full holdout exceeded its 80% interval. Reassess weekly.
+
+## Check population and time scope in chat
+
+| Ask | Expected interpretation |
+| --- | --- |
+| How many users were in the control group? | All 20,902 assignments |
+| How many active users were in the control group? | 18,698 buyers with a delivery |
+| What is the AOV for night buyers? | ₹526.14 across 60,185 purchases by customers with a night order |
+| What share of orders since launch were placed at night in week 16? | 3,538 of 173,726, or 2.04% |
+| What share of orders in week 16 were at night? | 3,538 of 21,474, or 16.48% |
+| Which city had the lowest share of orders at night? | Hyderabad, 16.52% |
+
+The app displays the chosen population. Ask about a single measure. For cohort questions, weeks restrict purchases while buyer membership stays fixed across the launch period. The experiment tests the delivery fee. It cannot establish the effect of opening at night.

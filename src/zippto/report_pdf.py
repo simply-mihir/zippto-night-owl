@@ -85,6 +85,8 @@ class Data:
         self.t = {f.stem: pd.read_csv(f) for f in TABLES.glob("*.csv")}
         self.answers = {n: answer(con, n)[1] for n in range(1, 13)}
         self.dq = {name: con.execute(f"SELECT * FROM {name}").fetchall() for name in ("dq_waterfall", "dq_issues", "dq_impact", "dq_checks")}
+        self.boundaries = con.execute("SELECT * FROM dq_boundaries").fetchone()
+        self.no_transfer = self.t["stores_sensitivity"].query("stores == 10 and transfer_pct == 0 and extra_rider == 0").margin.iloc[0]
         self.both = self.s["experiment_novelty"]["both_late"]
         self.assigned = int(self.t["experiment_randomisation"].iloc[0][["free", "control"]].sum())
         self.service = self.t["economics_service"].set_index("period")
@@ -226,7 +228,7 @@ def front(d) -> list:
         p(f"<b>Both sides are partly right.</b> Nights lose money: {rs(d.gap['Night margin per order'])} per order, against {rs(d.gap['Day margin per order'], True)} by day. "
           "Repeat demand is strong, but the experiment tests the fee only. Free delivery raised orders, lost money and faded."),
         p(f"<b>Recommendation:</b> restore the Rs 25 fee. Pilot six core stores and test four more. With a refund adjustment, ten stores move from the current eight-week loss of {rs(-d.today.after_refunds)} into a projected gain of "
-          f"{rs(d.plan.after_refunds_half_kept)} to {rs(d.plan.after_refunds)}, at 50% to 100% transfer. At zero transfer ten lose Rs 2.19 lakh. Six outperform ten below 81.3% transfer."),
+          f"{rs(d.plan.after_refunds_half_kept)} to {rs(d.plan.after_refunds)}, at 50% to 100% transfer. At zero transfer ten lose {rs(-d.no_transfer)}. Six outperform ten below {d.s['stores_crossover']['0']:.1%} transfer."),
         chart_options(d), Spacer(1, 6),
         *grid(["Requirement", "Where to find it"], [
             ("M1 Data quality", "Section 1"), ("M2 Unit economics", "Section 2"), ("M3 The 12 questions", "Section 3, with every query in the appendix"),
@@ -247,13 +249,13 @@ def quality(d) -> list:
         KeepTogether(grid(["Step", "Rows removed", "Rows left"], [(a, n(b), n(c)) for _, a, b, c in d.dq["dq_waterfall"]], [0.5, 0.25, 0.25])),
         p("Issues and fixes", "h2"),
         *grid(["Issue", "Fix", "Raw rows affected", "Left after cleaning"], [(a, fix, n(b), n(c)) for a, b, c, fix in d.dq["dq_issues"]], [0.24, 0.42, 0.17, 0.17], left=2),
-        p("A row can have several issues, so these counts overlap. Duplicates are the main trap: only 1,133 of the 3,702 are exact copies. The rest are the same order written by two "
+        p("A row can have several issues, so these counts overlap. Exact copies account for only some duplicates. The same order can appear in two "
           "systems, with a different time format or city spelling."),
         p("What each mistake would have done", "h2"),
         *grid(["Mistake", "Number affected", "With the mistake", "Correct"], [(a, b, n(c), n(e)) for a, b, c, e in d.dq["dq_impact"]], [0.36, 0.32, 0.17, 0.15], left=2),
-        p("The UTC fix matters most. Ignoring it misses 8,769 nights and adds 3,302 false nights. All refunds arrive six hours later, including 36 after the study cutoff. We count each "
+        p(f"Ignoring UTC conversion misses {d.boundaries[0]:,} night orders and adds {d.boundaries[1]:,} false nights. Refunds arrive six hours later, including {d.boundaries[2]:,} after the study cutoff. We count each "
           "under the original order's time."),
-        p("All 14 checks passed. We tested for " + ", ".join(name[0].lower() + name[1:] for name, _ in d.dq["dq_checks"]) + ".", "small"),
+        p(f"{sum(n==0 for _,n in d.dq['dq_checks'])} of {len(d.dq['dq_checks'])} checks passed. We tested for " + ", ".join(name[0].lower() + name[1:] for name, _ in d.dq["dq_checks"]) + ".", "small"),
     ]
 
 
@@ -361,9 +363,11 @@ def dashboard(d) -> list:
 
 
 def ai(d) -> list:
+    night = d.service.loc["Night"]
+    refunds = d.service.refunded.sum()
     return [
         p("6. AI judgment", "h1"),
-        p("An audit exposed a reversal in the share of refunded orders placed at night. The numerator stays at 1,357. Changing the denominator from 29,343 night orders to 5,677 refunded orders changes the answer from 4.62% to 23.90%. Both questions now have separate tests."),
+        p(f"The chat confused two refund questions. The same {night.refunded:,.0f} orders are {night.incidence:.2f}% of night orders and {night.refunded/refunds:.2%} of refunded orders. Tests now check both denominators. We also caught the chat counting only purchasers when asked how many users were assigned to an experiment group." ),
         p("<b>Where AI helped.</b> Claude Code did most of the building: it profiled the files, wrote the SQL, statistics, dashboard, chat and tests, and drafted this report. "
           "Codex audited the analysis, tested cost assumptions and corrected a chat error that treated net revenue as net GMV."),
         p("How it was checked", "h2"),
@@ -403,12 +407,11 @@ def bonus(d, con) -> list:
                             [(r.city, r.night_stores, f"{r.orders:,.0f}", f"{r.lo80:,.0f} to {r.hi80:,.0f}", rs(r.margin), f"{r.margin_lo80:,.0f} to {r.margin_hi80:,.0f}")
                              for r in sorted(plan.itertuples(), key=lambda r: order[r.city])], [0.18, 0.13, 0.12, 0.19, 0.2, 0.18])]),
         p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one explicitly modelling fee decay. "
-          f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The only 28-night holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was {errors['Control rate + decaying lift']:.2f}% versus {errors['Same night last week']:.2f}% repeating the last week. Margins exclude refunds."),
+          f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The 80% range covered {check['covered']} of {check['origins']} overlapping 28-night windows. The primary holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was {errors['Control rate + decaying lift']:.2f}% versus {errors['Same night last week']:.2f}% repeating the last week. Margins exclude refunds."),
         p(f"An equal seasonal and decay blend projects {d.s['forecast_check']['ensemble']:,.0f} orders. Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
         p(f"Across {check['weeks_tested']} disjoint target weeks the blend missed by {check['weekly_mae']:.0f} orders on average in absolute terms. Repeating its worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee."),
         p("Ask the data", "h2"),
-        p("The dashboard has a chat that answers plain-English questions from the same definitions as the charts. It uses fixed rules, not a language model, so answers are reproducible. "
-          "Metric queries show SQL. Cohort and policy responses use saved aggregates. Orders by repeat buyers include first orders. Repeat orders exclude them."),
+        p("The chat separates buyer eligibility, order filters and percentage denominators. Night buyers qualify across weeks 9-16. Their average basket includes day orders too. Group sizes include non-buyers. Check the displayed scope, especially for unfamiliar wording. Answers use metric SQL or named aggregate tables."),
     ]
 
 

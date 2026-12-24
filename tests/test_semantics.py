@@ -129,15 +129,20 @@ def test_weekly_out_of_sample():
 
 
 def test_browser_release_stamp():
-    from zippto.release import ROOT, version
+    from zippto.release import ROOT, version, bundle
     import subprocess
     # Integration has rebuilt the data, whose binary metadata can vary.
     # The static site serves the committed bytes.
-    if (ROOT / ".git").exists():
-        token = version(lambda path: subprocess.check_output(["git","show","HEAD:"+path],cwd=ROOT))
+    import os
+    if os.getenv("GITHUB_ACTIONS") and (ROOT / ".git").exists():
+        read = lambda path: subprocess.check_output(["git","show","HEAD:"+path],cwd=ROOT)
+        token = version(read)
     else:
-        token = version(lambda path: (ROOT/path).read_bytes())
+        read = lambda path: (ROOT/path).read_bytes()
+        token = version(read)
+    assert (ROOT/"browser-text.json").read_text() == bundle(read)
     page = (ROOT/"index.html").read_text()
+    assert "??release" not in page
     assert page.count("?release="+token) == 2
     assert "url:asset(path)" in page
     assert "fetch(asset('browser-files.json'))" in page

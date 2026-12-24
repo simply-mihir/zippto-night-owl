@@ -49,6 +49,24 @@ def run(con, users, seed: int = 13) -> dict:
     cohorts = users.assign(night_buyer=n.gt(0), both=n.gt(0) & users.day_orders.gt(0)).groupby(
         ["city", "experiment_group", "night_buyer"], as_index=False).agg(
             assigned=("night_orders","size"), day_orders=("day_orders","sum"), both=("both","sum"))
-    return {"cohorts": cohorts, "event": event, "forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
+    # Freeze membership over launch weeks. Only aggregate measures leave DuckDB.
+    # Cohorts overlap. Select exactly one before summing across order dimensions.
+    segments = con.execute("""
+        WITH scoped AS (
+            SELECT *, bool_or(is_night) OVER w AS night_buyer,
+                   bool_or(NOT is_night) OVER w AS day_buyer,
+                   count(*) OVER w >= 2 AS repeat_buyer
+            FROM fct_orders WHERE is_post_launch WINDOW w AS (PARTITION BY customer_id)
+        )
+        SELECT cohort, city, experiment_group, week_no, is_night,
+               count(*) AS orders, sum(gmv) AS gmv, sum(refund_amount) AS refunds,
+               sum(discount) AS discounts, countif(is_on_time) AS on_time
+        FROM scoped CROSS JOIN unnest(['all','night','day','repeat']) t(cohort)
+        WHERE CASE cohort WHEN 'night' THEN night_buyer WHEN 'day' THEN day_buyer
+                          WHEN 'repeat' THEN repeat_buyer ELSE true END
+        GROUP BY ALL ORDER BY ALL""").df()
+    if segments.orders.min() < 5:
+        raise ValueError("Review small cohort cells before publication")
+    return {"segments": segments, "cohorts": cohorts, "event": event, "forward": forward, "groups": groups, "never_night_users": baseline, "placebo_before_launch": placebo,
             "offer_effect_on_day_orders": mean_difference(t[:, 1], c[:, 1]),
             "day_orders_per_extra_night_order": {"estimate": float(delta[1] / delta[0]), "lo": lo, "hi": hi}}

@@ -78,7 +78,7 @@ The dashboard reads small pre-aggregated files. The local pipeline counts distin
 
 **Bonus**
 - *Do night users order more by day?* No sign of it, using difference-in-differences. Night users chose themselves, so this is not causal proof.
-- *4-week night forecast* by city, backtested against simple baselines, with intervals. Only one full holdout is possible and realized demand exceeded its upper bound. Scenarios with and without free delivery.
+- *4-week night forecast* by city, backtested against simple baselines, with intervals. Three overlapping four-week checks include one primary holdout with four weeks of training. Its demand exceeded the upper bound. Scenarios with and without free delivery.
 - *Ask the data chat* over a fixed set of defined metrics, showing equivalent DuckDB SQL for metric queries. Works without an API key.
 
 ## 8. Schedule

@@ -12,6 +12,7 @@ if sys.platform == "emscripten":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ask
+import interpret
 import charts
 import metrics as m
 
@@ -25,7 +26,7 @@ def reload_lock() -> threading.Lock:
 def refresh_modules() -> None:
     """After an update the live server can pair a new page with old helper modules still in memory. Reload any whose file changed."""
     with reload_lock():
-        for module in (m, charts, ask):  # metrics first, because the other two use it
+        for module in (m, interpret, charts, ask):  # metrics first, because the other two use it
             stamp = Path(module.__file__).stat().st_mtime_ns
             if getattr(module, "loaded_stamp", None) != stamp:
                 importlib.reload(module)
@@ -328,7 +329,7 @@ def forecast_view():
     st.markdown(f"**All cities · {overall.orders:,.0f} orders over 28 nights** · 80% prediction interval {overall.lo80:,.0f}–{overall.hi80:,.0f}")
     check = scalars()["forecast_check"]
     st.caption(f"Staffing benchmark at unchanged fees · {check['seasonal']:,} orders repeating the last week. "
-               f"The only full holdout exceeded the model range ({check['actual']:,} vs {check['high']:,.0f} upper bound).")
+               f"The policy interval covered {check['covered']} of {check['origins']} overlapping four-week windows. The primary holdout exceeded the model range ({check['actual']:,} vs {check['high']:,.0f} upper bound).")
     st.caption(f"Unchanged fees · plan for {check['ensemble']:,.0f} orders using an equal blend. "
                f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
                f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
@@ -364,7 +365,7 @@ def experiment() -> None:
     tiles.metric("Lift in weeks 7 and 8", f"{late['lift']:+.1%}", width="content", help=f"95% range {late['lift_lo']:.1%} to {late['lift_hi']:.1%}")
     tiles.metric("Change in night conversion", f"{100 * conversion['diff']:+.2f} pts", width="content", help=f"Not significant, p = {conversion.p:.2f}")
     st.markdown("**Weekly lift in night orders per assigned user, free delivery versus control**")
-    st.caption("Lines show 95% ranges. All 42,000 assigned users are counted, including those who never ordered at night.")
+    st.caption(f"Lines show 95% ranges. All {saved('day_orders_cohorts').assigned.sum():,} assigned users are counted, including those who never ordered at night.")
     plot(charts.lift(saved("experiment_weekly"), money["lift_needed_to_pay_back"]), "lift")
     st.markdown("**Change in night margin per assigned user, by week (₹)**")
     st.caption("The offer lost money every week, and the loss grew as the extra orders faded.")
@@ -423,6 +424,13 @@ def show_answer(reply: ask.Answer, key: str) -> None:
 def chat() -> None:
     st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
+    with st.expander("How the chat interprets your question"):
+        st.markdown("""
+- **Experiment group size** includes everyone assigned. Ask for *active buyers* to count purchasers.
+- **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
+- **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
+- **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities.
+""")
     st.caption("Ask one metric at a time. Repeat buyers have 2+ orders in the selected slice. Orders by repeat buyers include their first order. Repeat orders exclude it. For a joint share, say “of all orders”. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
     history = st.session_state.setdefault("chat", [])
     picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")

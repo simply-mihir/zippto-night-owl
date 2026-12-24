@@ -126,6 +126,8 @@
   "actual": 14280,
   "seasonal": 14152,
   "ensemble": 13995.2568,
+  "covered": 2,
+  "origins": 3,
   "stress_low": 13392.3824,
   "stress_high": 14598.1312,
   "weekly_mae": 61.4573978,

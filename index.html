@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/quick.json?release=ae1bc60b066d4e43" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/quick.json?release=3cf6ddfaf804f647" as="fetch" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
 <style>
@@ -20,6 +20,12 @@ body{margin:0}
 #boot button{cursor:pointer;color:white;background:#175bb0;font-weight:600}
 #boot section div{background:white;border:1px solid #dfe6ef;border-radius:10px;padding:15px;overflow-wrap:anywhere}
 #boot strong{display:block;font-size:clamp(18px,3vw,26px);font-variant-numeric:tabular-nums}
+#boot details{margin:12px 0;overflow:auto}
+#boot summary{cursor:pointer;color:#1257aa}
+#boot table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#boot td,#boot th{text-align:right;padding:6px;white-space:nowrap;border-bottom:1px solid #dfe6ef}
+#boot tr[aria-current=true]{background:#e0edff}
+#boot td button{padding:3px 6px;background:white;color:#1257aa}
 #boot progress{width:100%;accent-color:#175bb0}
 @media(max-width:630px){#boot article{margin:0;padding:16px}#boot form,#boot section{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#boot section div{padding:9px}#boot strong{font-size:17px}}
 .st-key-quick_import{display:none!important}
@@ -30,7 +36,7 @@ body{margin:0}
 <article>
 <small>ZIPPTO &nbsp; / &nbsp; 28 SEP – 22 NOV 2026 &nbsp; · &nbsp; IST</small>
 <h1>Night Owl</h1>
-<p>Free delivery lifted night orders per user by 14.85% and cut night contribution by ₹12.48 per user. Restore the ₹25 fee and test fewer stores.</p>
+<p id="headline">Free delivery changed night orders per user by +14.85% and night contribution by ₹-12.48 per user. Restore the ₹25 fee and test fewer stores.</p>
 <form id="filters">
 <label>City<select><option>All</option><option>Bengaluru</option><option>Mumbai</option><option>Hyderabad</option><option>Gurugram</option></select></label>
 <label>Week<select id="week"><option value="0">Since launch</option></select></label>
@@ -39,17 +45,21 @@ body{margin:0}
 </form>
 <section id="tiles" aria-live="polite"></section>
 <aside id="scope"></aside>
+<details id="weekly"><summary>Compare launch weeks and select a week</summary>
+<table><thead><tr><th>Week</th><th>Orders</th><th>GMV (₹)</th><th>AOV (₹)</th><th>Margin / order (₹)</th><th>Repeat</th><th>On time</th></tr></thead><tbody id="rows"></tbody></table>
+</details>
 <p id="loading">Opening Streamlit for drill-downs, chat, forecast and experiments. You can use the filters above while it loads.</p>
 <progress></progress><button hidden id="open">Open full dashboard with these filters</button>
 <nav><a href="report/zippto_report.pdf">Full report</a><a href="report/cfo_memo.pdf">CFO memo</a><a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers &amp; SQL</a></nav>
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=ae1bc60b066d4e43';
+const asset=path=>'./'+path+'?release=3cf6ddfaf804f647';
 const el=id=>document.getElementById(id);
 for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
 const selects=[...el('filters').querySelectorAll('select')];
 let explored=false;
+el('weekly').ontoggle=()=>{explored=true};
 el('filters').addEventListener('change',()=>{explored=true});
 el('filters').onfocusin=()=>{explored=true};
 fetch(asset('app/data/quick.json')).then(r=>r.json()).then(data=>{
@@ -67,6 +77,21 @@ fetch(asset('app/data/quick.json')).then(r=>r.json()).then(data=>{
      return tile;
    });
    el('tiles').replaceChildren(...tiles);
+   const rows=[];
+   for(let w=9;w<=16;w++){
+     const tr=document.createElement('tr'),td=document.createElement('td'),b=document.createElement('button');
+     tr.setAttribute('aria-current',String(Number(keys[1])===w));
+     b.textContent='W'+w;
+     b.onclick=()=>{explored=true;el('week').value=String(w);refresh()};
+     td.append(b);tr.append(td);
+     data[[keys[0],w,keys[2],keys[3]].join('|')].forEach((n,i)=>{
+       const cell=document.createElement('td');
+       cell.textContent=n.toLocaleString('en-IN',{minimumFractionDigits:i?2:0,maximumFractionDigits:i?2:0})+(i>3?'%':'');
+       tr.append(cell);
+     });
+     rows.push(tr);
+   }
+   el('rows').replaceChildren(...rows);
    el('scope').textContent=(keys[2]==='All'?'Includes applicable night store costs.':'Arm margins exclude shared store costs.')+' Before refunds. Repeat means two or more orders in the selection. On time uses the 15-minute night or 10-minute day promise.';
  }
  el('filters').onchange=refresh;refresh();
@@ -104,8 +129,15 @@ const observer=new MutationObserver(()=>{
 });
 observer.observe(root,{subtree:true,childList:true});
 try {
- const [{mount},paths]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js'),fetch(asset('browser-files.json')).then(r=>r.json())]);
- const files=Object.fromEntries(paths.map(path=>[path,{url:asset(path)}]));
+ const [{mount},paths,texts]=await Promise.all([
+   import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js'),
+   fetch(asset('browser-files.json')).then(r=>r.json()),
+   fetch(asset('browser-text.json')).then(r=>r.json()).catch(()=>({}))
+ ]);
+ const files=Object.fromEntries(paths.map(path=>[path,texts[path]??{url:asset(path)}]));
+ setTimeout(()=>{
+   if(el('loading') && el('open').hidden) el('loading').textContent='Still loading Streamlit. Weekly comparisons, filters and both reports remain available. If loading stalls, reload the page.';
+ },45000);
  runtime=mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py',files,requirements:['plotly==6.5.0']},root);
 } catch(error) {
  el('loading').textContent='Streamlit could not load. The filters and public reports are available above and below.';

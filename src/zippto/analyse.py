@@ -326,13 +326,19 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
-**Planning check.** Repeating the latest week gives {fc["check"]["seasonal"]:,} orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The sole 28-night holdout had {fc["check"]["actual"]:,} orders, outside the model’s simulated 80% range of {fc["check"]["low"]:,.0f}–{fc["check"]["high"]:,.0f}. Allow spare capacity. Neither method has enough independent validation to establish a winner.
+**Planning check.** Repeating the latest week gives {fc["check"]["seasonal"]:,} orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The primary 28-night holdout had {fc["check"]["actual"]:,} orders, outside the model’s simulated 80% range of {fc["check"]["low"]:,.0f}–{fc["check"]["high"]:,.0f}. Allow spare capacity. Neither method has enough independent validation to establish a winner.
 
 {table(fc["validation"].query("city == 'Network' and horizon == 28"), {"model":"Full holdout","actual":"Actual","predicted":"Projected","bias":"Forecast minus actual","mae":"Nightly MAE","wape":"Nightly WAPE %","total_error_pct":"Total error %"})}
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
 The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:,.0f} orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
+
+### Four-week sensitivity to the training cutoff
+
+Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered {fc["check"]["covered"]} of {fc["check"]["origins"]} windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. Refit each week and log forecasts before observing new demand.
+
+{table(fc["rolling"], {"training":"Training nights", "actual":"Actual", "seasonal":"Seasonal", "policy":"Policy", "blend":"Blend", "blend_error":"Blend minus actual", "low":"Policy low","high":"Policy high","miss":"Miss"})}
 
 ### Weekly capacity check
 
@@ -346,7 +352,7 @@ Pearson dispersion compares squared errors with Poisson variance across city, ar
 
 {table(fc["block"], {"training":"Training nights","horizon":"Horizon","dispersion":"Dispersion","lag1":"Lag one","low":"Block low","high":"Block high","actual":"Actual"})}
 
-Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
+Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split in this series tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
 
 {table(fc["backtest"], {"model": "Model", "nightly_error_pct": "Nightly error %", "city_total_error_pct": "City total error %"})}
 

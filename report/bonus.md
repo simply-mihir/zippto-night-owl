@@ -85,7 +85,7 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
-**Planning check.** Repeating the latest week gives 14,152 orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The sole 28-night holdout had 14,280 orders, outside the model’s simulated 80% range of 13,688–14,208. Allow spare capacity. Neither method has enough independent validation to establish a winner.
+**Planning check.** Repeating the latest week gives 14,152 orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The primary 28-night holdout had 14,280 orders, outside the model’s simulated 80% range of 13,688–14,208. Allow spare capacity. Neither method has enough independent validation to establish a winner.
 
 | Full holdout | Actual | Projected | Forecast minus actual | Nightly MAE | Nightly WAPE % | Total error % |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -98,6 +98,16 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
 The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
+
+### Four-week sensitivity to the training cutoff
+
+Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered 2 of 3 windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. Refit each week and log forecasts before observing new demand.
+
+| Training nights | Actual | Seasonal | Policy | Blend | Blend minus actual | Policy low | Policy high | Miss |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 14 | 14,526 | 15,064 | 14,248 | 14,656 | 129.84 | 13,825 | 14,720 | 0.00 |
+| 21 | 14,302 | 15,164 | 14,225 | 14,695 | 392.51 | 13,951 | 14,542 | 0.00 |
+| 28 | 14,280 | 14,240 | 13,958 | 14,099 | -180.77 | 13,688 | 14,208 | 71.90 |
 
 ### Weekly capacity check
 
@@ -123,7 +133,7 @@ Pearson dispersion compares squared errors with Poisson variance across city, ar
 | 49 | 7 | 1.02 | -0.1720 | 3,399 | 3,577 | 3,538 |
 | 56 | 28 | 1.03 | -0.2175 | 13,669 | 13,994 | - |
 
-Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
+Train on 28, 35, 42 and 49 nights, then forecast the remaining 28, 21, 14 and 7 nights. Only the first split in this series tests the full horizon. Errors are sums of absolute errors divided by summed actual demand, at city-night and city-window level. Nightly coverage cannot validate the 28-night intervals.
 
 | Model | Nightly error % | City total error % |
 | --- | --- | --- |

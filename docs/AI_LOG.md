@@ -1,6 +1,6 @@
 # AI log
 
-Kept during the build as raw material for M7. Only things that actually happened go here. AI tool: Claude Code.
+Kept during the build as raw material for M7. Only things that actually happened go here. AI tools included Claude Code and Codex.
 
 ## Where AI helped
 - Profiled the raw files and found that duplicates cross the two source systems.
@@ -67,3 +67,9 @@ The four-week paired pilot includes full-coverage comparison nights. Its modeled
 An audit found the chat returned the buyer count for “How many night orders were placed by repeat customers?” A repeat buyer placed at least two orders within the selection. There are 8,968 night buyers, including 7,687 repeat buyers. Subtract 1,281 one-time buyers from 29,343 orders to get 28,062 orders from repeat buyers. Subtracting all buyers instead gives 20,375 orders after the first. The revised tests independently group delivered orders by customer and city, exercise the browser and SQL paths, and check which population each percentage uses.
 
 Ambiguous refund shares now request a choice between money and affected orders. The rules still have a finite vocabulary. For a new question, check the displayed population and denominator before using the result.
+
+### Auditing new wording
+
+The chat previously counted only 18,698 active buyers when asked for control group size. The assignment file has 20,902 control users. It also treated night buyers as a filter on order time, omitting their daytime purchases. Codex introduced explicit buyer and order populations and separate reference windows for percentages. Independent SQL checks compare cohort GMV and counts in every city by week. New prompts also test ranking direction, synonymous buyer descriptions and the distinction between active and assigned users.
+
+The forecast now tests two earlier starting points in addition to the original four-week holdout. The three windows share observations. The added checks describe sensitivity to the cutoff and cannot prove reliable interval coverage.

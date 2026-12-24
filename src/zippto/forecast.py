@@ -222,12 +222,31 @@ def run(con, users) -> dict:
     check = dict(low=float(bounds[0]), high=float(bounds[1]), actual=int(counts[:,:,HORIZON:].sum()),
                  seasonal=int(predict(MODELS[0], counts, size, HORIZON).sum()))
     check["ensemble"] = float((check["seasonal"] + predict(MODELS[-1], counts, size, HORIZON).sum())/2)
+    # Two earlier origins probe the same horizon with shorter training histories.
+    # They overlap the primary evaluation and cannot increase independent sample size.
+    rolling = []
+    for origin in range(14, NIGHTS-HORIZON+1, 7):
+        train = counts[:, :, :origin]
+        actual = int(counts[:, :, origin:origin+HORIZON].sum())
+        seasonal = int(predict(MODELS[0], train, size, HORIZON).sum())
+        policy = predict(MODELS[-1], train, size, HORIZON).sum()
+        blend_point = (seasonal + policy) / 2
+        sim = np.random.default_rng(17)
+        rates = simulate(train, size, np.arange(origin, origin+HORIZON), sim, 1000)
+        samples = sim.poisson((rates * size[None,:,:,None]).sum(axis=2)).sum(axis=(1,2))
+        low, high = np.quantile(samples, [.1,.9])
+        rolling.append(dict(training=origin, actual=actual, seasonal=seasonal, policy=policy,
+                            blend=blend_point, blend_error=blend_point-actual, low=low, high=high,
+                            miss=max(0., low-actual, actual-high)))
+    rolling = pd.DataFrame(rolling)
+    check["covered"] = int(rolling.miss.eq(0).sum())
+    check["origins"] = len(rolling)
     weekly = weekly_checks(counts, size)
     blend = weekly[weekly.model == "Equal seasonal and decay"]
     # Stress case: the worst observed weekly miss persists in all four weeks.
     stress = float(blend.absolute_error.max() * HORIZON / 7)
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
-    return {"weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    return {"rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}
