@@ -553,8 +553,19 @@ def chat() -> None:
         picked = None
     if question := typed or picked or st.session_state.pop("startup_question",None):
         if typed and history and history[-1][1].understood:
-            question = ask.follow_up(question, history[-1][0], history[-1][1])
-        history.append((question, ask.dashboard_answer(connection(), question)))
+            if m.BROWSER:
+                turn = ask.shared_query.follow_up(history[-1][0], question)
+                if turn.get("question") != question and turn.get("ok"):
+                    question = turn["question"]
+                elif turn.get("detail") == "No filters changed.":
+                    history.append((question, ask.Answer(turn["text"], understood=False)))
+                    question = None
+                else:
+                    question = ask.follow_up(question, history[-1][0], history[-1][1])
+            else:
+                question = ask.follow_up(question, history[-1][0], history[-1][1])
+        if question:
+            history.append((question, ask.dashboard_answer(connection(), question)))
         del history[:-10]
     for i, (question, reply) in reversed(list(enumerate(history))):
         st.chat_message("user").text(question)

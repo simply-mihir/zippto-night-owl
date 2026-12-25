@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/drill.json?release=4f78d6140f9ec731" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/drill.json?release=aa13af0d39751caf" as="fetch" crossorigin>
 <style>
 button[data-weekly-csv]{border:1px solid #1359a1;color:#1359a1;font:600 15px system-ui;border-radius:7px;background:white;padding:10px 16px;cursor:pointer}
 button[data-weekly-csv]:hover{background:#edf5ff}
@@ -59,7 +59,11 @@ body{margin:0}
 </form>
 <section id="tiles" aria-live="polite"></section>
 <aside id="scope"></aside>
-<button id="quickcsv" type="button" disabled>Download weekly CSV</button>
+<details id="trend"><summary>Weekly trend for this selection</summary>
+<label>Metric <select id="trendMetric"></select></label>
+<aside>All eight launch weeks. Select a bar to inspect that week. Negative values extend left of zero.</aside>
+<div id="trendBars"></div></details>
+<button id="quickcsv"  type="button" disabled>Download weekly CSV</button>
 <details id="drill"><summary>Compare cities and drill down to stores</summary>
 <aside id="drillnote">Select a city to see its stores. Select a store for its weekly results.</aside>
 <button id="up" hidden type="button">Back to all cities</button>
@@ -73,7 +77,8 @@ body{margin:0}
 <form id="askform"><input aria-label="Ask the data" maxlength="300" required placeholder="How many night orders in Mumbai were late or refunded?"><button>Ask the data</button></form>
 <aside id="askstatus" aria-live="polite"></aside>
 <div id="try"><button>Night margin per order by city</button><button>Did free delivery work?</button><button>Forecast night orders</button><button>Median night order value by city</button></div>
-<ol id="replies" aria-live="polite"></ol>
+<aside>After a simple question, try “same for Mumbai in week 12” or “next week”. <button type="button" id="clearContext">Clear conversation</button></aside>
+<ol id="replies"  aria-live="polite"></ol>
 <details><summary>How to check an answer</summary>
 <p>Each answer shows its scope. Counts use delivered orders in IST. For percentages, put the reference group first. “Of refunded night orders, what share came from Mumbai?” uses refunds across all cities as the denominator.</p>
 <p>Use parentheses for mixed AND and OR. Try “What share of Mumbai night buyers ordered exactly twice?” or compare two cities by average basket. Combine whole-rupee cutoffs with AND or OR, exclude multiple cities, or count customers with a specific number of purchases in weeks 9–16. Use a whole-rupee basket cutoff or ask for P10, P25, median, P75, P90, P95 or P99 of order values. Percentiles cover one city or all cities for one week, pre-launch, post-launch or all 16 weeks, with 20+ orders. Use 10 or 15 minutes for delivery times. Type Q1 to Q12 for a published answer. The full Streamlit view adds SQL, store histories and follow-ups.</p>
@@ -107,7 +112,7 @@ SELECT round(f, 4) AS free_delivery, round(c, 4) AS control, round(100 * (f / c 
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=4f78d6140f9ec731';
+const asset=path=>'./'+path+'?release=aa13af0d39751caf';
 const el=id=>document.getElementById(id);
 function saveCSV(bytes){
  const href=URL.createObjectURL(new Blob([bytes],{type:'text/csv;charset=utf-8'}));
@@ -178,13 +183,28 @@ Promise.resolve(quickData || fetch(asset('app/data/quick.json')).then(r=>r.json(
      return tile;
    });
    el('tiles').replaceChildren(...tiles);
+   const metric=el('trendMetric');
+   if(!metric.options.length)labels.forEach((label,i)=>metric.add(new Option(label,i)));
+   metric.onchange=refresh;
+   const series=[];
    const rows=[];
    const csv=[['City','Store','Week','Experiment','Hour band','Store cost included','Orders','GMV','AOV','Margin per order','Repeat %','On time %']];
    for(let w=9;w<=16;w++){
      const weekly=selected?selected[[w,keys[2],keys[3]].join('|')]:data[[keys[0],w,keys[2],keys[3]].join('|')];
+     series.push(weekly?.[+metric.value]??null);
      if(weekly && (!Number(keys[1])||Number(keys[1])===w))csv.push([keys[0],store||'All',w,keys[2],keys[3],keys[2]==='All',...weekly]);
      rows.push(row('W'+w,weekly,()=>{explored=true;el('week').value=String(w);refresh()},Number(keys[1])===w));
    }
+   const lo=Math.min(0,...series),hi=Math.max(0,...series),span=hi-lo||1;
+   el('trendBars').replaceChildren(...series.map((v,i)=>{
+     const bar=document.createElement('button'),zero=-100*lo/span,end=100*(v-lo)/span;
+     bar.type='button';bar.disabled=v===null;
+     bar.style.cssText='display:block;width:100%;margin:4px 0;text-align:left;color:#102946;border:1px solid #ccd8e7';
+     bar.style.background='linear-gradient(to right,white '+Math.min(zero,end)+'%, '+(v<0?'#ffcdc0':'#aeddd7')+' 0 '+Math.max(zero,end)+'%,white 0)';
+     bar.textContent='Week '+(9+i)+' · '+(v===null?'—':(+metric.value>0&&+metric.value<4?'₹':'')+v.toLocaleString('en-IN',{maximumFractionDigits:2})+(+metric.value>3?'%':''));
+     bar.onclick=()=>{el('week').value=String(9+i);refresh()};
+     return bar;
+   }));
    el('rows').replaceChildren(...rows);
    el('quickcsv').disabled=csv.length<2;
    el('quickcsv').onclick=()=>{explored=true;saveCSV('\uFEFF'+csv.map(r=>r.join(',')).join('\r\n'))};
@@ -357,6 +377,12 @@ const NightOwl = (() => {
     for(const m of s.matchAll(/\b(?:between |outside )?(?:rs )?(\d+) (?:and |to )rs (\d+)\b/g)){
       if(+m[1]>+m[2]&&/^(between |outside )| to /.test(m[0]))reject('Give the lower basket bound first.');
     }
+    // Strip conversational framing only at the sentence boundary.
+    s=s.replace(/^(?:hey |hi |please )*(?:(?:could|can|would) you (?:please )?)?(?:tell me |show me |work out |help me find |figure out |find out |check |give me )(?=what |which |how |the |whether )/,'')
+      .replace(/\b(?:average ticket size|average spend per checkout|average cart value|mean basket spend)\b/g,'aov')
+      .replace(/\b(?:in comparison with|when compared with|stacked against)\b/g,'versus')
+      .replace(/\b(?:more expensive|pricier) (night |day )?(?:baskets|orders) on average\b/g,'higher $1aov')
+      .replace(/\b(?:came back|returned) for (?:a |another )?second (?:purchase|order)\b/g,'made at least two orders');
     // Bind statistical modifiers before mapping their underlying nouns.
     s=s.replace(/\b(?:precisely|exactly on the dot)\b/g,'exactly')
       .replace(/\b(?:how large|how big|how small)\b/g,'what')
@@ -1169,7 +1195,64 @@ const NightOwl = (() => {
       return {ok:false,text:message,suggestion:keep?input:suggestion,detail:keep?'Edit the original question to keep your filters.':'A simpler question may omit some filters. Check before running or open Streamlit for additional detail.'};
     }
   }
-  return {run,normalize,compile};
+  // A follow-up is a patch on one previous, explicit selection. Require
+  // the whole turn to parse and never guess an operand for a comparison.
+  function resolve(previous,input){
+    if(!previous||typeof input!=='string'||input.length>300)return input;
+    const text=input.toLowerCase().trim().replace(/[?!\.]+$/,'')
+      .replace(/^(?:and |now |what about |how about |same (?:thing )?(?:but |for )?|switch to |instead use |make (?:it|that) )/,'')
+      .replace(/ instead$/,'').replace(/\b(?:wk|w)\s*(\d+)\b/g,'week $1');
+    const slots=[
+      ['city',/\b(?:mumbai|bombay|bengaluru|bangalore|gurugram|gurgaon|hyderabad)\b/gi],
+      ['week',/\b(?:weeks? \d+(?: (?:to|through) \d+)?|since launch|post launch|last week|first week|week before|next week|previous week|following week)\b/gi],
+      ['period',/\b(?:daytime|day|nighttime|night|overnight)\b/gi],
+      ['arm',/\b(?:free delivery group|control group|treatment group|control|treatment)\b/gi],
+      ['metric',/\b(?:net gmv|gmv|aov|average order value|margin per order|refund rate|repeat rate|orders)\b/gi]
+    ];
+    // A self-contained multi-slot query starts a fresh conversation.
+    const follow=/^(?:and |now |what about |how about |same |switch to |instead |make )/i.test(input.trim());
+    const edits=[];
+    let rest=text;
+    for(const [key,pattern] of slots){
+      const found=rest.match(pattern)||[];
+      if(found.length>1)return input;
+      if(found.length){edits.push([key,pattern,found[0]]);rest=rest.replace(pattern,' ');}
+    }
+    if(!edits.length||rest.replace(/\b(?:for|the|and|in|at|during|please)\b|[\s,]/g,''))return input;
+    if(!follow&&edits.length>1&&edits.some(([key])=>key==='metric'))return input;
+    const ambiguous=()=>{throw new RangeError('Please restate the measure, city and week for this comparison.');};
+    let question=previous.trim().replace(/[?.!]+$/,'');
+    if(/\b(?:versus|vs|compare|excluding|except|outside|or|both|between|by city|by week|each|which|rank|before launch|pre.launch)\b/i.test(question))ambiguous();
+    for(let [key,pattern,value] of edits){
+      const matches=question.match(pattern)||[];
+      if(matches.length>1)ambiguous();
+      if(key==='week'&&/^(?:previous|next|following) week$|^week before$/.test(value)){
+        const w=/^week (\d+)$/i.exec(matches[0]||'');
+        if(!w)ambiguous();
+        const n=+w[1]+(/next|following/.test(value)?1:-1);
+        if(n<1||n>16)throw new RangeError('That week falls outside weeks 1–16.');
+        value='week '+n;
+      }
+      if(key==='metric'){
+        if(!matches.length||/\b(?:percent|share|fraction|buyers|users|customers|discount|late|refunded|per|how many|count|distinct)\b/i.test(question))ambiguous();
+      }
+      if(key==='arm'&&/\bfree delivery\b(?! group)/i.test(question))ambiguous();
+      if(key==='week'&&!matches.length&&/\b(?:w\d+|weeks?|launch)\b/i.test(question))ambiguous();
+      question=matches.length?question.replace(pattern,value):question+' '+value;
+    }
+    return question;
+  }
+  function turn(db,input,previous){
+    try{
+      const question=resolve(previous,input);
+      const reply=run(db,question);
+      return {...reply,question};
+    }catch(e){
+      if(!(e instanceof RangeError))throw e;
+      return {ok:false,text:e.message,detail:'No filters changed.',question:input};
+    }
+  }
+  return {run,normalize,compile,resolve,turn};
 })();
 if(typeof module!=='undefined')module.exports=NightOwl;
 
@@ -1217,16 +1300,23 @@ const opened=performance.now();
 performance.mark('chat-ready');
 const timing=el('timing');
 timing.textContent='Dashboard and chat ready '+Math.round(opened)+' ms after navigation.';
+let priorQuestion='';
+el('clearContext').onclick=()=>{priorQuestion='';el('replies').replaceChildren();el('askstatus').textContent='Conversation cleared.'};
 const submitQuestion=input=>{
   const text=input.trim();
   if(!text)return;
   const start=performance.now();
   let reply;
-  try{reply=NightOwl.run(instantData,text);}
+  try{
+    reply=NightOwl.turn(instantData,text,priorQuestion);
+    if(reply.ok)priorQuestion=reply.metric==='report'?'':reply.question;
+    el('askstatus').textContent='';
+  }
   catch{reply={ok:false,text:'This calculation could not finish. Try a single metric or use Streamlit.',detail:''};}
   const item=document.createElement('li');
   const add=(type,value)=>{const child=document.createElement(type);child.textContent=value;item.append(child);return child};
   add('small',text);
+  if(reply.ok&&reply.question!==text)add('aside','Using “'+reply.question+'”');
   add('output',reply.text);
   add('aside',reply.detail);
   if(!reply.ok){
@@ -1236,7 +1326,7 @@ const submitQuestion=input=>{
     add('button','Try extended analysis in Streamlit').onclick=()=>{
       question.value=text;queued=true;explored=true;
       el('askstatus').textContent='Opening extended chat. You can still ask other questions here.';
-      advancedQuery=text;
+      advancedQuery=reply.question||text;
       if(ready)askNow();else launch();
     };
   }

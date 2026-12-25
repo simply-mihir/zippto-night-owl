@@ -152,6 +152,12 @@ const NightOwl = (() => {
     for(const m of s.matchAll(/\b(?:between |outside )?(?:rs )?(\d+) (?:and |to )rs (\d+)\b/g)){
       if(+m[1]>+m[2]&&/^(between |outside )| to /.test(m[0]))reject('Give the lower basket bound first.');
     }
+    // Strip conversational framing only at the sentence boundary.
+    s=s.replace(/^(?:hey |hi |please )*(?:(?:could|can|would) you (?:please )?)?(?:tell me |show me |work out |help me find |figure out |find out |check |give me )(?=what |which |how |the |whether )/,'')
+      .replace(/\b(?:average ticket size|average spend per checkout|average cart value|mean basket spend)\b/g,'aov')
+      .replace(/\b(?:in comparison with|when compared with|stacked against)\b/g,'versus')
+      .replace(/\b(?:more expensive|pricier) (night |day )?(?:baskets|orders) on average\b/g,'higher $1aov')
+      .replace(/\b(?:came back|returned) for (?:a |another )?second (?:purchase|order)\b/g,'made at least two orders');
     // Bind statistical modifiers before mapping their underlying nouns.
     s=s.replace(/\b(?:precisely|exactly on the dot)\b/g,'exactly')
       .replace(/\b(?:how large|how big|how small)\b/g,'what')
@@ -964,6 +970,63 @@ const NightOwl = (() => {
       return {ok:false,text:message,suggestion:keep?input:suggestion,detail:keep?'Edit the original question to keep your filters.':'A simpler question may omit some filters. Check before running or open Streamlit for additional detail.'};
     }
   }
-  return {run,normalize,compile};
+  // A follow-up is a patch on one previous, explicit selection. Require
+  // the whole turn to parse and never guess an operand for a comparison.
+  function resolve(previous,input){
+    if(!previous||typeof input!=='string'||input.length>300)return input;
+    const text=input.toLowerCase().trim().replace(/[?!\.]+$/,'')
+      .replace(/^(?:and |now |what about |how about |same (?:thing )?(?:but |for )?|switch to |instead use |make (?:it|that) )/,'')
+      .replace(/ instead$/,'').replace(/\b(?:wk|w)\s*(\d+)\b/g,'week $1');
+    const slots=[
+      ['city',/\b(?:mumbai|bombay|bengaluru|bangalore|gurugram|gurgaon|hyderabad)\b/gi],
+      ['week',/\b(?:weeks? \d+(?: (?:to|through) \d+)?|since launch|post launch|last week|first week|week before|next week|previous week|following week)\b/gi],
+      ['period',/\b(?:daytime|day|nighttime|night|overnight)\b/gi],
+      ['arm',/\b(?:free delivery group|control group|treatment group|control|treatment)\b/gi],
+      ['metric',/\b(?:net gmv|gmv|aov|average order value|margin per order|refund rate|repeat rate|orders)\b/gi]
+    ];
+    // A self-contained multi-slot query starts a fresh conversation.
+    const follow=/^(?:and |now |what about |how about |same |switch to |instead |make )/i.test(input.trim());
+    const edits=[];
+    let rest=text;
+    for(const [key,pattern] of slots){
+      const found=rest.match(pattern)||[];
+      if(found.length>1)return input;
+      if(found.length){edits.push([key,pattern,found[0]]);rest=rest.replace(pattern,' ');}
+    }
+    if(!edits.length||rest.replace(/\b(?:for|the|and|in|at|during|please)\b|[\s,]/g,''))return input;
+    if(!follow&&edits.length>1&&edits.some(([key])=>key==='metric'))return input;
+    const ambiguous=()=>{throw new RangeError('Please restate the measure, city and week for this comparison.');};
+    let question=previous.trim().replace(/[?.!]+$/,'');
+    if(/\b(?:versus|vs|compare|excluding|except|outside|or|both|between|by city|by week|each|which|rank|before launch|pre.launch)\b/i.test(question))ambiguous();
+    for(let [key,pattern,value] of edits){
+      const matches=question.match(pattern)||[];
+      if(matches.length>1)ambiguous();
+      if(key==='week'&&/^(?:previous|next|following) week$|^week before$/.test(value)){
+        const w=/^week (\d+)$/i.exec(matches[0]||'');
+        if(!w)ambiguous();
+        const n=+w[1]+(/next|following/.test(value)?1:-1);
+        if(n<1||n>16)throw new RangeError('That week falls outside weeks 1–16.');
+        value='week '+n;
+      }
+      if(key==='metric'){
+        if(!matches.length||/\b(?:percent|share|fraction|buyers|users|customers|discount|late|refunded|per|how many|count|distinct)\b/i.test(question))ambiguous();
+      }
+      if(key==='arm'&&/\bfree delivery\b(?! group)/i.test(question))ambiguous();
+      if(key==='week'&&!matches.length&&/\b(?:w\d+|weeks?|launch)\b/i.test(question))ambiguous();
+      question=matches.length?question.replace(pattern,value):question+' '+value;
+    }
+    return question;
+  }
+  function turn(db,input,previous){
+    try{
+      const question=resolve(previous,input);
+      const reply=run(db,question);
+      return {...reply,question};
+    }catch(e){
+      if(!(e instanceof RangeError))throw e;
+      return {ok:false,text:e.message,detail:'No filters changed.',question:input};
+    }
+  }
+  return {run,normalize,compile,resolve,turn};
 })();
 if(typeof module!=='undefined')module.exports=NightOwl;

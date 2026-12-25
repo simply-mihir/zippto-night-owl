@@ -149,3 +149,15 @@ Buyer frequencies count active customers with one or more purchases in the selec
 The [two evaluation sets](docs/validation/README.md#numeric-and-language-audit) record first attempts and regression results separately. The opening page and Streamlit use the same planner. Opening the workspace adds follow-ups, detailed tables and the Python interpreter. Python and the dependency graph prepare in parallel with dashboard assets when browser conditions allow. “How to check an answer” shows page timing. The workspace timer ends at the first rendered Streamlit metric.
 
 For a two-city comparison try “Did Mumbai or Gurugram have a bigger average night basket in week 11?” For a buyer share try “What percentage of Mumbai night buyers made at least five purchases at night?” The second answer counts 605 out of 2,736 active buyers (22.11%). A different period for the purchases would require a separate cohort calculation. See the [200 additional checks](docs/validation/README.md#city-comparisons-and-buyer-percentages).
+
+### Working without a Python startup wait
+
+Open **Weekly trend for this selection** to chart any of the six measures across launch weeks. Selecting a bar switches the KPIs to that week. Filters, store drill-down, comparisons, CSV export, SQL, and chat work before the Python runtime is ready. Full Streamlit still downloads a runtime and packages. Startup time varies by device and network.
+
+Ask “Mumbai night AOV in week 10”, then “same for Bengaluru in week 11”, then “next week”. The opening page shows the resolved question. Clear the conversation to reset. Use complete questions for comparisons and complex buyer cohorts. Both interfaces rely on aggregate data and can decline unsupported language.
+
+### Extending the observed history
+
+Run `PYTHONPATH=src .venv/bin/python -m zippto.prospective actuals.csv --extend` with cumulative observations in the format above starting 23 November 2026. Supply four or more complete weeks in seven-day increments. Include explicit zeros, every city and unchanged fees, assignment and store coverage. The command leaves published results untouched.
+
+The first 28 days score the original frozen forecasts. Subsequent disjoint 28-day checks assess a separate seasonal benchmark using only the four preceding observations for each weekday and city. The output includes the next 28 daily estimates per city, the observed week count and city-night errors. Aggregated city totals cannot identify new treatment effects. Updating the fee model would require arm-level data and exposures. No post-challenge observations are bundled.

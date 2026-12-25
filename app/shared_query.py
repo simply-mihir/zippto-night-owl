@@ -17,7 +17,7 @@ def worker():
     source = (HERE / "semantic.js").read_text()
     create = Function.new("payload", source + """
       const data=JSON.parse(payload);
-      return question=>JSON.stringify(NightOwl.run(data,question));
+      return (question,previous)=>JSON.stringify(NightOwl.turn(data,question,previous));
     """)
     return create((HERE / "data/instant.json").read_text())
 
@@ -25,7 +25,7 @@ def worker():
 def batch(questions):
     if sys.platform == "emscripten":
         evaluate = worker()
-        return [json.loads(evaluate(q)) for q in questions]
+        return [json.loads(evaluate(q,"")) for q in questions]
     import subprocess
     script = """
       const api=require('./semantic.js'),data=require('./data/instant.json');
@@ -47,3 +47,17 @@ def query(question):
         # failures in the UI instead of silently claiming a shared result.
         return {"ok":False, "unavailable":type(exc).__name__}
     return None if result.get("metric") == "report" else result
+
+def follow_up(previous, question):
+    """Use the same conversational resolver as the opening view."""
+    if sys.platform == "emscripten":
+        return json.loads(worker()(question, previous))
+    import subprocess
+    script = """
+      const api=require('./semantic.js'),data=require('./data/instant.json');
+      const [q,p]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+      process.stdout.write(JSON.stringify(api.turn(data,q,p)));
+    """
+    return json.loads(subprocess.check_output(
+        ["node","-e",script], cwd=HERE, input=json.dumps([question,previous]),
+        text=True, timeout=10))
