@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/drill.json?release=58b666a33e1a446c" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/drill.json?release=4f78d6140f9ec731" as="fetch" crossorigin>
 <style>
 button[data-weekly-csv]{border:1px solid #1359a1;color:#1359a1;font:600 15px system-ui;border-radius:7px;background:white;padding:10px 16px;cursor:pointer}
 button[data-weekly-csv]:hover{background:#edf5ff}
@@ -107,7 +107,7 @@ SELECT round(f, 4) AS free_delivery, round(c, 4) AS control, round(100 * (f / c 
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=58b666a33e1a446c';
+const asset=path=>'./'+path+'?release=4f78d6140f9ec731';
 const el=id=>document.getElementById(id);
 function saveCSV(bytes){
  const href=URL.createObjectURL(new Blob([bytes],{type:'text/csv;charset=utf-8'}));
@@ -1154,7 +1154,7 @@ const NightOwl = (() => {
         const diff=['repeatrate','refundrate','percent'].includes(metric)?num(value,2)+' pp':format(value,metric);
         result=rows[0].label+' minus '+rows[1].label+' = '+diff+'\n'+result;
       }
-      return {ok:true,metric,value,rows,text:result,detail:metricNames[metric]+' · '+rows[0].scope+(rows.length>1?' (first row)':'')};
+      return {ok:true,metric,value,rows,text:result,detail:(plan.numeric?.buyers&&metric==='percent'?'Active buyer share':metricNames[metric])+' · '+rows[0].scope+(rows.length>1?' (first row)':'')};
     }catch(e){
       if(!(e instanceof RangeError))throw e;
       const q=input.toLowerCase();

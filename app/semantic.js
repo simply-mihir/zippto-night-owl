@@ -949,7 +949,7 @@ const NightOwl = (() => {
         const diff=['repeatrate','refundrate','percent'].includes(metric)?num(value,2)+' pp':format(value,metric);
         result=rows[0].label+' minus '+rows[1].label+' = '+diff+'\n'+result;
       }
-      return {ok:true,metric,value,rows,text:result,detail:metricNames[metric]+' · '+rows[0].scope+(rows.length>1?' (first row)':'')};
+      return {ok:true,metric,value,rows,text:result,detail:(plan.numeric?.buyers&&metric==='percent'?'Active buyer share':metricNames[metric])+' · '+rows[0].scope+(rows.length>1?' (first row)':'')};
     }catch(e){
       if(!(e instanceof RangeError))throw e;
       const q=input.toLowerCase();

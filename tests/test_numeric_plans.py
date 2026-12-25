@@ -91,5 +91,6 @@ def test_city_choices_and_frequency_denominators():
     ])
     assert {r['label']:r['value'] for r in choice['rows']} == pytest.approx(
         {"Mumbai":469.05,"Gurugram":476.41},abs=.005)
+    assert share['detail'].startswith('Active buyer share')
     assert share['rows'][0]['ratio']==[605,2736]
     assert not cross['ok']
