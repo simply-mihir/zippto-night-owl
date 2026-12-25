@@ -1,0 +1,1702 @@
+[
+ {
+  "question": "What fraction of Hyderabad day customers in week 16 made at least 5 deliveries?",
+  "expected": {
+   "": 0.33264033264033266
+  },
+  "response": "0.33% (8 / 2,405)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Gurugram day customers in week 9 what percentage placed over 3 orders at day?",
+  "expected": {
+   "": 1.3174145738987237
+  },
+  "response": "1.32% (32 / 2,429)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night customers in Mumbai during week 11 ordered at least 2 times?",
+  "expected": {
+   "": 20.0
+  },
+  "response": "20.00% (184 / 920)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Mumbai day buyers in week 9 had exactly 3 day orders?",
+  "expected": {
+   "": 3.8480272771553823
+  },
+  "response": "3.85% (158 / 4,106)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 what percent of Mumbai day customers made at least 4 purchases during the day?",
+  "expected": {
+   "": 1.3668537954600928
+  },
+  "response": "1.37% (56 / 4,097)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Mumbai day customers in week 11 made at least 2 purchases?",
+  "expected": {
+   "": 27.05232837253961
+  },
+  "response": "27.05% (1,127 / 4,166)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad night shoppers in week 16 what percentage placed over 3 deliveries at night?",
+  "expected": {
+   "": 0.19801980198019803
+  },
+  "response": "0.20% (1 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day users in Mumbai during week 9 ordered fewer than 4 times?",
+  "expected": {
+   "": 98.4169508037019
+  },
+  "response": "98.42% (4,041 / 4,106)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Gurugram day customers in week 13 had exactly 2 day orders?",
+  "expected": {
+   "": 20.407315045719034
+  },
+  "response": "20.41% (491 / 2,406)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 what percent of Hyderabad night customers made over 4 purchases during the night?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Gurugram day buyers in week 11 made at least 3 orders?",
+  "expected": {
+   "": 6.239804241435563
+  },
+  "response": "6.24% (153 / 2,452)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Bengaluru day buyers in week 14 what percentage placed at least 4 purchases at day?",
+  "expected": {
+   "": 1.245704467353952
+  },
+  "response": "1.25% (58 / 4,656)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night customers in Bengaluru during week 14 ordered fewer than 2 times?",
+  "expected": {
+   "": 81.90854870775348
+  },
+  "response": "81.91% (824 / 1,006)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Hyderabad day buyers in week 9 had fewer than 2 day deliveries?",
+  "expected": {
+   "": 74.13143574717455
+  },
+  "response": "74.13% (1,771 / 2,389)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 9 what percent of Bengaluru night customers made at least 3 orders during the night?",
+  "expected": {
+   "": 2.8444444444444446
+  },
+  "response": "2.84% (32 / 1,125)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Hyderabad day buyers in week 13 made over 3 purchases?",
+  "expected": {
+   "": 1.4957264957264957
+  },
+  "response": "1.50% (35 / 2,340)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad day buyers in week 13 what percentage placed at least 2 orders at day?",
+  "expected": {
+   "": 26.282051282051285
+  },
+  "response": "26.28% (615 / 2,340)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night shoppers in Gurugram during week 12 ordered exactly 5 times?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 548)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru night shoppers in week 14 had exactly 4 night deliveries?",
+  "expected": {
+   "": 0.19880715705765406
+  },
+  "response": "0.20% (2 / 1,006)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 what percent of Bengaluru day shoppers made over 5 deliveries during the day?",
+  "expected": {
+   "": 0.0650759219088937
+  },
+  "response": "0.07% (3 / 4,610)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Gurugram day shoppers in week 11 made exactly 2 deliveries?",
+  "expected": {
+   "": 19.33115823817292
+  },
+  "response": "19.33% (474 / 2,452)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Bengaluru day buyers in week 9 what percentage placed fewer than 3 purchases at day?",
+  "expected": {
+   "": 94.15784832451499
+  },
+  "response": "94.16% (4,271 / 4,536)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day shoppers in Hyderabad during week 13 ordered exactly 5 times?",
+  "expected": {
+   "": 0.17094017094017094
+  },
+  "response": "0.17% (4 / 2,340)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru day users in week 16 had fewer than 4 day orders?",
+  "expected": {
+   "": 98.74697735766102
+  },
+  "response": "98.75% (4,492 / 4,549)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 what percent of Hyderabad day buyers made at least 4 orders during the day?",
+  "expected": {
+   "": 1.2422360248447204
+  },
+  "response": "1.24% (30 / 2,415)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Gurugram day shoppers in week 14 made at least 2 purchases?",
+  "expected": {
+   "": 26.02905569007264
+  },
+  "response": "26.03% (645 / 2,478)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad night customers in week 15 what percentage placed exactly 5 orders at night?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 528)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day shoppers in Bengaluru during week 13 ordered fewer than 4 times?",
+  "expected": {
+   "": 98.57456140350878
+  },
+  "response": "98.57% (4,495 / 4,560)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Mumbai day customers in week 16 had fewer than 4 day orders?",
+  "expected": {
+   "": 98.63314620453991
+  },
+  "response": "98.63% (4,041 / 4,097)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 14 what percent of Hyderabad night users made exactly 5 deliveries during the night?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 518)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Bengaluru night customers in week 12 made at least 5 purchases?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 1,016)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad day shoppers in week 14 what percentage placed exactly 5 purchases at day?",
+  "expected": {
+   "": 0.21097046413502107
+  },
+  "response": "0.21% (5 / 2,370)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day buyers in Gurugram during week 13 ordered exactly 3 times?",
+  "expected": {
+   "": 4.57190357439734
+  },
+  "response": "4.57% (110 / 2,406)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Mumbai day customers in week 14 had exactly 5 day deliveries?",
+  "expected": {
+   "": 0.3140096618357488
+  },
+  "response": "0.31% (13 / 4,140)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 what percent of Hyderabad day users made over 5 purchases during the day?",
+  "expected": {
+   "": 0.08389261744966443
+  },
+  "response": "0.08% (2 / 2,384)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Mumbai day buyers in week 16 made at least 2 orders?",
+  "expected": {
+   "": 26.0678545277032
+  },
+  "response": "26.07% (1,068 / 4,097)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Mumbai night shoppers in week 14 what percentage placed over 3 orders at night?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 962)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day shoppers in Mumbai during week 13 ordered fewer than 2 times?",
+  "expected": {
+   "": 73.31695331695332
+  },
+  "response": "73.32% (2,984 / 4,070)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru night customers in week 16 had fewer than 3 night deliveries?",
+  "expected": {
+   "": 97.03264094955489
+  },
+  "response": "97.03% (981 / 1,011)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 what percent of Hyderabad day users made at least 5 orders during the day?",
+  "expected": {
+   "": 0.33264033264033266
+  },
+  "response": "0.33% (8 / 2,405)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Hyderabad night users in week 9 made over 2 deliveries?",
+  "expected": {
+   "": 3.6101083032490973
+  },
+  "response": "3.61% (20 / 554)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Gurugram night buyers in week 16 what percentage placed fewer than 4 deliveries at night?",
+  "expected": {
+   "": 100.0
+  },
+  "response": "100.00% (519 / 519)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day users in Hyderabad during week 14 ordered over 4 times?",
+  "expected": {
+   "": 0.25316455696202533
+  },
+  "response": "0.25% (6 / 2,370)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Mumbai night users in week 16 had over 3 night orders?",
+  "expected": {
+   "": 0.4329004329004329
+  },
+  "response": "0.43% (4 / 924)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 15 what percent of Bengaluru day users made over 4 orders during the day?",
+  "expected": {
+   "": 0.2393906420021763
+  },
+  "response": "0.24% (11 / 4,595)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Bengaluru day customers in week 16 made fewer than 3 deliveries?",
+  "expected": {
+   "": 94.32842382941305
+  },
+  "response": "94.33% (4,291 / 4,549)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Mumbai day buyers in week 12 what percentage placed at least 5 purchases at day?",
+  "expected": {
+   "": 0.3898635477582846
+  },
+  "response": "0.39% (16 / 4,104)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night customers in Bengaluru during week 13 ordered over 5 times?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 1,038)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Mumbai day users in week 13 had exactly 3 day deliveries?",
+  "expected": {
+   "": 4.717444717444717
+  },
+  "response": "4.72% (192 / 4,070)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 what percent of Bengaluru night buyers made exactly 5 deliveries during the night?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 1,016)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Gurugram day users in week 9 made over 5 deliveries?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 2,429)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Bengaluru night users in week 16 what percentage placed over 5 deliveries at night?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 1,011)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night users in Hyderabad during week 16 ordered fewer than 4 times?",
+  "expected": {
+   "": 99.8019801980198
+  },
+  "response": "99.80% (504 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Gurugram day customers in week 14 had exactly 4 day purchases?",
+  "expected": {
+   "": 0.847457627118644
+  },
+  "response": "0.85% (21 / 2,478)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 what percent of Hyderabad day buyers made over 4 deliveries during the day?",
+  "expected": {
+   "": 0.37267080745341613
+  },
+  "response": "0.37% (9 / 2,415)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Hyderabad day buyers in week 14 made over 2 orders?",
+  "expected": {
+   "": 5.69620253164557
+  },
+  "response": "5.70% (135 / 2,370)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Gurugram night users in week 15 what percentage placed over 2 deliveries at night?",
+  "expected": {
+   "": 3.5580524344569286
+  },
+  "response": "3.56% (19 / 534)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day customers in Hyderabad during week 13 ordered exactly 3 times?",
+  "expected": {
+   "": 4.871794871794872
+  },
+  "response": "4.87% (114 / 2,340)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru day users in week 15 had fewer than 5 day deliveries?",
+  "expected": {
+   "": 99.76060935799782
+  },
+  "response": "99.76% (4,584 / 4,595)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 15 what percent of Hyderabad day buyers made over 4 purchases during the day?",
+  "expected": {
+   "": 0.29535864978902954
+  },
+  "response": "0.30% (7 / 2,370)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Bengaluru night buyers in week 10 made exactly 4 orders?",
+  "expected": {
+   "": 0.09199632014719411
+  },
+  "response": "0.09% (1 / 1,087)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Bengaluru night customers in week 14 what percentage placed over 3 purchases at night?",
+  "expected": {
+   "": 0.19880715705765406
+  },
+  "response": "0.20% (2 / 1,006)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night shoppers in Hyderabad during week 16 ordered at least 3 times?",
+  "expected": {
+   "": 0.9900990099009901
+  },
+  "response": "0.99% (5 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Hyderabad day shoppers in week 11 had over 4 day orders?",
+  "expected": {
+   "": 0.37267080745341613
+  },
+  "response": "0.37% (9 / 2,415)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 10 what percent of Bengaluru day buyers made fewer than 2 orders during the day?",
+  "expected": {
+   "": 73.54937595795927
+  },
+  "response": "73.55% (3,359 / 4,567)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Mumbai night customers in week 10 made fewer than 4 deliveries?",
+  "expected": {
+   "": 99.89417989417989
+  },
+  "response": "99.89% (944 / 945)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad night buyers in week 14 what percentage placed exactly 2 purchases at night?",
+  "expected": {
+   "": 15.83011583011583
+  },
+  "response": "15.83% (82 / 518)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night buyers in Mumbai during week 10 ordered fewer than 3 times?",
+  "expected": {
+   "": 98.3068783068783
+  },
+  "response": "98.31% (929 / 945)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Hyderabad day buyers in week 10 had at least 3 day purchases?",
+  "expected": {
+   "": 5.443548387096774
+  },
+  "response": "5.44% (135 / 2,480)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 what percent of Gurugram day buyers made over 3 orders during the day?",
+  "expected": {
+   "": 1.1827079934747144
+  },
+  "response": "1.18% (29 / 2,452)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Mumbai day users in week 15 made fewer than 3 purchases?",
+  "expected": {
+   "": 94.31486880466473
+  },
+  "response": "94.31% (3,882 / 4,116)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad night customers in week 16 what percentage placed exactly 4 deliveries at night?",
+  "expected": {
+   "": 0.19801980198019803
+  },
+  "response": "0.20% (1 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night buyers in Mumbai during week 14 ordered at least 4 times?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 962)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Gurugram day shoppers in week 16 had fewer than 4 day purchases?",
+  "expected": {
+   "": 98.68095630667766
+  },
+  "response": "98.68% (2,394 / 2,426)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 what percent of Hyderabad day shoppers made over 3 purchases during the day?",
+  "expected": {
+   "": 1.2422360248447204
+  },
+  "response": "1.24% (30 / 2,415)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Hyderabad night shoppers in week 12 made at least 4 purchases?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Gurugram day users in week 12 what percentage placed fewer than 2 purchases at day?",
+  "expected": {
+   "": 75.75382073523338
+  },
+  "response": "75.75% (1,834 / 2,421)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night users in Bengaluru during week 16 ordered over 2 times?",
+  "expected": {
+   "": 2.967359050445104
+  },
+  "response": "2.97% (30 / 1,011)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru night shoppers in week 16 had at least 2 night orders?",
+  "expected": {
+   "": 17.804154302670625
+  },
+  "response": "17.80% (180 / 1,011)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 14 what percent of Hyderabad night customers made exactly 3 purchases during the night?",
+  "expected": {
+   "": 2.5096525096525095
+  },
+  "response": "2.51% (13 / 518)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Bengaluru day buyers in week 9 made at least 3 orders?",
+  "expected": {
+   "": 5.842151675485009
+  },
+  "response": "5.84% (265 / 4,536)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Mumbai night users in week 15 what percentage placed at least 2 deliveries at night?",
+  "expected": {
+   "": 19.12087912087912
+  },
+  "response": "19.12% (174 / 910)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night buyers in Bengaluru during week 9 ordered over 3 times?",
+  "expected": {
+   "": 0.4444444444444444
+  },
+  "response": "0.44% (5 / 1,125)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru night buyers in week 12 had fewer than 5 night deliveries?",
+  "expected": {
+   "": 100.0
+  },
+  "response": "100.00% (1,016 / 1,016)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 13 what percent of Mumbai night customers made fewer than 3 purchases during the night?",
+  "expected": {
+   "": 97.65886287625418
+  },
+  "response": "97.66% (876 / 897)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Bengaluru night customers in week 10 made at least 3 deliveries?",
+  "expected": {
+   "": 2.7598896044158234
+  },
+  "response": "2.76% (30 / 1,087)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad day customers in week 16 what percentage placed exactly 4 purchases at day?",
+  "expected": {
+   "": 0.9563409563409564
+  },
+  "response": "0.96% (23 / 2,405)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day users in Gurugram during week 9 ordered over 3 times?",
+  "expected": {
+   "": 1.3174145738987237
+  },
+  "response": "1.32% (32 / 2,429)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Gurugram night users in week 15 had fewer than 4 night deliveries?",
+  "expected": {
+   "": 99.812734082397
+  },
+  "response": "99.81% (533 / 534)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 what percent of Hyderabad night buyers made exactly 4 deliveries during the night?",
+  "expected": {
+   "": 0.19801980198019803
+  },
+  "response": "0.20% (1 / 505)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Gurugram night shoppers in week 16 made over 2 orders?",
+  "expected": {
+   "": 1.7341040462427744
+  },
+  "response": "1.73% (9 / 519)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Bengaluru night buyers in week 16 what percentage placed at least 3 purchases at night?",
+  "expected": {
+   "": 2.967359050445104
+  },
+  "response": "2.97% (30 / 1,011)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of day shoppers in Gurugram during week 12 ordered at least 4 times?",
+  "expected": {
+   "": 1.2804626187525816
+  },
+  "response": "1.28% (31 / 2,421)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Bengaluru night shoppers in week 16 had exactly 4 night deliveries?",
+  "expected": {
+   "": 0.19782393669634024
+  },
+  "response": "0.20% (2 / 1,011)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 what percent of Hyderabad day buyers made over 5 deliveries during the day?",
+  "expected": {
+   "": 0.12422360248447205
+  },
+  "response": "0.12% (3 / 2,415)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What fraction of Gurugram night users in week 12 made at least 3 purchases?",
+  "expected": {
+   "": 2.18978102189781
+  },
+  "response": "2.19% (12 / 548)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Among Hyderabad night users in week 15 what percentage placed fewer than 5 purchases at night?",
+  "expected": {
+   "": 100.0
+  },
+  "response": "100.00% (528 / 528)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night shoppers in Bengaluru during week 12 ordered at least 5 times?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0.00% (0 / 1,016)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of Gurugram day customers in week 16 had over 2 day orders?",
+  "expected": {
+   "": 5.482275350370982
+  },
+  "response": "5.48% (133 / 2,426)",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 10 what percent of Bengaluru day users made exactly 3 orders during the day?",
+  "expected": {
+   "": 4.4011386030216775
+  },
+  "response": "4.40% (201 / 4,567)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Gurugram or Mumbai record a greater night GMV in week 13?",
+  "expected": {
+   "Gurugram": 302167.06,
+   "Mumbai": 507897.51
+  },
+  "response": "Gurugram · ₹3,02,167.06\nMumbai · ₹5,07,897.51",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the higher night average basket in week 9, Hyderabad or Bengaluru?",
+  "expected": {
+   "Hyderabad": 463.0238737446198,
+   "Bengaluru": 480.7459552992069
+  },
+  "response": "Hyderabad · ₹463.02\nBengaluru · ₹480.75",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 did Gurugram or Mumbai have the bigger night refund rate?",
+  "expected": {
+   "Mumbai": 2.5278170447443307,
+   "Gurugram": 3.364045619135533
+  },
+  "response": "Gurugram · 3.36%\nMumbai · 2.53%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Gurugram or Hyderabad, which had lower day refund rate during week 9?",
+  "expected": {
+   "Hyderabad": 2.0117675312418704,
+   "Gurugram": 1.8162709958208751
+  },
+  "response": "Gurugram · 1.82%\nHyderabad · 2.01%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night GMV lower in Gurugram or Bengaluru during week 12?",
+  "expected": {
+   "Bengaluru": 590258.36,
+   "Gurugram": 300716.79
+  },
+  "response": "Gurugram · ₹3,00,716.79\nBengaluru · ₹5,90,258.36",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Gurugram or Hyderabad record a lower day average basket in week 9?",
+  "expected": {
+   "Gurugram": 577.6652953912775,
+   "Hyderabad": 583.0205658018131
+  },
+  "response": "Gurugram · ₹577.67\nHyderabad · ₹583.02",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the higher day refund rate in week 9, Bengaluru or Hyderabad?",
+  "expected": {
+   "Hyderabad": 2.0117675312418704,
+   "Bengaluru": 2.0416229193132973
+  },
+  "response": "Bengaluru · 2.04%\nHyderabad · 2.01%",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 did Mumbai or Bengaluru have the smaller day average basket?",
+  "expected": {
+   "Bengaluru": 572.9783258445665,
+   "Mumbai": 575.4701837031648
+  },
+  "response": "Mumbai · ₹575.47\nBengaluru · ₹572.98",
+  "verdict": "correct"
+ },
+ {
+  "question": "Hyderabad or Gurugram, which had larger day refund rate during week 14?",
+  "expected": {
+   "Hyderabad": 1.6347536952793957,
+   "Gurugram": 1.6429544363811768
+  },
+  "response": "Hyderabad · 1.63%\nGurugram · 1.64%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night refund rate greater in Bengaluru or Gurugram during week 14?",
+  "expected": {
+   "Gurugram": 3.350795191524827,
+   "Bengaluru": 2.5682248770936917
+  },
+  "response": "Bengaluru · 2.57%\nGurugram · 3.35%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Gurugram or Mumbai record a larger night average basket in week 9?",
+  "expected": {
+   "Mumbai": 460.6496475409836,
+   "Gurugram": 465.6308566978193
+  },
+  "response": "Gurugram · ₹465.63\nMumbai · ₹460.65",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the smaller night GMV in week 11, Gurugram or Mumbai?",
+  "expected": {
+   "Mumbai": 531434.3,
+   "Gurugram": 326816.44
+  },
+  "response": "Gurugram · ₹3,26,816.44\nMumbai · ₹5,31,434.30",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 10 did Bengaluru or Hyderabad have the greater night order count?",
+  "expected": {
+   "Bengaluru": 1302.0,
+   "Hyderabad": 649.0
+  },
+  "response": "Bengaluru · 1,302\nHyderabad · 649",
+  "verdict": "correct"
+ },
+ {
+  "question": "Gurugram or Bengaluru, which had higher day mean order value during week 15?",
+  "expected": {
+   "Bengaluru": 573.6760869565218,
+   "Gurugram": 588.040962684227
+  },
+  "response": "Gurugram · ₹588.04\nBengaluru · ₹573.68",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day average basket larger in Bengaluru or Gurugram during week 9?",
+  "expected": {
+   "Bengaluru": 570.6974405250205,
+   "Gurugram": 577.6652953912775
+  },
+  "response": "Bengaluru · ₹570.70\nGurugram · ₹577.67",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Hyderabad or Mumbai record a greater night mean order value in week 16?",
+  "expected": {
+   "Mumbai": 474.9203780378038,
+   "Hyderabad": 478.2579658119658
+  },
+  "response": "Hyderabad · ₹478.26\nMumbai · ₹474.92",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the greater night mean order value in week 11, Mumbai or Gurugram?",
+  "expected": {
+   "Gurugram": 476.40880466472305,
+   "Mumbai": 469.05057369814654
+  },
+  "response": "Mumbai · ₹469.05\nGurugram · ₹476.41",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 did Bengaluru or Gurugram have the lower day average basket?",
+  "expected": {
+   "Gurugram": 573.9123211009174,
+   "Bengaluru": 576.9292614671303
+  },
+  "response": "Bengaluru · ₹576.93\nGurugram · ₹573.91",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Mumbai, which had lower day average basket during week 10?",
+  "expected": {
+   "Mumbai": 571.0611724754245,
+   "Bengaluru": 577.9815714285714
+  },
+  "response": "Bengaluru · ₹577.98\nMumbai · ₹571.06",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day average basket bigger in Hyderabad or Bengaluru during week 16?",
+  "expected": {
+   "Bengaluru": 572.9783258445665,
+   "Hyderabad": 574.7235669975186
+  },
+  "response": "Hyderabad · ₹574.72\nBengaluru · ₹572.98",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Hyderabad or Mumbai record a lower day refund rate in week 9?",
+  "expected": {
+   "Mumbai": 1.6647405992013686,
+   "Hyderabad": 2.0117675312418704
+  },
+  "response": "Hyderabad · 2.01%\nMumbai · 1.66%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the smaller night average basket in week 12, Gurugram or Bengaluru?",
+  "expected": {
+   "Bengaluru": 483.42208026208027,
+   "Gurugram": 457.71200913242006
+  },
+  "response": "Gurugram · ₹457.71\nBengaluru · ₹483.42",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 14 did Gurugram or Hyderabad have the larger day refund rate?",
+  "expected": {
+   "Gurugram": 1.6429544363811768,
+   "Hyderabad": 1.6347536952793957
+  },
+  "response": "Gurugram · 1.64%\nHyderabad · 1.63%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Gurugram or Bengaluru, which had lower night refund rate during week 15?",
+  "expected": {
+   "Gurugram": 3.7847598160868916,
+   "Bengaluru": 2.4240029596570936
+  },
+  "response": "Gurugram · 3.78%\nBengaluru · 2.42%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day refund rate higher in Hyderabad or Mumbai during week 14?",
+  "expected": {
+   "Mumbai": 1.730979166275759,
+   "Hyderabad": 1.6347536952793957
+  },
+  "response": "Hyderabad · 1.63%\nMumbai · 1.73%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Bengaluru or Mumbai record a greater day refund rate in week 14?",
+  "expected": {
+   "Mumbai": 1.730979166275759,
+   "Bengaluru": 1.8137825109217112
+  },
+  "response": "Bengaluru · 1.81%\nMumbai · 1.73%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the greater night GMV in week 15, Mumbai or Hyderabad?",
+  "expected": {
+   "Mumbai": 529626.8,
+   "Hyderabad": 296204.67
+  },
+  "response": "Mumbai · ₹5,29,626.80\nHyderabad · ₹2,96,204.67",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 did Gurugram or Mumbai have the lower night GMV?",
+  "expected": {
+   "Gurugram": 300716.79,
+   "Mumbai": 507721.08
+  },
+  "response": "Gurugram · ₹3,00,716.79\nMumbai · ₹5,07,721.08",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Gurugram, which had higher day average basket during week 16?",
+  "expected": {
+   "Gurugram": 581.5511731669267,
+   "Bengaluru": 572.9783258445665
+  },
+  "response": "Bengaluru · ₹572.98\nGurugram · ₹581.55",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day average basket larger in Gurugram or Mumbai during week 9?",
+  "expected": {
+   "Gurugram": 577.6652953912775,
+   "Mumbai": 580.5923572340814
+  },
+  "response": "Gurugram · ₹577.67\nMumbai · ₹580.59",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Hyderabad or Bengaluru record a higher day GMV in week 10?",
+  "expected": {
+   "Hyderabad": 1874072.49,
+   "Bengaluru": 3519907.77
+  },
+  "response": "Hyderabad · ₹18,74,072.49\nBengaluru · ₹35,19,907.77",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the higher night mean order value in week 16, Hyderabad or Bengaluru?",
+  "expected": {
+   "Bengaluru": 483.89266557645135,
+   "Hyderabad": 478.2579658119658
+  },
+  "response": "Hyderabad · ₹478.26\nBengaluru · ₹483.89",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 did Gurugram or Bengaluru have the smaller day average basket?",
+  "expected": {
+   "Gurugram": 581.5511731669267,
+   "Bengaluru": 572.9783258445665
+  },
+  "response": "Gurugram · ₹581.55\nBengaluru · ₹572.98",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Hyderabad, which had greater night refund rate during week 9?",
+  "expected": {
+   "Hyderabad": 1.487625912673609,
+   "Bengaluru": 2.3745046900796924
+  },
+  "response": "Bengaluru · 2.37%\nHyderabad · 1.49%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day mean order value bigger in Bengaluru or Hyderabad during week 10?",
+  "expected": {
+   "Bengaluru": 577.9815714285714,
+   "Hyderabad": 572.9356435340875
+  },
+  "response": "Bengaluru · ₹577.98\nHyderabad · ₹572.94",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Hyderabad or Bengaluru record a bigger night average basket in week 9?",
+  "expected": {
+   "Bengaluru": 480.7459552992069,
+   "Hyderabad": 463.0238737446198
+  },
+  "response": "Hyderabad · ₹463.02\nBengaluru · ₹480.75",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the higher night GMV in week 15, Bengaluru or Gurugram?",
+  "expected": {
+   "Gurugram": 314776.91,
+   "Bengaluru": 546117.32
+  },
+  "response": "Bengaluru · ₹5,46,117.32\nGurugram · ₹3,14,776.91",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 11 did Gurugram or Bengaluru have the bigger night GMV?",
+  "expected": {
+   "Gurugram": 326816.44,
+   "Bengaluru": 629380.47
+  },
+  "response": "Gurugram · ₹3,26,816.44\nBengaluru · ₹6,29,380.47",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Hyderabad, which had bigger night average basket during week 13?",
+  "expected": {
+   "Hyderabad": 492.19171009771986,
+   "Bengaluru": 463.87575609756095
+  },
+  "response": "Bengaluru · ₹463.88\nHyderabad · ₹492.19",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day average basket greater in Bengaluru or Gurugram during week 14?",
+  "expected": {
+   "Gurugram": 574.6113767895217,
+   "Bengaluru": 571.5155626326964
+  },
+  "response": "Bengaluru · ₹571.52\nGurugram · ₹574.61",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Mumbai or Bengaluru record a greater day order count in week 15?",
+  "expected": {
+   "Bengaluru": 6118.0,
+   "Mumbai": 5519.0
+  },
+  "response": "Mumbai · 5,519\nBengaluru · 6,118",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the bigger day average basket in week 16, Mumbai or Hyderabad?",
+  "expected": {
+   "Mumbai": 575.4701837031648,
+   "Hyderabad": 574.7235669975186
+  },
+  "response": "Mumbai · ₹575.47\nHyderabad · ₹574.72",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 15 did Bengaluru or Mumbai have the higher night average basket?",
+  "expected": {
+   "Mumbai": 478.0025270758123,
+   "Bengaluru": 465.17659284497444
+  },
+  "response": "Bengaluru · ₹465.18\nMumbai · ₹478.00",
+  "verdict": "correct"
+ },
+ {
+  "question": "Gurugram or Hyderabad, which had lower day GMV during week 10?",
+  "expected": {
+   "Gurugram": 1842659.5,
+   "Hyderabad": 1874072.49
+  },
+  "response": "Gurugram · ₹18,42,659.50\nHyderabad · ₹18,74,072.49",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night refund rate lower in Mumbai or Hyderabad during week 16?",
+  "expected": {
+   "Mumbai": 2.1195063556439817,
+   "Hyderabad": 3.1799203169365633
+  },
+  "response": "Mumbai · 2.12%\nHyderabad · 3.18%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Gurugram or Hyderabad record a greater day mean order value in week 11?",
+  "expected": {
+   "Gurugram": 573.9123211009174,
+   "Hyderabad": 570.9681348592638
+  },
+  "response": "Gurugram · ₹573.91\nHyderabad · ₹570.97",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the higher night average basket in week 10, Hyderabad or Gurugram?",
+  "expected": {
+   "Hyderabad": 487.1769799691834,
+   "Gurugram": 483.7992430858806
+  },
+  "response": "Hyderabad · ₹487.18\nGurugram · ₹483.80",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 did Bengaluru or Hyderabad have the lower night average basket?",
+  "expected": {
+   "Hyderabad": 473.6678125,
+   "Bengaluru": 483.42208026208027
+  },
+  "response": "Bengaluru · ₹483.42\nHyderabad · ₹473.67",
+  "verdict": "correct"
+ },
+ {
+  "question": "Mumbai or Hyderabad, which had bigger night refund rate during week 16?",
+  "expected": {
+   "Mumbai": 2.1195063556439817,
+   "Hyderabad": 3.1799203169365633
+  },
+  "response": "Mumbai · 2.12%\nHyderabad · 3.18%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day GMV bigger in Mumbai or Hyderabad during week 16?",
+  "expected": {
+   "Mumbai": 3163935.07,
+   "Hyderabad": 1852908.78
+  },
+  "response": "Mumbai · ₹31,63,935.07\nHyderabad · ₹18,52,908.78",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Gurugram or Hyderabad record a greater night average basket in week 14?",
+  "expected": {
+   "Hyderabad": 487.06899841017486,
+   "Gurugram": 465.3188226299694
+  },
+  "response": "Gurugram · ₹465.32\nHyderabad · ₹487.07",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the smaller night GMV in week 16, Mumbai or Bengaluru?",
+  "expected": {
+   "Bengaluru": 591800.73,
+   "Mumbai": 527636.54
+  },
+  "response": "Mumbai · ₹5,27,636.54\nBengaluru · ₹5,91,800.73",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 9 did Gurugram or Mumbai have the greater day GMV?",
+  "expected": {
+   "Gurugram": 1867591.9,
+   "Mumbai": 3182226.71
+  },
+  "response": "Gurugram · ₹18,67,591.90\nMumbai · ₹31,82,226.71",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Mumbai, which had greater night refund rate during week 10?",
+  "expected": {
+   "Mumbai": 2.918638557842613,
+   "Bengaluru": 4.044917912430062
+  },
+  "response": "Bengaluru · 4.04%\nMumbai · 2.92%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day GMV higher in Gurugram or Mumbai during week 13?",
+  "expected": {
+   "Gurugram": 1834201.28,
+   "Mumbai": 3131403.68
+  },
+  "response": "Gurugram · ₹18,34,201.28\nMumbai · ₹31,31,403.68",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Mumbai or Bengaluru record a lower night average basket in week 16?",
+  "expected": {
+   "Bengaluru": 483.89266557645135,
+   "Mumbai": 474.9203780378038
+  },
+  "response": "Mumbai · ₹474.92\nBengaluru · ₹483.89",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the lower night average basket in week 14, Gurugram or Mumbai?",
+  "expected": {
+   "Mumbai": 481.4075197889182,
+   "Gurugram": 465.3188226299694
+  },
+  "response": "Gurugram · ₹465.32\nMumbai · ₹481.41",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 did Bengaluru or Gurugram have the bigger day order count?",
+  "expected": {
+   "Bengaluru": 6162.0,
+   "Gurugram": 3182.0
+  },
+  "response": "Bengaluru · 6,162\nGurugram · 3,182",
+  "verdict": "correct"
+ },
+ {
+  "question": "Hyderabad or Gurugram, which had bigger day average basket during week 10?",
+  "expected": {
+   "Gurugram": 578.1799497960465,
+   "Hyderabad": 572.9356435340875
+  },
+  "response": "Hyderabad · ₹572.94\nGurugram · ₹578.18",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night GMV higher in Bengaluru or Gurugram during week 14?",
+  "expected": {
+   "Bengaluru": 579734.28,
+   "Gurugram": 304318.51
+  },
+  "response": "Bengaluru · ₹5,79,734.28\nGurugram · ₹3,04,318.51",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Mumbai or Hyderabad record a smaller night average basket in week 11?",
+  "expected": {
+   "Hyderabad": 470.6944817073171,
+   "Mumbai": 469.05057369814654
+  },
+  "response": "Mumbai · ₹469.05\nHyderabad · ₹470.69",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the bigger day GMV in week 13, Hyderabad or Gurugram?",
+  "expected": {
+   "Gurugram": 1834201.28,
+   "Hyderabad": 1801665.5
+  },
+  "response": "Hyderabad · ₹18,01,665.50\nGurugram · ₹18,34,201.28",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 12 did Bengaluru or Gurugram have the smaller day GMV?",
+  "expected": {
+   "Gurugram": 1835319.1,
+   "Bengaluru": 3528211.96
+  },
+  "response": "Bengaluru · ₹35,28,211.96\nGurugram · ₹18,35,319.10",
+  "verdict": "correct"
+ },
+ {
+  "question": "Gurugram or Bengaluru, which had smaller day average basket during week 10?",
+  "expected": {
+   "Bengaluru": 577.9815714285714,
+   "Gurugram": 578.1799497960465
+  },
+  "response": "Gurugram · ₹578.18\nBengaluru · ₹577.98",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night GMV smaller in Bengaluru or Gurugram during week 11?",
+  "expected": {
+   "Bengaluru": 629380.47,
+   "Gurugram": 326816.44
+  },
+  "response": "Bengaluru · ₹6,29,380.47\nGurugram · ₹3,26,816.44",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Gurugram or Hyderabad record a smaller night refund rate in week 13?",
+  "expected": {
+   "Hyderabad": 2.2044322061287325,
+   "Gurugram": 2.0750408730852397
+  },
+  "response": "Gurugram · 2.08%\nHyderabad · 2.20%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the lower night average basket in week 11, Hyderabad or Bengaluru?",
+  "expected": {
+   "Hyderabad": 470.6944817073171,
+   "Bengaluru": 478.2526367781155
+  },
+  "response": "Hyderabad · ₹470.69\nBengaluru · ₹478.25",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 14 did Bengaluru or Gurugram have the higher night average basket?",
+  "expected": {
+   "Gurugram": 465.3188226299694,
+   "Bengaluru": 476.3634182415777
+  },
+  "response": "Bengaluru · ₹476.36\nGurugram · ₹465.32",
+  "verdict": "correct"
+ },
+ {
+  "question": "Hyderabad or Bengaluru, which had bigger day average basket during week 12?",
+  "expected": {
+   "Hyderabad": 571.0432451773491,
+   "Bengaluru": 572.5757805907173
+  },
+  "response": "Hyderabad · ₹571.04\nBengaluru · ₹572.58",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day mean order value bigger in Mumbai or Hyderabad during week 10?",
+  "expected": {
+   "Hyderabad": 572.9356435340875,
+   "Mumbai": 571.0611724754245
+  },
+  "response": "Mumbai · ₹571.06\nHyderabad · ₹572.94",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Mumbai or Hyderabad record a higher day order count in week 16?",
+  "expected": {
+   "Hyderabad": 3224.0,
+   "Mumbai": 5498.0
+  },
+  "response": "Mumbai · 5,498\nHyderabad · 3,224",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the higher night refund rate in week 12, Mumbai or Gurugram?",
+  "expected": {
+   "Gurugram": 3.364045619135533,
+   "Mumbai": 2.5278170447443307
+  },
+  "response": "Mumbai · 2.53%\nGurugram · 3.36%",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 14 did Hyderabad or Bengaluru have the lower day refund rate?",
+  "expected": {
+   "Hyderabad": 1.6347536952793957,
+   "Bengaluru": 1.8137825109217112
+  },
+  "response": "Hyderabad · 1.63%\nBengaluru · 1.81%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Mumbai, which had smaller night average basket during week 16?",
+  "expected": {
+   "Mumbai": 474.9203780378038,
+   "Bengaluru": 483.89266557645135
+  },
+  "response": "Bengaluru · ₹483.89\nMumbai · ₹474.92",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day mean order value higher in Mumbai or Bengaluru during week 10?",
+  "expected": {
+   "Bengaluru": 577.9815714285714,
+   "Mumbai": 571.0611724754245
+  },
+  "response": "Mumbai · ₹571.06\nBengaluru · ₹577.98",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Bengaluru or Mumbai record a smaller day order count in week 15?",
+  "expected": {
+   "Mumbai": 5519.0,
+   "Bengaluru": 6118.0
+  },
+  "response": "Bengaluru · 6,118\nMumbai · 5,519",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the larger night average basket in week 12, Hyderabad or Gurugram?",
+  "expected": {
+   "Gurugram": 457.71200913242006,
+   "Hyderabad": 473.6678125
+  },
+  "response": "Hyderabad · ₹473.67\nGurugram · ₹457.71",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 16 did Bengaluru or Hyderabad have the larger day average basket?",
+  "expected": {
+   "Hyderabad": 574.7235669975186,
+   "Bengaluru": 572.9783258445665
+  },
+  "response": "Bengaluru · ₹572.98\nHyderabad · ₹574.72",
+  "verdict": "correct"
+ },
+ {
+  "question": "Hyderabad or Bengaluru, which had higher night order count during week 10?",
+  "expected": {
+   "Hyderabad": 649.0,
+   "Bengaluru": 1302.0
+  },
+  "response": "Hyderabad · 649\nBengaluru · 1,302",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night order count lower in Gurugram or Mumbai during week 10?",
+  "expected": {
+   "Gurugram": 687.0,
+   "Mumbai": 1128.0
+  },
+  "response": "Gurugram · 687\nMumbai · 1,128",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Bengaluru or Hyderabad record a larger day average basket in week 12?",
+  "expected": {
+   "Hyderabad": 571.0432451773491,
+   "Bengaluru": 572.5757805907173
+  },
+  "response": "Bengaluru · ₹572.58\nHyderabad · ₹571.04",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the greater night order count in week 15, Bengaluru or Hyderabad?",
+  "expected": {
+   "Bengaluru": 1174.0,
+   "Hyderabad": 623.0
+  },
+  "response": "Bengaluru · 1,174\nHyderabad · 623",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 14 did Hyderabad or Gurugram have the greater day mean order value?",
+  "expected": {
+   "Gurugram": 574.6113767895217,
+   "Hyderabad": 575.8408670704495
+  },
+  "response": "Hyderabad · ₹575.84\nGurugram · ₹574.61",
+  "verdict": "correct"
+ },
+ {
+  "question": "Bengaluru or Hyderabad, which had higher day GMV during week 11?",
+  "expected": {
+   "Bengaluru": 3484075.81,
+   "Hyderabad": 1845939.98
+  },
+  "response": "Bengaluru · ₹34,84,075.81\nHyderabad · ₹18,45,939.98",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day GMV lower in Hyderabad or Gurugram during week 11?",
+  "expected": {
+   "Hyderabad": 1845939.98,
+   "Gurugram": 1876693.29
+  },
+  "response": "Hyderabad · ₹18,45,939.98\nGurugram · ₹18,76,693.29",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Mumbai or Gurugram record a lower day order count in week 14?",
+  "expected": {
+   "Gurugram": 3283.0,
+   "Mumbai": 5614.0
+  },
+  "response": "Mumbai · 5,614\nGurugram · 3,283",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the bigger day mean order value in week 15, Bengaluru or Mumbai?",
+  "expected": {
+   "Mumbai": 576.4268128284109,
+   "Bengaluru": 573.6760869565218
+  },
+  "response": "Bengaluru · ₹573.68\nMumbai · ₹576.43",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 15 did Bengaluru or Gurugram have the higher day mean order value?",
+  "expected": {
+   "Gurugram": 588.040962684227,
+   "Bengaluru": 573.6760869565218
+  },
+  "response": "Bengaluru · ₹573.68\nGurugram · ₹588.04",
+  "verdict": "correct"
+ },
+ {
+  "question": "Hyderabad or Gurugram, which had smaller day order count during week 16?",
+  "expected": {
+   "Gurugram": 3205.0,
+   "Hyderabad": 3224.0
+  },
+  "response": "Hyderabad · 3,224\nGurugram · 3,205",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the night refund rate larger in Bengaluru or Gurugram during week 11?",
+  "expected": {
+   "Gurugram": 2.0204369155970245,
+   "Bengaluru": 2.735221510765976
+  },
+  "response": "Bengaluru · 2.74%\nGurugram · 2.02%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Hyderabad or Bengaluru record a bigger day order count in week 12?",
+  "expected": {
+   "Bengaluru": 6162.0,
+   "Hyderabad": 3214.0
+  },
+  "response": "Hyderabad · 3,214\nBengaluru · 6,162",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the bigger day refund rate in week 12, Hyderabad or Mumbai?",
+  "expected": {
+   "Hyderabad": 1.9596340389435272,
+   "Mumbai": 1.9336860464231782
+  },
+  "response": "Hyderabad · 1.96%\nMumbai · 1.93%",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 13 did Bengaluru or Hyderabad have the smaller night refund rate?",
+  "expected": {
+   "Bengaluru": 2.914960864030069,
+   "Hyderabad": 2.2044322061287325
+  },
+  "response": "Bengaluru · 2.91%\nHyderabad · 2.20%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Hyderabad or Bengaluru, which had lower night average basket during week 11?",
+  "expected": {
+   "Bengaluru": 478.2526367781155,
+   "Hyderabad": 470.6944817073171
+  },
+  "response": "Hyderabad · ₹470.69\nBengaluru · ₹478.25",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day order count greater in Hyderabad or Bengaluru during week 14?",
+  "expected": {
+   "Hyderabad": 3137.0,
+   "Bengaluru": 6123.0
+  },
+  "response": "Hyderabad · 3,137\nBengaluru · 6,123",
+  "verdict": "correct"
+ },
+ {
+  "question": "Did Hyderabad or Bengaluru record a larger day mean order value in week 9?",
+  "expected": {
+   "Hyderabad": 583.0205658018131,
+   "Bengaluru": 570.6974405250205
+  },
+  "response": "Hyderabad · ₹583.02\nBengaluru · ₹570.70",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which city had the greater day refund rate in week 9, Mumbai or Bengaluru?",
+  "expected": {
+   "Bengaluru": 2.0416229193132973,
+   "Mumbai": 1.6647405992013686
+  },
+  "response": "Mumbai · 1.66%\nBengaluru · 2.04%",
+  "verdict": "correct"
+ },
+ {
+  "question": "In week 13 did Bengaluru or Mumbai have the lower night GMV?",
+  "expected": {
+   "Bengaluru": 570567.18,
+   "Mumbai": 507897.51
+  },
+  "response": "Bengaluru · ₹5,70,567.18\nMumbai · ₹5,07,897.51",
+  "verdict": "correct"
+ },
+ {
+  "question": "Mumbai or Hyderabad, which had greater day refund rate during week 10?",
+  "expected": {
+   "Mumbai": 1.834799967247217,
+   "Hyderabad": 1.6223625373210617
+  },
+  "response": "Mumbai · 1.83%\nHyderabad · 1.62%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day order count higher in Hyderabad or Mumbai during week 10?",
+  "expected": {
+   "Hyderabad": 3271.0,
+   "Mumbai": 5595.0
+  },
+  "response": "Hyderabad · 3,271\nMumbai · 5,595",
+  "verdict": "correct"
+ }
+]

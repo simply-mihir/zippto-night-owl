@@ -8,7 +8,7 @@ import shared_query
 from audit_queries import evaluate, FOLDER
 
 
-@pytest.mark.parametrize("bank", ["audit","confirm"])
+@pytest.mark.parametrize("bank", ["audit","confirm","binding"])
 def test_unseen_replay(con,bank):
     first = json.loads((FOLDER/f"{bank}-first.json").read_text())
     current = list(evaluate(con,bank=bank))
@@ -81,3 +81,15 @@ def test_dashboard_before_python():
         assert table not in vars(db)
         assert len(getattr(db,table))>0
         assert table in vars(db)
+
+
+def test_city_choices_and_frequency_denominators():
+    choice, share, cross = shared_query.batch([
+        "Did Mumbai or Gurugram have a bigger average night basket in week 11?",
+        "What percentage of Mumbai night buyers made at least five purchases at night?",
+        "What percentage of Mumbai night buyers made at least five day purchases?",
+    ])
+    assert {r['label']:r['value'] for r in choice['rows']} == pytest.approx(
+        {"Mumbai":469.05,"Gurugram":476.41},abs=.005)
+    assert share['rows'][0]['ratio']==[605,2736]
+    assert not cross['ok']

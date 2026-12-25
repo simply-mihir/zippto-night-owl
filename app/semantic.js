@@ -200,6 +200,7 @@ const NightOwl = (() => {
       .replace(/\bpercent of ((?:night |day )?orders) that (?:were|are|arrived|had) (ontime|late|refunded|discounted|early)\b(?!.*\b(?:were|are|had|have|arrived|received|came|cost|took|got|did|missed|originated|occurred|happened|qualified)\b)/g,'percent of $1 were $2')
       .replace(/\b(?:were|are) there (?:more|fewer) (.*?) (?:for|in|among) (control|treatment) or (control|treatment)\b/g,'$1 $2 versus $3')
       .replace(/\b(different|distinct|unique) (night|day) buyers\b/g,'$2 buyers');
+    s=bindComparison(s);
     const rankingQuestion=/\bwhich (?:group|city|week|period)\b/.test(s);
     if(rankingQuestion&&!/\b(?:versus|vs|than)\b/.test(s)){
       s=s.replace(/\b(?:higher|larger|bigger|greater|more)\b/g,'highest')
@@ -545,7 +546,41 @@ const NightOwl = (() => {
   // Compile a numeric predicate independently of its subject. Bind the
   // remaining dimensions through the same compiler as ordinary order counts.
   // Never run query text as code, or silently drop an unparsed condition.
+  // Bind both members of a choice before scope() can treat OR as pooling.
+  // Only comparisons of like entities with one common metric are eligible.
+  function bindComparison(s){
+    const direction=/\b(?:bigger|larger|higher|greater|smaller|lower|more|fewer)\b/;
+    if(!direction.test(s)||/\b(?:than|versus|percent|rs|between)\b/.test(s))return s;
+    const dims=[cities,['control','treatment'],['night','day']];
+    const choice=/\b(\w+) or (\w+)\b/.exec(s);
+    if(!choice||!dims.some(d=>d.includes(choice[1])&&d.includes(choice[2])))return s;
+    if(!/\b(?:aov|gmv|netgmv|unit|margin|refundrate|avgtime|orders|buyers|repeatrate)\b/.test(s))return s;
+    return s.replace(choice[0],choice[1]+' versus '+choice[2])
+      .replace(direction,' ').replace(/\bwhich(?: one)?(?: city| group| arm| period)?\b/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+
+  // Separate an active-buyer denominator from a purchase predicate. A
+  // repeated period confirms the scope, a different one implies a cohort.
+  function buyerShare(s){
+    if(!/\bpercent\b/.test(s)||!/\bbuyers\b/.test(s)||!/\b(?:orders?|times)\b/.test(s))return null;
+    const split=/\b(?:made|placed|ordered|bought|had|completed|with|shopped|logged|making|placing) (?=(?:eq|ge|gt|lt|le|between|\d+)\b)/.exec(s);
+    if(!split)return null;
+    const base=s.slice(0,split.index),condition=s.slice(split.index+split[0].length);
+    if(!/\bbuyers\b/.test(base)||/\b(?:assigned|repeat|only|not|perassigned)\b/.test(base))return null;
+    const scopeWords=base.replace(/\b(?:percent|of|among|out of|what|which|the|buyers|all|active|distinct|unique|different|from|who|that)\b/g,' ');
+    const periods=unique(base.match(/\b(?:night|day)\b/g)||[]);
+    const residual=condition.replace(/\b(?:at |during |in the )?(night|day)\b/g,(_,b)=>{
+      if(!periods.includes(b))reject('Specify the same period for the buyer group and its purchases, or ask for a separate cohort analysis.');
+      return ' ';
+    });
+    if(/\b(?:week|weeks|mumbai|hyderabad|gurugram|bengaluru|control|treatment)\b/.test(residual))
+      reject('Put the city, weeks and group with the buyers before the frequency condition.');
+    return (scopeWords+' percent of buyers placed '+residual).replace(/\s+/g,' ').trim();
+  }
   function numericPlan(s){
+    const share=buyerShare(s);
+    if(share)s=share;
     if(s.includes('#'))return null;
     const percent=/\bpercent\b/.test(s);
     // Only an explicit, local denominator can be evaluated from a histogram.
@@ -923,7 +958,8 @@ const NightOwl = (() => {
       const week=q.match(/\bweek (?:[1-9]|1[0-6])\b/)?.[0]||'';
       const key=/refund.*gmv|gmv.*refund/.test(q)?'Net GMV':/late|promise|sla/.test(q)?'How many late orders':/buyer|customer/.test(q)?'How many distinct buyers':/aov|basket/.test(q)?'Average order value':'How many orders';
       const suggestion=[key,when&&'at '+when,city&&'in '+city,week&&'in '+week].filter(Boolean).join(' ')+'?';
-      const message=e.message.replace(/“(lt|le|eq|ge|gt)”/g,(_,op)=>'the comparison '+symbol(op));
+      const message=(/\bbuyers?\b|\bcustomers?\b/.test(q)&&e.message.includes('refund rate')?
+        'Specify the buyer group first, then the purchase count. For example, what share of Mumbai night buyers ordered exactly twice?':e.message).replace(/“(lt|le|eq|ge|gt)”/g,(_,op)=>'the comparison '+symbol(op));
       const keep=/[₹\d]|\b(?:excluding|outside|except|and|or|exactly|between|without)\b/.test(q);
       return {ok:false,text:message,suggestion:keep?input:suggestion,detail:keep?'Edit the original question to keep your filters.':'A simpler question may omit some filters. Check before running or open Streamlit for additional detail.'};
     }

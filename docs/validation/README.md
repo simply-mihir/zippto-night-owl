@@ -90,3 +90,7 @@ python tests/field_eval.py app/semantic.js /tmp/zippto-replay.json docs/validati
 ```
 
 The planner SHA-256 was `5214a38a1cb0615e605a5bdce43ff5f16cefca94112ed7524d060ccc03c419d3`. The question bank SHA-256 was `0025dd48fe22303cd64d34557de3b03f7b6c3057936f167d76f9dd4d6cee9351`.
+
+## City comparisons and buyer percentages
+
+After freezing planner blob `61419800899674194effa80340f6184ff70abdf0`, I generated 100 active-buyer frequency shares and 100 two-city comparisons in ten sentence patterns. Exact normalized wording was checked against the tracked repository. [Questions and SQL](binding-questions.json) and [first responses](binding-first.json) are available. All 200 matched DuckDB using the shared JavaScript planner under Node. The comparison checks require both labels and values. These correlated variants test specific operations and cannot estimate performance on unrestricted English. Run the numeric test file above to replay all three sets.
