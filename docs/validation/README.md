@@ -94,3 +94,11 @@ The planner SHA-256 was `5214a38a1cb0615e605a5bdce43ff5f16cefca94112ed7524d060cc
 ## City comparisons and buyer percentages
 
 After freezing planner blob `61419800899674194effa80340f6184ff70abdf0`, I generated 100 active-buyer frequency shares and 100 two-city comparisons in ten sentence patterns. Exact normalized wording was checked against the tracked repository. [Questions and SQL](binding-questions.json) and [first responses](binding-first.json) are available. All 200 matched DuckDB using the shared JavaScript planner under Node. The comparison checks require both labels and values. These correlated variants test specific operations and cannot estimate performance on unrestricted English. Run the numeric test file above to replay all three sets.
+
+### Public list evaluation
+
+The [200 questions](../../tests/fixtures/live_list.txt) were set before first use in the public dashboard. The list uses 25 patterns with eight variants each, including 24 two-turn requests. There were no exact matches in the earlier test text. This measures specific combinations of intent and filters. It does not estimate accuracy on arbitrary English or evaluate Python fallback.
+
+On the first live run, 184 numerical answers matched and 16 requests were declined. The two declined groups asked for gross GMV and specified GMV as the denominator of refund rate. Two P90 displays initially differed by one paisa from the SQL reference. Interpolation gave 744.858 and 928.249. DuckDB's fixed-decimal percentile calculation truncated them. The reference now interpolates as double before rounding once for display.
+
+Paste the text file into **Ask a list of questions** on the public dashboard. [Independent SQL replay](../../tests/test_live_list.py) checks the same shared planner against cleaned facts. Subsequent runs are regressions, not fresh tests.

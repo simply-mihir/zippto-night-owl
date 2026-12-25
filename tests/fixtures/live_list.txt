@@ -1,0 +1,200 @@
+Count late Gurugram day orders over ₹281 in week 9
+Count late Mumbai day orders over ₹348 in week 12
+Count late Bengaluru night orders over ₹415 in week 15
+Count late Hyderabad night orders over ₹482 in week 10
+Count late Gurugram day orders over ₹549 in week 13
+Count late Mumbai day orders over ₹616 in week 16
+Count late Bengaluru night orders over ₹683 in week 11
+Count late Hyderabad night orders over ₹331 in week 14
+How many Mumbai night orders under ₹398 were refunded in week 10?
+How many Bengaluru night orders under ₹465 were refunded in week 13?
+How many Hyderabad day orders under ₹532 were refunded in week 16?
+How many Gurugram day orders under ₹599 were refunded in week 11?
+How many Mumbai night orders under ₹666 were refunded in week 14?
+How many Bengaluru night orders under ₹314 were refunded in week 9?
+How many Hyderabad day orders under ₹381 were refunded in week 12?
+How many Gurugram day orders under ₹448 were refunded in week 15?
+For Bengaluru in week 11, how many day orders at least ₹515 arrived on time?
+For Hyderabad in week 14, how many day orders at least ₹582 arrived on time?
+For Gurugram in week 9, how many night orders at least ₹649 arrived on time?
+For Mumbai in week 12, how many night orders at least ₹297 arrived on time?
+For Bengaluru in week 15, how many day orders at least ₹364 arrived on time?
+For Hyderabad in week 10, how many day orders at least ₹431 arrived on time?
+For Gurugram in week 13, how many night orders at least ₹498 arrived on time?
+For Mumbai in week 16, how many night orders at least ₹565 arrived on time?
+How many Hyderabad night orders were late and at most ₹632 in week 12?
+How many Gurugram night orders were late and at most ₹699 in week 15?
+How many Mumbai day orders were late and at most ₹347 in week 10?
+How many Bengaluru day orders were late and at most ₹414 in week 13?
+How many Hyderabad night orders were late and at most ₹481 in week 16?
+How many Gurugram night orders were late and at most ₹548 in week 11?
+How many Mumbai day orders were late and at most ₹615 in week 14?
+How many Bengaluru day orders were late and at most ₹682 in week 9?
+Show the number of Gurugram day orders on Saturdays in week 13
+Show the number of Mumbai day orders on Saturdays in week 16
+Show the number of Bengaluru night orders on Saturdays in week 11
+Show the number of Hyderabad night orders on Saturdays in week 14
+Show the number of Gurugram day orders on Saturdays in week 9
+Show the number of Mumbai day orders on Saturdays in week 12
+Show the number of Bengaluru night orders on Saturdays in week 15
+Show the number of Hyderabad night orders on Saturdays in week 10
+Count Mumbai night orders delivered late on weekdays in week 14
+Count Bengaluru night orders delivered late on weekdays in week 9
+Count Hyderabad day orders delivered late on weekdays in week 12
+Count Gurugram day orders delivered late on weekdays in week 15
+Count Mumbai night orders delivered late on weekdays in week 10
+Count Bengaluru night orders delivered late on weekdays in week 13
+Count Hyderabad day orders delivered late on weekdays in week 16
+Count Gurugram day orders delivered late on weekdays in week 11
+How many refunded Bengaluru day orders on weekends in week 15?
+How many refunded Hyderabad day orders on weekends in week 10?
+How many refunded Gurugram night orders on weekends in week 13?
+How many refunded Mumbai night orders on weekends in week 16?
+How many refunded Bengaluru day orders on weekends in week 11?
+How many refunded Hyderabad day orders on weekends in week 14?
+How many refunded Gurugram night orders on weekends in week 9?
+How many refunded Mumbai night orders on weekends in week 12?
+Count on-time Hyderabad night orders on Tuesdays in week 16
+Count on-time Gurugram night orders on Tuesdays in week 11
+Count on-time Mumbai day orders on Tuesdays in week 14
+Count on-time Bengaluru day orders on Tuesdays in week 9
+Count on-time Hyderabad night orders on Tuesdays in week 12
+Count on-time Gurugram night orders on Tuesdays in week 15
+Count on-time Mumbai day orders on Tuesdays in week 10
+Count on-time Bengaluru day orders on Tuesdays in week 13
+Please give the free delivery group average order value for Gurugram day orders in week 9
+Please give the control group average order value for Mumbai day orders in week 12
+Please give the free delivery group average order value for Bengaluru night orders in week 15
+Please give the control group average order value for Hyderabad night orders in week 10
+Please give the free delivery group average order value for Gurugram day orders in week 13
+Please give the control group average order value for Mumbai day orders in week 16
+Please give the free delivery group average order value for Bengaluru night orders in week 11
+Please give the control group average order value for Hyderabad night orders in week 14
+What was net GMV for Mumbai night orders in week 10 please?
+What was net GMV for Bengaluru night orders in week 13 please?
+What was net GMV for Hyderabad day orders in week 16 please?
+What was net GMV for Gurugram day orders in week 11 please?
+What was net GMV for Mumbai night orders in week 14 please?
+What was net GMV for Bengaluru night orders in week 9 please?
+What was net GMV for Hyderabad day orders in week 12 please?
+What was net GMV for Gurugram day orders in week 15 please?
+In week 11 what did a Bengaluru day cart cost on average?
+In week 14 what did a Hyderabad day cart cost on average?
+In week 9 what did a Gurugram night cart cost on average?
+In week 12 what did a Mumbai night cart cost on average?
+In week 15 what did a Bengaluru day cart cost on average?
+In week 10 what did a Hyderabad day cart cost on average?
+In week 13 what did a Gurugram night cart cost on average?
+In week 16 what did a Mumbai night cart cost on average?
+For the free delivery group how many Hyderabad night orders were delivered in week 12?
+For the control group how many Gurugram night orders were delivered in week 15?
+For the free delivery group how many Mumbai day orders were delivered in week 10?
+For the control group how many Bengaluru day orders were delivered in week 13?
+For the free delivery group how many Hyderabad night orders were delivered in week 16?
+For the control group how many Gurugram night orders were delivered in week 11?
+For the free delivery group how many Mumbai day orders were delivered in week 14?
+For the control group how many Bengaluru day orders were delivered in week 9?
+How many distinct buyers placed Gurugram day orders in week 13 please?
+How many distinct buyers placed Mumbai day orders in week 16 please?
+How many distinct buyers placed Bengaluru night orders in week 11 please?
+How many distinct buyers placed Hyderabad night orders in week 14 please?
+How many distinct buyers placed Gurugram day orders in week 9 please?
+How many distinct buyers placed Mumbai day orders in week 12 please?
+How many distinct buyers placed Bengaluru night orders in week 15 please?
+How many distinct buyers placed Hyderabad night orders in week 10 please?
+Give me gross GMV for Mumbai night orders in week 14 for the free delivery group
+Give me gross GMV for Bengaluru night orders in week 9 for the control group
+Give me gross GMV for Hyderabad day orders in week 12 for the free delivery group
+Give me gross GMV for Gurugram day orders in week 15 for the control group
+Give me gross GMV for Mumbai night orders in week 10 for the free delivery group
+Give me gross GMV for Bengaluru night orders in week 13 for the control group
+Give me gross GMV for Hyderabad day orders in week 16 for the free delivery group
+Give me gross GMV for Gurugram day orders in week 11 for the control group
+Mean delivery time for Bengaluru day orders in week 15 please
+Mean delivery time for Hyderabad day orders in week 10 please
+Mean delivery time for Gurugram night orders in week 13 please
+Mean delivery time for Mumbai night orders in week 16 please
+Mean delivery time for Bengaluru day orders in week 11 please
+Mean delivery time for Hyderabad day orders in week 14 please
+Mean delivery time for Gurugram night orders in week 9 please
+Mean delivery time for Mumbai night orders in week 12 please
+What was the refund rate for Hyderabad night orders in week 16 as a percentage of GMV?
+What was the refund rate for Gurugram night orders in week 11 as a percentage of GMV?
+What was the refund rate for Mumbai day orders in week 14 as a percentage of GMV?
+What was the refund rate for Bengaluru day orders in week 9 as a percentage of GMV?
+What was the refund rate for Hyderabad night orders in week 12 as a percentage of GMV?
+What was the refund rate for Gurugram night orders in week 15 as a percentage of GMV?
+What was the refund rate for Mumbai day orders in week 10 as a percentage of GMV?
+What was the refund rate for Bengaluru day orders in week 13 as a percentage of GMV?
+What percent of Gurugram day orders arrived on time in week 9 please?
+What percent of Mumbai day orders arrived on time in week 12 please?
+What percent of Bengaluru night orders arrived on time in week 15 please?
+What percent of Hyderabad night orders arrived on time in week 10 please?
+What percent of Gurugram day orders arrived on time in week 13 please?
+What percent of Mumbai day orders arrived on time in week 16 please?
+What percent of Bengaluru night orders arrived on time in week 11 please?
+What percent of Hyderabad night orders arrived on time in week 14 please?
+Show P90 order value for Mumbai night orders in week 10 please
+Show P90 order value for Bengaluru night orders in week 13 please
+Show P90 order value for Hyderabad day orders in week 16 please
+Show P90 order value for Gurugram day orders in week 11 please
+Show P90 order value for Mumbai night orders in week 14 please
+Show P90 order value for Bengaluru night orders in week 9 please
+Show P90 order value for Hyderabad day orders in week 12 please
+Show P90 order value for Gurugram day orders in week 15 please
+Count Bengaluru day orders that were late or refunded in week 11 please
+Count Hyderabad day orders that were late or refunded in week 14 please
+Count Gurugram night orders that were late or refunded in week 9 please
+Count Mumbai night orders that were late or refunded in week 12 please
+Count Bengaluru day orders that were late or refunded in week 15 please
+Count Hyderabad day orders that were late or refunded in week 10 please
+Count Gurugram night orders that were late or refunded in week 13 please
+Count Mumbai night orders that were late or refunded in week 16 please
+How many Hyderabad night orders above ₹409 and below ₹581 in week 12?
+How many Gurugram night orders above ₹476 and below ₹648 in week 15?
+How many Mumbai day orders above ₹543 and below ₹715 in week 10?
+How many Bengaluru day orders above ₹610 and below ₹782 in week 13?
+How many Hyderabad night orders above ₹677 and below ₹849 in week 16?
+How many Gurugram night orders above ₹325 and below ₹497 in week 11?
+How many Mumbai day orders above ₹392 and below ₹564 in week 14?
+How many Bengaluru day orders above ₹459 and below ₹631 in week 9?
+Gurugram day AOV for the free delivery group in week 14 → One week earlier, keeping the same group?
+Mumbai day AOV for the control group in week 15 → One week later, keeping the same group?
+Bengaluru night AOV for the free delivery group in week 12 → One week earlier, keeping the same group?
+Hyderabad night AOV for the control group in week 15 → One week earlier, keeping the same group?
+Gurugram day AOV for the free delivery group in week 10 → One week earlier, keeping the same group?
+Mumbai day AOV for the control group in week 13 → One week earlier, keeping the same group?
+Bengaluru night AOV for the free delivery group in week 16 → One week earlier, keeping the same group?
+Hyderabad night AOV for the control group in week 11 → One week earlier, keeping the same group?
+Count night orders above ₹643 in week 10 → Same for Mumbai in week 14 please
+Count night orders above ₹291 in week 10 → Same for Bengaluru in week 9 please
+Count day orders above ₹358 in week 10 → Same for Hyderabad in week 12 please
+Count day orders above ₹425 in week 10 → Same for Gurugram in week 15 please
+Count night orders above ₹492 in week 10 → Same for Mumbai in week 10 please
+Count night orders above ₹559 in week 10 → Same for Bengaluru in week 13 please
+Count day orders above ₹626 in week 10 → Same for Hyderabad in week 16 please
+Count day orders above ₹693 in week 10 → Same for Gurugram in week 11 please
+GMV for Bengaluru day orders in week 14 → A week later, keeping the same city?
+GMV for Hyderabad day orders in week 9 → A week later, keeping the same city?
+GMV for Gurugram night orders in week 12 → A week later, keeping the same city?
+GMV for Mumbai night orders in week 15 → A week later, keeping the same city?
+GMV for Bengaluru day orders in week 10 → A week later, keeping the same city?
+GMV for Hyderabad day orders in week 13 → A week later, keeping the same city?
+GMV for Gurugram night orders in week 10 → A week earlier, keeping the same city?
+GMV for Mumbai night orders in week 11 → A week later, keeping the same city?
+Count Hyderabad night orders from first-time buyers in week 16 please
+Count Gurugram night orders from first-time buyers in week 11 please
+Count Mumbai day orders from first-time buyers in week 14 please
+Count Bengaluru day orders from first-time buyers in week 9 please
+Count Hyderabad night orders from first-time buyers in week 12 please
+Count Gurugram night orders from first-time buyers in week 15 please
+Count Mumbai day orders from first-time buyers in week 10 please
+Count Bengaluru day orders from first-time buyers in week 13 please
+How many Gurugram day orders were late and not refunded in week 9 please?
+How many Mumbai day orders were late and not refunded in week 12 please?
+How many Bengaluru night orders were late and not refunded in week 15 please?
+How many Hyderabad night orders were late and not refunded in week 10 please?
+How many Gurugram day orders were late and not refunded in week 13 please?
+How many Mumbai day orders were late and not refunded in week 16 please?
+How many Bengaluru night orders were late and not refunded in week 11 please?
+How many Hyderabad night orders were late and not refunded in week 14 please?

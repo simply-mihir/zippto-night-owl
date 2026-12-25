@@ -415,7 +415,7 @@ def bonus(d, con) -> list:
         p(f"Staffing averages {check['seasonal']:,} seasonal and {check['decay_point']:,.0f} fitted orders. Across six disjoint weeks, the blend missed by {check['weekly_mae']:.0f} orders on average. Repeating its worst miss four times gives {check['stress_low']:,.0f}–{check['stress_high']:,.0f} orders, a stress test without a probability guarantee."),
         p(f"Four-week mean absolute errors were {d.t['forecast_horizons'].selected_mae.iloc[-1]:.0f} orders for model selection and {d.t['forecast_horizons'].blend_mae.iloc[-1]:.0f} for the fixed blend. The mean 80% interval score was {check['score80']:.1f}. Check the next 28 nights before refitting. Actuals are pending."),
         p("Ask the data", "h2"),
-        p(f"Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the denominator in the answer. Try “What share of Mumbai night buyers made at least five purchases?” Frequencies count active buyers. Open the 12 SQL answers immediately or use Streamlit for follow-ups."),
+        p(f"Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the denominator in the answer. Try “What share of Mumbai night buyers made at least five purchases?” List mode handles up to 200 questions. In a fresh test of 25 patterns with eight variants each, 184 matched SQL and 16 required clarification."),
     ]
 
 

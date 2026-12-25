@@ -87,7 +87,7 @@ const NightOwl = (() => {
     [/(?:with|having|had) (?:an? )?(?:gmv|order value|basket value)(?= (?:above|below|under|over|exceeding|at |greater|less|more|worth|gt|lt|le|ge))/g,'worth'],
     [/exceeded(?= rs \d)/g,'gt'],
     [/average value per order|mean spend per order|average amount per order|mean value per order|average value of an order|avg basket size/g,'aov'],
-    [/gross merchandise (?:value|volume)|gross sales|total basket value/g,'gmv'],
+    [/gross merchandise (?:value|volume)|gross gmv|gross sales|total basket value/g,'gmv'],
     [/gmv (?:net of|less|minus|after(?: subtracting| deducting| removing| accounting for)?|excluding) (?:all )?refunds?|net sales|net gmv/g,'netgmv'],
     [/contribution margin|contribution|profit/g,'margin'],
     [/per (?:delivery|purchase|transaction|basket)|for each order/g,'per order'],
@@ -200,6 +200,9 @@ const NightOwl = (() => {
     for(const [pattern,replacement] of words)s=s.replace(new RegExp('\\b(?:'+pattern.source+')\\b','g'),replacement);
     s=s.replace(/\b(larger|bigger|higher|greater|smaller|lower|more|fewer) (?:for |in |among |during |at )?(control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram|week \d+) or (?:for |in |among |during |at )?(control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram|week \d+)\b/g,'$2 versus $3')
       .replace(/\b(?:which|what) (?:group|arm|city|period) (?:had|saw|recorded) (?:the )?(?:higher|larger|lower|smaller) (.+?) (control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram) or (control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram)\b/g,'$1 $2 versus $3');
+    // A redundant unit describes the same rate. Never drop a different
+    // denominator such as net GMV or order count.
+    if(/\brefundrate\b/.test(s))s=s.replace(/\bas (?:a )?(?:percent|share|fraction) of gmv\b/g,' ');
     s=s.replace(/\bpercent of (night|day) gmv (?:was |is )?refunded\b/g,'$1 refundrate')
       // A relative clause qualifies the reference population if another
       // outcome follows. Only lift it to the numerator for a terminal clause.
