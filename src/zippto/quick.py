@@ -1,5 +1,11 @@
 """Small post-launch cube for immediate interaction during Streamlit initialization."""
 import json
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def display_values(values):
+    """Round exact half-paise ties consistently across platforms."""
+    return [float(Decimal(str(v)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)) for v in values]
 
 
 def publish(con, path):
@@ -10,14 +16,14 @@ def publish(con, path):
         FROM fct_orders WHERE is_post_launch
       ), buyers AS (
         SELECT city, week_no, experiment_group, band, customer_id,
-               count(*) AS n, sum(gmv) AS amount, sum(margin_before_store) AS cm,
+               count(*) AS n, sum(gmv) AS amount, sum(margin_before_store::DECIMAL(18,4)) AS cm,
                countif(is_on_time) AS timely
         FROM expanded GROUP BY band, customer_id, CUBE(city,week_no,experiment_group)
       ), costs AS (
         SELECT s.city, date_diff('day',p.period_start,night_date)//7+1 AS week_no, store_cost
         FROM fct_store_nights s CROSS JOIN params p
       ), fixed AS (
-        SELECT city,week_no,sum(store_cost) AS cost FROM costs GROUP BY CUBE(city,week_no)
+        SELECT city,week_no,sum(store_cost::DECIMAL(18,4)) AS cost FROM costs GROUP BY CUBE(city,week_no)
       )
       SELECT coalesce(b.city,'All'),coalesce(b.week_no,0),coalesce(experiment_group,'All'),band,
              sum(n),sum(amount),sum(amount)/sum(n),
@@ -27,7 +33,7 @@ def publish(con, path):
          AND b.week_no IS NOT DISTINCT FROM f.week_no
       GROUP BY b.city,b.week_no,experiment_group,band,cost ORDER BY ALL
     """).fetchall()
-    cube = {"|".join(map(str,row[:4])):[round(float(v),2) for v in row[4:]] for row in rows}
+    cube = {"|".join(map(str,row[:4])):display_values(row[4:]) for row in rows}
     path.write_text(json.dumps(cube, separators=(",",":"))+"\n")
     # Independent store grain. Distinct buyers cannot be summed across stores.
     stores = con.execute("""
@@ -37,10 +43,10 @@ def publish(con, path):
         FROM fct_orders WHERE is_post_launch
       ), buyers AS (
         SELECT city,store_id,week_no,experiment_group,band,customer_id,
-               count(*) AS n,sum(gmv) AS amount,sum(margin_before_store) AS cm,countif(is_on_time) AS timely
+               count(*) AS n,sum(gmv) AS amount,sum(margin_before_store::DECIMAL(18,4)) AS cm,countif(is_on_time) AS timely
         FROM expanded GROUP BY city,store_id,band,customer_id,CUBE(week_no,experiment_group)
       ), fixed AS (
-        SELECT store_id,week_no,sum(store_cost) AS cost FROM (
+        SELECT store_id,week_no,sum(store_cost::DECIMAL(18,4)) AS cost FROM (
             SELECT store_id,date_diff('day',p.period_start,night_date)//7+1 AS week_no,store_cost
             FROM fct_store_nights CROSS JOIN params p
         ) GROUP BY store_id,ROLLUP(week_no)
@@ -54,7 +60,7 @@ def publish(con, path):
     """).fetchall()
     drill = {}
     for city,store,week,arm,band,*values in stores:
-        drill.setdefault(city,{}).setdefault(store,{})[f"{week}|{arm}|{band}"] = [round(float(v),2) for v in values]
+        drill.setdefault(city,{}).setdefault(store,{})[f"{week}|{arm}|{band}"] = display_values(values)
     path.with_name("drill.json").write_text(json.dumps(drill,separators=(",",":"))+"\n")
 
     # Medians do not add. Compute them for each supported selection directly.

@@ -158,3 +158,16 @@ def test_interval_targets(con):
         assert row.training == (row.week-9)*7
         assert row.actual == con.execute("SELECT count(*) FROM fct_orders WHERE week_no=? AND is_night",[row.week]).fetchone()[0]
         assert row.score80 == pytest.approx(row.high-row.low+10*max(0,row.low-row.actual,row.actual-row.high))
+
+
+def test_quick_aggregates_reproducible(con, tmp_path):
+    from zippto.quick import publish
+    original = con.execute("SELECT current_setting('threads')").fetchone()[0]
+    try:
+        for threads in (1, 4):
+            con.execute(f"SET threads={threads}")
+            publish(con, tmp_path/"quick.json")
+            for name in ("quick.json", "drill.json", "service.json"):
+                assert (tmp_path/name).read_bytes() == (m.DATA/name).read_bytes()
+    finally:
+        con.execute(f"SET threads={original}")
