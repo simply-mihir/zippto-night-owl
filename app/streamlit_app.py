@@ -374,6 +374,16 @@ def forecast_view():
                "Compare errors below before using a short trend for staffing.")
     st.caption(f"Choosing a model from past errors missed by {check['selection_mae']:.1f} orders per week. "
                f"The fixed blend missed by {check['weekly_mae']:.1f}. Compare future four-week totals before changing the staffing rule.")
+    with st.expander("Where did the demand interval miss?"):
+        for horizon, table in [("Seven nights", "forecast_intervals"), ("28 nights", "forecast_rolling")]:
+            sample = saved(table)
+            above = (sample.actual - sample.high).clip(lower=0)
+            below = (sample.low - sample.actual).clip(lower=0)
+            st.write(f"{horizon} · {len(sample)} checks · {int((above>0).sum())} above, "
+                     f"{int((below>0).sum())} below · largest shortfall in capacity "
+                     f"{above.max():.0f} orders above the upper bound.")
+        st.caption("The four-week targets overlap. Keep spare capacity for upside misses. "
+                   "Six disjoint weeks give little evidence about the tails of a 28-night forecast.")
     with st.expander("Next independent forecast check"):
         st.write("Actuals pending for 23 November to 20 December. Keep the forecast fixed before the next refit. Compare all 112 city-nights under the original assignment and 16-store footprint.")
         st.caption("Compare absolute misses for the blend, last week repeated and fee model. Score interval coverage for the fee model only. A different store plan changes the target.")

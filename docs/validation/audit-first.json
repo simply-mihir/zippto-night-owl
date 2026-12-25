@@ -1,0 +1,1622 @@
+[
+ {
+  "question": "How many distinct customers made exactly 3 day purchases in Gurugram across weeks 9 to 12?",
+  "expected": {
+   "": 858.0
+  },
+  "response": "858",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count shoppers placing three night orders in Hyderabad across weeks 9 to 13",
+  "expected": {
+   "": 298.0
+  },
+  "response": "298",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru across weeks 9 to 14 who ordered exactly thrice during the day, by customer count?",
+  "expected": {
+   "": 1937.0
+  },
+  "response": "Give the unit, for example ₹500 or 15 minutes.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Give me the number of buyers with exactly three night deliveries in Mumbai across weeks 9 to 15.",
+  "expected": {
+   "": 635.0
+  },
+  "response": "635",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many users logged at least two night orders in Hyderabad across weeks 9 to 13?",
+  "expected": {
+   "": 963.0
+  },
+  "response": "Give the unit, for example ₹500 or 15 minutes.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Bengaluru across weeks 9 to 14 count buyers who purchased twice or more at day",
+  "expected": {
+   "": 8451.0
+  },
+  "response": "Could not place “more”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "How many different customers made 2 or more night purchases in Mumbai across weeks 9 to 15?",
+  "expected": {
+   "": 2186.0
+  },
+  "response": "Could not place “different”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Number of shoppers with more than one day order in Gurugram across weeks 9 to 16?",
+  "expected": {
+   "": 5237.0
+  },
+  "response": "Use one post-launch window, one city or all cities, and one buyer definition.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Count buyers who ordered once at day in Bengaluru across weeks 9 to 14",
+  "expected": {
+   "": 3132.0
+  },
+  "response": "3,132",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai across weeks 9 to 15 how many customers had exactly 1 night order?",
+  "expected": {
+   "": 505.0
+  },
+  "response": "Give the unit, for example ₹500 or 15 minutes.",
+  "verdict": "declined"
+ },
+ {
+  "question": "How many shoppers purchased exactly once during the day in Gurugram across weeks 9 to 16?",
+  "expected": {
+   "": 1320.0
+  },
+  "response": "1,320",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many users placed just one night order in Hyderabad across weeks 9 to 12?",
+  "expected": {
+   "": 526.0
+  },
+  "response": "Could not place “one”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Mumbai across weeks 9 to 15 count active customers with at most three night purchases",
+  "expected": {
+   "": 1849.0
+  },
+  "response": "1,849",
+  "verdict": "correct"
+ },
+ {
+  "question": "Buyers who placed between 1 and 3 day orders in Gurugram across weeks 9 to 16",
+  "expected": {
+   "": 3620.0
+  },
+  "response": "3,620",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many active buyers made fewer than 4 night orders in Hyderabad across weeks 9 to 12?",
+  "expected": {
+   "": 1167.0
+  },
+  "response": "1,167",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many customers made 1 to 3 day purchases in Bengaluru across weeks 9 to 13?",
+  "expected": {
+   "": 7907.0
+  },
+  "response": "7,907",
+  "verdict": "correct"
+ },
+ {
+  "question": "Customers who placed four or more day orders in Gurugram across weeks 9 to 16",
+  "expected": {
+   "": 2937.0
+  },
+  "response": "2,937",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad across weeks 9 to 12 count buyers making at least four night purchases",
+  "expected": {
+   "": 129.0
+  },
+  "response": "129",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count users that had over three day orders in Bengaluru across weeks 9 to 13",
+  "expected": {
+   "": 3004.0
+  },
+  "response": "3,004",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many shoppers ordered at least 4 times at night in Mumbai across weeks 9 to 14?",
+  "expected": {
+   "": 613.0
+  },
+  "response": "613",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many buyers placed precisely two night orders in Hyderabad across weeks 9 to 12?",
+  "expected": {
+   "": 412.0
+  },
+  "response": "Could not place “precisely”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Bengaluru across weeks 9 to 13 how many customers bought twice at day?",
+  "expected": {
+   "": 2659.0
+  },
+  "response": "2,659",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count buyers with 2 night transactions in Mumbai across weeks 9 to 14",
+  "expected": {
+   "": 778.0
+  },
+  "response": "778",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram across weeks 9 to 15 number of customers ordering exactly twice at day?",
+  "expected": {
+   "": 1292.0
+  },
+  "response": "Give the unit, for example ₹500 or 15 minutes.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Count users making 2 to 4 day purchases in Bengaluru across weeks 9 to 13",
+  "expected": {
+   "": 5645.0
+  },
+  "response": "5,645",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai across weeks 9 to 14 how many buyers placed between two and four night orders?",
+  "expected": {
+   "": 1703.0
+  },
+  "response": "1,703",
+  "verdict": "correct"
+ },
+ {
+  "question": "Customers who made at least 2 and at most 4 day orders in Gurugram across weeks 9 to 15",
+  "expected": {
+   "": 3146.0
+  },
+  "response": "3,146",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many shoppers had over one and under five night orders in Hyderabad across weeks 9 to 16?",
+  "expected": {
+   "": 971.0
+  },
+  "response": "971",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai across weeks 9 to 14 customers with more than five night purchases",
+  "expected": {
+   "": 95.0
+  },
+  "response": "95",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many users ordered over five times during the day in Gurugram across weeks 9 to 15?",
+  "expected": {
+   "": 1180.0
+  },
+  "response": "1,180",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of shoppers that placed at least six night orders in Hyderabad across weeks 9 to 16",
+  "expected": {
+   "": 144.0
+  },
+  "response": "144",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many different buyers made 6 or more day deliveries in Bengaluru across weeks 9 to 12?",
+  "expected": {
+   "": 588.0
+  },
+  "response": "Could not place “different”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "How many day purchases had a bill of at least Rs 637 in Gurugram during week 9?",
+  "expected": {
+   "": 1054.0
+  },
+  "response": "1,054",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 14 count night baskets worth ₹637 or higher",
+  "expected": {
+   "": 131.0
+  },
+  "response": "131",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day deliveries were priced at ₹637 or more in Bengaluru during week 11?",
+  "expected": {
+   "": 1965.0
+  },
+  "response": "1,965",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of night transactions valued at no less than INR 637 in Mumbai during week 16?",
+  "expected": {
+   "": 213.0
+  },
+  "response": "213",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 12 count night orders with a basket value below 383 rupees",
+  "expected": {
+   "": 220.0
+  },
+  "response": "220",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day checkouts totaled under ₹383 in Bengaluru during week 9?",
+  "expected": {
+   "": 1558.0
+  },
+  "response": "Could not place “totaled”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "night orders that cost strictly less than Rs. 383 in Mumbai during week 14",
+  "expected": {
+   "": 438.0
+  },
+  "response": "438",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count day deliveries with an order value under ₹383 in Gurugram during week 11",
+  "expected": {
+   "": 808.0
+  },
+  "response": "808",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 15 number of day orders costing in excess of ₹819",
+  "expected": {
+   "": 923.0
+  },
+  "response": "923",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night deliveries had a gross bill above 819 rupees in Mumbai during week 12?",
+  "expected": {
+   "": 74.0
+  },
+  "response": "74",
+  "verdict": "correct"
+ },
+ {
+  "question": "day purchases worth more than ₹819 in Gurugram during week 9",
+  "expected": {
+   "": 517.0
+  },
+  "response": "517",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night baskets exceeded INR 819 in Hyderabad during week 14?",
+  "expected": {
+   "": 57.0
+  },
+  "response": "57",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night orders at or below ₹547 in Mumbai during week 10",
+  "expected": {
+   "": 802.0
+  },
+  "response": "802",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day orders had a basket worth no more than Rs 547 in Gurugram during week 15?",
+  "expected": {
+   "": 1666.0
+  },
+  "response": "1,666",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 12 give me night order count up to ₹547",
+  "expected": {
+   "": 431.0
+  },
+  "response": "431",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day deliveries were priced at most 547 rupees in Bengaluru during week 9?",
+  "expected": {
+   "": 3414.0
+  },
+  "response": "3,414",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 13 how many day orders were below ₹346 or above ₹786?",
+  "expected": {
+   "": 1185.0
+  },
+  "response": "1,185",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night orders costing under Rs 346 or over Rs 786 in Hyderabad during week 10",
+  "expected": {
+   "": 270.0
+  },
+  "response": "270",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day baskets were worth less than ₹346 or more than ₹786 in Bengaluru during week 15?",
+  "expected": {
+   "": 2194.0
+  },
+  "response": "2,194",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of night checkouts outside ₹346 to ₹786 in Mumbai during week 12",
+  "expected": {
+   "": 413.0
+  },
+  "response": "Could not place “outside”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Count night orders worth at least ₹438 and at most ₹623 in Hyderabad during week 16",
+  "expected": {
+   "": 173.0
+  },
+  "response": "173",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 13 how many day purchases were between ₹438 and ₹623?",
+  "expected": {
+   "": 1866.0
+  },
+  "response": "1,866",
+  "verdict": "correct"
+ },
+ {
+  "question": "night orders priced between Rs 438 and Rs 623 in Mumbai during week 10",
+  "expected": {
+   "": 319.0
+  },
+  "response": "319",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day orders cost ₹438 to ₹623 inclusive in Gurugram during week 15?",
+  "expected": {
+   "": 968.0
+  },
+  "response": "Could not place “438”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Count day purchases above ₹472 and below ₹744 in Bengaluru during week 11",
+  "expected": {
+   "": 2283.0
+  },
+  "response": "2,283",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night orders cost more than Rs 472 and less than Rs 744 in Mumbai during week 16?",
+  "expected": {
+   "": 317.0
+  },
+  "response": "317",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 13 number of day purchases over ₹472 and under ₹744?",
+  "expected": {
+   "": 1188.0
+  },
+  "response": "1,188",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night orders worth strictly more than ₹472 and strictly less than ₹744 in Hyderabad during week 10",
+  "expected": {
+   "": 187.0
+  },
+  "response": "187",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 14 night orders at or below ₹421 or at or above ₹703",
+  "expected": {
+   "": 690.0
+  },
+  "response": "690",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count day orders worth at most ₹421 or at least ₹703 in Gurugram during week 11",
+  "expected": {
+   "": 1892.0
+  },
+  "response": "1,892",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night purchases cost no more than ₹421 or no less than ₹703 in Hyderabad during week 16?",
+  "expected": {
+   "": 341.0
+  },
+  "response": "341",
+  "verdict": "correct"
+ },
+ {
+  "question": "Give me day orders costing ₹421 or less or ₹703 or more in Bengaluru during week 13",
+  "expected": {
+   "": 3441.0
+  },
+  "response": "3,441",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 9 count day orders over ₹331 or over ₹672",
+  "expected": {
+   "": 2739.0
+  },
+  "response": "2,739",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night orders cost more than ₹331 or at least ₹820 in Hyderabad during week 14?",
+  "expected": {
+   "": 448.0
+  },
+  "response": "448",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count day checkouts above ₹331 or above ₹520 in Bengaluru during week 11",
+  "expected": {
+   "": 5116.0
+  },
+  "response": "5,116",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night deliveries were worth over ₹331 or worth over ₹902 in Mumbai during week 16?",
+  "expected": {
+   "": 794.0
+  },
+  "response": "794",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night purchases at least ₹560 and above ₹200 in Hyderabad during week 12",
+  "expected": {
+   "": 168.0
+  },
+  "response": "168",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 9 day orders worth over ₹121 and at least ₹560",
+  "expected": {
+   "": 2565.0
+  },
+  "response": "2,565",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night orders were at least ₹560 and at least ₹501 in Mumbai during week 14?",
+  "expected": {
+   "": 317.0
+  },
+  "response": "317",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 11 count day deliveries worth above ₹450 and no less than ₹560",
+  "expected": {
+   "": 1430.0
+  },
+  "response": "1,430",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 15 count day purchases worth exactly ₹517",
+  "expected": {
+   "": 1.0
+  },
+  "response": "1",
+  "verdict": "correct"
+ },
+ {
+  "question": "night orders equal to Rs 517 in Mumbai during week 12",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of day deliveries priced at exactly 517 rupees in Gurugram during week 9",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night orders cost exactly ₹517 in Hyderabad during week 14?",
+  "expected": {
+   "": 0.0
+  },
+  "response": "0",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 10 night deliveries costing ₹334 or more and less than ₹660",
+  "expected": {
+   "": 621.0
+  },
+  "response": "621",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day orders cost at least ₹334 and below ₹660 in Gurugram during week 15?",
+  "expected": {
+   "": 1716.0
+  },
+  "response": "1,716",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night orders worth no less than ₹334 and under ₹660 in Hyderabad during week 12",
+  "expected": {
+   "": 352.0
+  },
+  "response": "352",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 9 how many day purchases were at or above ₹334 and below ₹660?",
+  "expected": {
+   "": 3325.0
+  },
+  "response": "3,325",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 13 what was our day order volume?",
+  "expected": {
+   "": 3221.0
+  },
+  "response": "3,221",
+  "verdict": "correct"
+ },
+ {
+  "question": "Give me the total number of night purchases in Hyderabad during week 10",
+  "expected": {
+   "": 649.0
+  },
+  "response": "649",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 15 how many day transactions did we record?",
+  "expected": {
+   "": 6118.0
+  },
+  "response": "6,118",
+  "verdict": "correct"
+ },
+ {
+  "question": "Show me night delivery counts in Mumbai during week 12",
+  "expected": {
+   "": 1074.0
+  },
+  "response": "1,074",
+  "verdict": "correct"
+ },
+ {
+  "question": "How large was the average night basket in Hyderabad during week 16?",
+  "expected": {
+   "": 478.2579658119658
+  },
+  "response": "Could not place “large”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Bengaluru during week 13 mean gross spend per day order?",
+  "expected": {
+   "": 579.1062651001158
+  },
+  "response": "Could not place “mean”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "What was the average night bill in Mumbai during week 10?",
+  "expected": {
+   "": 469.8683510638298
+  },
+  "response": "₹469.87",
+  "verdict": "correct"
+ },
+ {
+  "question": "Give me the mean day transaction size in Gurugram during week 15",
+  "expected": {
+   "": 588.040962684227
+  },
+  "response": "₹588.04",
+  "verdict": "correct"
+ },
+ {
+  "question": "Total gross sales at day in Bengaluru during week 11",
+  "expected": {
+   "": 3484075.81
+  },
+  "response": "₹34,84,075.81",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 16 what GMV did night orders generate?",
+  "expected": {
+   "": 527636.54
+  },
+  "response": "₹5,27,636.54",
+  "verdict": "correct"
+ },
+ {
+  "question": "How much was the gross merchandise value for day orders in Gurugram during week 13?",
+  "expected": {
+   "": 1834201.28
+  },
+  "response": "₹18,34,201.28",
+  "verdict": "correct"
+ },
+ {
+  "question": "Show night total order value in Hyderabad during week 10",
+  "expected": {
+   "": 316177.86
+  },
+  "response": "₹3,16,177.86",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 14 how much night GMV remained after refunds?",
+  "expected": {
+   "": 532641.41
+  },
+  "response": "Could not place “remained”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Net sales at day in Gurugram during week 11",
+  "expected": {
+   "": 1841960.05
+  },
+  "response": "₹18,41,960.05",
+  "verdict": "correct"
+ },
+ {
+  "question": "What was night GMV net of refunds in Hyderabad during week 16?",
+  "expected": {
+   "": 270884.1
+  },
+  "response": "₹2,70,884.10",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 13 report day net GMV",
+  "expected": {
+   "": 3437527.54
+  },
+  "response": "₹34,37,527.54",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many unique buyers shopped at day in Gurugram during week 9?",
+  "expected": {
+   "": 2429.0
+  },
+  "response": "2,429",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 14 count different night purchasers",
+  "expected": {
+   "": 518.0
+  },
+  "response": "518",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of distinct shoppers who ordered at day in Bengaluru during week 11",
+  "expected": {
+   "": 4554.0
+  },
+  "response": "4,554",
+  "verdict": "correct"
+ },
+ {
+  "question": "Give me night active customer counts in Mumbai during week 16",
+  "expected": {
+   "": 924.0
+  },
+  "response": "924",
+  "verdict": "correct"
+ },
+ {
+  "question": "Upper quartile of gross night order values in Hyderabad during week 12",
+  "expected": {
+   "": 576.36
+  },
+  "response": "₹576.36",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 9 what is the 75th percentile of day basket value?",
+  "expected": {
+   "": 694.575
+  },
+  "response": "₹694.58",
+  "verdict": "correct"
+ },
+ {
+  "question": "P75 night checkout amount in Mumbai during week 14",
+  "expected": {
+   "": 576.87
+  },
+  "response": "₹576.87",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 11 give me P75 for day order sizes",
+  "expected": {
+   "": 706.8100000000001
+  },
+  "response": "Could not place “sizes”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Bengaluru during week 15 median day purchase amount",
+  "expected": {
+   "": 519.86
+  },
+  "response": "₹519.86",
+  "verdict": "correct"
+ },
+ {
+  "question": "What was P50 of the night basket value in Mumbai during week 12?",
+  "expected": {
+   "": 429.49
+  },
+  "response": "₹429.49",
+  "verdict": "correct"
+ },
+ {
+  "question": "Show median day transaction value in Gurugram during week 9",
+  "expected": {
+   "": 527.0
+  },
+  "response": "₹527.00",
+  "verdict": "correct"
+ },
+ {
+  "question": "What is the median GMV per night order in Hyderabad during week 14?",
+  "expected": {
+   "": 440.89
+  },
+  "response": "Ask for one metric at a time. Use “refund rate” for refunded GMV divided by GMV.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Mumbai during week 10 how much was P90 night order value?",
+  "expected": {
+   "": 753.1510000000003
+  },
+  "response": "₹753.15",
+  "verdict": "correct"
+ },
+ {
+  "question": "Show the 90th percentile of day ticket sizes in Gurugram during week 15",
+  "expected": {
+   "": 951.3400000000001
+  },
+  "response": "₹951.34",
+  "verdict": "correct"
+ },
+ {
+  "question": "P90 of the night purchase amount in Hyderabad during week 12",
+  "expected": {
+   "": 731.6440000000001
+  },
+  "response": "₹731.64",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 9 90th percentile of day basket values",
+  "expected": {
+   "": 914.8060000000005
+  },
+  "response": "₹914.81",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 13 what was the day refund rate?",
+  "expected": {
+   "": 1.5562245164282078
+  },
+  "response": "1.56%",
+  "verdict": "correct"
+ },
+ {
+  "question": "What percent of night GMV was refunded in Hyderabad during week 10?",
+  "expected": {
+   "": 2.2114040496067626
+  },
+  "response": "Ask for one metric at a time. Use “refund rate” for refunded GMV divided by GMV.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Show the refund rate for day deliveries in Bengaluru during week 15",
+  "expected": {
+   "": 2.0374252835023623
+  },
+  "response": "2.04%",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 12 what was refunded GMV as a percentage of GMV at night?",
+  "expected": {
+   "": 2.5278170447443307
+  },
+  "response": "2.53%",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 16 mean night delivery time in minutes",
+  "expected": {
+   "": 12.666666666666666
+  },
+  "response": "Could not place “mean”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Average time to deliver day orders in Bengaluru during week 13",
+  "expected": {
+   "": 9.109713718351813
+  },
+  "response": "Could not place “average”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "What was the average delivery time for night purchases in Mumbai during week 10?",
+  "expected": {
+   "": 12.549645390070921
+  },
+  "response": "12.55",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 15 average day delivery minutes",
+  "expected": {
+   "": 9.121981812480401
+  },
+  "response": "Could not place “average”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Bengaluru during week 11 how many day orders missed the deadline?",
+  "expected": {
+   "": 2005.0
+  },
+  "response": "2,005",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count late night deliveries in Mumbai during week 16",
+  "expected": {
+   "": 213.0
+  },
+  "response": "213",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day purchases were delivered after the promise in Gurugram during week 13?",
+  "expected": {
+   "": 1084.0
+  },
+  "response": "Could not place “promise”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Hyderabad during week 10 count night orders that arrived late",
+  "expected": {
+   "": 132.0
+  },
+  "response": "132",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night orders delivered within the promise in Mumbai during week 14",
+  "expected": {
+   "": 926.0
+  },
+  "response": "926",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day orders were on time in Gurugram during week 11?",
+  "expected": {
+   "": 2126.0
+  },
+  "response": "2,126",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 16 number of on-time night deliveries",
+  "expected": {
+   "": 462.0
+  },
+  "response": "462",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day deliveries met their promise in Bengaluru during week 13?",
+  "expected": {
+   "": 4025.0
+  },
+  "response": "4,025",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 9 count day orders with a refund",
+  "expected": {
+   "": 102.0
+  },
+  "response": "102",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night deliveries received money back in Hyderabad during week 14?",
+  "expected": {
+   "": 37.0
+  },
+  "response": "37",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of refunded day purchases in Bengaluru during week 11",
+  "expected": {
+   "": 158.0
+  },
+  "response": "158",
+  "verdict": "correct"
+ },
+ {
+  "question": "Show the count of night orders that got refunds in Mumbai during week 16",
+  "expected": {
+   "": 49.0
+  },
+  "response": "49",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 12 how many late night orders had no refund?",
+  "expected": {
+   "": 113.0
+  },
+  "response": "113",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count day orders that missed their promise but were not refunded in Bengaluru during week 9",
+  "expected": {
+   "": 2031.0
+  },
+  "response": "2,031",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night purchases arrived late without a refund in Mumbai during week 14?",
+  "expected": {
+   "": 201.0
+  },
+  "response": "201",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of unrefunded late day orders in Gurugram during week 11",
+  "expected": {
+   "": 1117.0
+  },
+  "response": "1,117",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 15 count day orders that were late or refunded",
+  "expected": {
+   "": 2124.0
+  },
+  "response": "2,124",
+  "verdict": "correct"
+ },
+ {
+  "question": "Number of night deliveries arriving late or getting a refund in Mumbai during week 12",
+  "expected": {
+   "": 252.0
+  },
+  "response": "Could not place “getting”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "How many day orders either missed the promise or got money back in Gurugram during week 9?",
+  "expected": {
+   "": 1165.0
+  },
+  "response": "1,165",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 14 how many night purchases were refunded or late?",
+  "expected": {
+   "": 134.0
+  },
+  "response": "134",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 10 count discounted night orders with no refund",
+  "expected": {
+   "": 215.0
+  },
+  "response": "215",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day orders got a discount but no money back in Gurugram during week 15?",
+  "expected": {
+   "": 551.0
+  },
+  "response": "551",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count unrefunded night deliveries with discounts in Hyderabad during week 12",
+  "expected": {
+   "": 107.0
+  },
+  "response": "107",
+  "verdict": "correct"
+ },
+ {
+  "question": "Show day orders that were discounted and not refunded in Bengaluru during week 9",
+  "expected": {
+   "": 991.0
+  },
+  "response": "991",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Gurugram during week 13 what share of day orders met the deadline?",
+  "expected": {
+   "": 66.3458553244334
+  },
+  "response": "66.35% (2,137 / 3,221)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Percentage of night deliveries that were on time in Hyderabad during week 10",
+  "expected": {
+   "": 79.66101694915254
+  },
+  "response": "Specify both sides. Try “Of late night orders in week 12, what share came from Mumbai?”",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Bengaluru during week 15 what was the day on-time percentage?",
+  "expected": {
+   "": 67.47303040209218
+  },
+  "response": "67.47% (4,128 / 6,118)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What proportion of night purchases arrived on time in Mumbai during week 12?",
+  "expected": {
+   "": 80.63314711359403
+  },
+  "response": "80.63% (866 / 1,074)",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 16 what percent of night deliveries were late?",
+  "expected": {
+   "": 21.025641025641026
+  },
+  "response": "21.03% (123 / 585)",
+  "verdict": "correct"
+ },
+ {
+  "question": "What share of day orders missed the promise in Bengaluru during week 13?",
+  "expected": {
+   "": 33.39400959788185
+  },
+  "response": "33.39% (2,018 / 6,043)",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 10 what fraction of night purchases were delivered late?",
+  "expected": {
+   "": 19.326241134751772
+  },
+  "response": "19.33% (218 / 1,128)",
+  "verdict": "correct"
+ },
+ {
+  "question": "Percentage of day orders arriving late in Gurugram during week 15",
+  "expected": {
+   "": 33.36469112574475
+  },
+  "response": "33.36% (1,064 / 3,189)",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 11 count day orders arriving exactly at the promised minute",
+  "expected": {
+   "": 670.0
+  },
+  "response": "670",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night orders arrived exactly on time in Mumbai during week 16?",
+  "expected": {
+   "": 93.0
+  },
+  "response": "Could not place the comparison =. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Count day purchases delivered exactly at their deadline in Gurugram during week 13",
+  "expected": {
+   "": 375.0
+  },
+  "response": "375",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 10 how many night deliveries came exactly at the promise?",
+  "expected": {
+   "": 53.0
+  },
+  "response": "53",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 14 count night purchases delivered in less than ten minutes",
+  "expected": {
+   "": 212.0
+  },
+  "response": "212",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many day deliveries took under 10 minutes in Gurugram during week 11?",
+  "expected": {
+   "": 1779.0
+  },
+  "response": "1,779",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night orders arriving before 10 minutes in Hyderabad during week 16",
+  "expected": {
+   "": 98.0
+  },
+  "response": "98",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Bengaluru during week 13 number of day orders delivered in fewer than 10 minutes",
+  "expected": {
+   "": 3337.0
+  },
+  "response": "3,337",
+  "verdict": "correct"
+ },
+ {
+  "question": "in week 9 excluding Gurugram and Hyderabad total day orders",
+  "expected": {
+   "": 11576.0
+  },
+  "response": "11,576",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many night purchases were recorded outside Hyderabad and Bengaluru in week 14?",
+  "expected": {
+   "": 1791.0
+  },
+  "response": "1,791",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count day deliveries except Bengaluru and Mumbai during week 11",
+  "expected": {
+   "": 6503.0
+  },
+  "response": "6,503",
+  "verdict": "correct"
+ },
+ {
+  "question": "Give me the night transaction total in week 16 apart from Mumbai or Gurugram",
+  "expected": {
+   "": 1808.0
+  },
+  "response": "Which measure do you want? Try “How many night orders were late?”",
+  "verdict": "declined"
+ },
+ {
+  "question": "in week 12 excluding Hyderabad and Bengaluru what was night AOV?",
+  "expected": {
+   "": 467.03516464471403
+  },
+  "response": "₹467.04",
+  "verdict": "correct"
+ },
+ {
+  "question": "Mean day ticket size outside Bengaluru and Mumbai in week 9",
+  "expected": {
+   "": 580.3287764303483
+  },
+  "response": "₹580.33",
+  "verdict": "correct"
+ },
+ {
+  "question": "What was the average order value at night except Mumbai and Gurugram during week 14?",
+  "expected": {
+   "": 480.01120260021673
+  },
+  "response": "₹480.01",
+  "verdict": "correct"
+ },
+ {
+  "question": "in week 11 apart from Gurugram or Hyderabad average day basket amount",
+  "expected": {
+   "": 574.6919196505054
+  },
+  "response": "₹574.69",
+  "verdict": "correct"
+ },
+ {
+  "question": "Total day GMV in week 15 excluding Bengaluru and Mumbai",
+  "expected": {
+   "": 3706638.32
+  },
+  "response": "₹37,06,638.32",
+  "verdict": "correct"
+ },
+ {
+  "question": "How much gross merchandise value was generated at night outside Mumbai and Gurugram in week 12?",
+  "expected": {
+   "": 878248.39
+  },
+  "response": "₹8,78,248.39",
+  "verdict": "correct"
+ },
+ {
+  "question": "except Gurugram and Hyderabad during week 9 show gross sales for day orders",
+  "expected": {
+   "": 6660627.61
+  },
+  "response": "₹66,60,627.61",
+  "verdict": "correct"
+ },
+ {
+  "question": "Give me the GMV of night purchases in week 14 apart from Hyderabad or Bengaluru",
+  "expected": {
+   "": 851678.86
+  },
+  "response": "₹8,51,678.86",
+  "verdict": "correct"
+ },
+ {
+  "question": "in week 10 excluding Mumbai and Gurugram how many night purchases got refunded?",
+  "expected": {
+   "": 99.0
+  },
+  "response": "99",
+  "verdict": "correct"
+ },
+ {
+  "question": "Total refunded day deliveries outside Gurugram and Hyderabad in week 15",
+  "expected": {
+   "": 356.0
+  },
+  "response": "356",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count night refunds by order except Hyderabad and Bengaluru during week 12",
+  "expected": {
+   "": 89.0
+  },
+  "response": "89",
+  "verdict": "correct"
+ },
+ {
+  "question": "in week 9 apart from Bengaluru or Mumbai show number of day orders that were refunded",
+  "expected": {
+   "": 208.0
+  },
+  "response": "208",
+  "verdict": "correct"
+ },
+ {
+  "question": "in week 13 excluding Gurugram and Hyderabad count unique day buyers",
+  "expected": {
+   "": 8630.0
+  },
+  "response": "8,630",
+  "verdict": "correct"
+ },
+ {
+  "question": "How many distinct customers ordered at night outside Hyderabad and Bengaluru in week 10?",
+  "expected": {
+   "": 1500.0
+  },
+  "response": "Use one post-launch window, one city or all cities, and one buyer definition.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Number of active day shoppers except Bengaluru and Mumbai during week 15",
+  "expected": {
+   "": 4747.0
+  },
+  "response": "4,747",
+  "verdict": "correct"
+ },
+ {
+  "question": "in week 12 apart from Mumbai or Gurugram count different customers who bought at night",
+  "expected": {
+   "": 1521.0
+  },
+  "response": "1,521",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 16 was mean night order value higher for control or free delivery?",
+  "expected": {
+   "control": 487.93059233449475,
+   "free delivery": 468.9423825503356
+  },
+  "response": "control · ₹487.93\nfree delivery · ₹468.94",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was the day average basket smaller for control or treatment in Bengaluru during week 13?",
+  "expected": {
+   "control": 572.501138630891,
+   "free delivery": 585.2290656887756
+  },
+  "response": "control · ₹572.50\nfree delivery · ₹585.23",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 10 compare night AOV for control versus free delivery",
+  "expected": {
+   "control": 470.7899792099792,
+   "free delivery": 469.1831839258114
+  },
+  "response": "control · ₹470.79\nfree delivery · ₹469.18",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which group had higher day average order value in Gurugram during week 15?",
+  "expected": {
+   "control": 591.7686683576411,
+   "free delivery": 584.3941935483871
+  },
+  "response": "control · ₹591.77\nfree delivery · ₹584.39",
+  "verdict": "correct"
+ },
+ {
+  "question": "Were there more day orders in control or free delivery in Bengaluru during week 11?",
+  "expected": {
+   "control": 2981.0,
+   "free delivery": 3058.0
+  },
+  "response": "Could not place “more”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "in Mumbai during week 16 compare night purchases between control and treatment",
+  "expected": {
+   "control": 537.0,
+   "free delivery": 574.0
+  },
+  "response": "control · 537\nfree delivery · 574",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which arm recorded fewer day deliveries in Gurugram during week 13?",
+  "expected": {
+   "control": 1623.0,
+   "free delivery": 1598.0
+  },
+  "response": "free delivery · 1,598\ncontrol · 1,623",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 10 were night orders greater for treatment or control?",
+  "expected": {
+   "control": 288.0,
+   "free delivery": 361.0
+  },
+  "response": "free delivery · 361\ncontrol · 288",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 14 was night GMV greater for control or free delivery?",
+  "expected": {
+   "control": 255784.39,
+   "free delivery": 291575.96
+  },
+  "response": "control · ₹2,55,784.39\nfree delivery · ₹2,91,575.96",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which arm recorded higher day gross sales in Gurugram during week 11?",
+  "expected": {
+   "control": 923193.36,
+   "free delivery": 953499.93
+  },
+  "response": "free delivery · ₹9,53,499.93\ncontrol · ₹9,23,193.36",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 16 compare treatment versus control on night GMV",
+  "expected": {
+   "control": 140036.08,
+   "free delivery": 139744.83
+  },
+  "response": "free delivery · ₹1,39,744.83\ncontrol · ₹1,40,036.08",
+  "verdict": "correct"
+ },
+ {
+  "question": "Was total day GMV larger in free delivery or control in Bengaluru during week 13?",
+  "expected": {
+   "control": 1664260.81,
+   "free delivery": 1835278.35
+  },
+  "response": "free delivery · ₹18,35,278.35\ncontrol · ₹16,64,260.81",
+  "verdict": "correct"
+ },
+ {
+  "question": "Which group had the lower refund rate at day in Gurugram during week 9?",
+  "expected": {
+   "control": 2.062681892296938,
+   "free delivery": 1.5630958906161814
+  },
+  "response": "free delivery · 1.56%\ncontrol · 2.06%",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 14 was the night refund rate higher in control or treatment?",
+  "expected": {
+   "control": 2.7733749827885954,
+   "free delivery": 2.600019490108014
+  },
+  "response": "control · 2.77%\nfree delivery · 2.60%",
+  "verdict": "correct"
+ },
+ {
+  "question": "Compare day refund rate for control versus treatment in Bengaluru during week 11",
+  "expected": {
+   "control": 1.6689525406757166,
+   "free delivery": 1.4572969145471748
+  },
+  "response": "control · 1.67%\nfree delivery · 1.46%",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 16 was the refund rate at night larger for free delivery or control?",
+  "expected": {
+   "control": 2.7505718466623423,
+   "free delivery": 1.530444694808458
+  },
+  "response": "free delivery · 1.53%\ncontrol · 2.75%",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Hyderabad during week 12 were there more unique night buyers in control or treatment?",
+  "expected": {
+   "control": 238.0,
+   "free delivery": 267.0
+  },
+  "response": "Could not place “more”. Try one measure and include city, period and week.",
+  "verdict": "declined"
+ },
+ {
+  "question": "Which group had fewer distinct day customers in Bengaluru during week 9?",
+  "expected": {
+   "control": 2212.0,
+   "free delivery": 2324.0
+  },
+  "response": "control · 2,212\nfree delivery · 2,324",
+  "verdict": "correct"
+ },
+ {
+  "question": "in Mumbai during week 14 compare night buyers for control versus treatment",
+  "expected": {
+   "control": 436.0,
+   "free delivery": 526.0
+  },
+  "response": "control · 436\nfree delivery · 526",
+  "verdict": "correct"
+ },
+ {
+  "question": "Count unique buyers at day by group in Gurugram during week 11",
+  "expected": {
+   "control": 1225.0,
+   "free delivery": 1227.0
+  },
+  "response": "control · 1,225\nfree delivery · 1,227",
+  "verdict": "correct"
+ }
+]

@@ -57,6 +57,47 @@ def distributions(con, facts):
     return dict(hist=hist, levels=QUANTILES, quantiles=quantiles)
 
 
+def frequency_bins(con, counts):
+    """Positive order frequencies aligned with each public buyer-window row.
+
+    Customer IDs stay inside DuckDB. A city and arm partition buyers, while
+    weeks and day/night must be combined before assigning frequency buckets.
+    """
+    result = {}
+    for start in range(9, 17):
+        rows = con.execute("""
+            WITH weekly AS (
+                SELECT city,experiment_group,customer_id,week_no,
+                       countif(not is_night) AS d,countif(is_night) AS n
+                FROM fct_orders WHERE week_no>=? GROUP BY ALL
+            ), running AS (
+                SELECT city,experiment_group,customer_id,week_no AS w,
+                       sum(coalesce(d,0)) OVER hist AS day_n,
+                       sum(coalesce(n,0)) OVER hist AS night_n
+                FROM (SELECT DISTINCT city,experiment_group,customer_id FROM weekly) AS users
+                CROSS JOIN range(?,17) AS t(week_no)
+                LEFT JOIN weekly USING(city,experiment_group,customer_id,week_no)
+                WINDOW hist AS (PARTITION BY customer_id ORDER BY week_no)
+            )
+            SELECT city,experiment_group,w,band,k,count(*) FROM (
+                SELECT city,experiment_group,w,unnest([0,1,2]) AS band,
+                       unnest([day_n,night_n,day_n+night_n]) AS k FROM running
+            ) WHERE k>0 GROUP BY ALL ORDER BY ALL
+        """, [start,start]).fetchall()
+        for city,arm,end,band,k,count in rows:
+            key = CITIES.index(city), int(arm=="free_delivery"),start,end,band
+            bins = result.setdefault(key, [])
+            bins.extend([0]*(int(k)-len(bins)))
+            bins[int(k)-1] = count
+    packed = []
+    for c,a,l,h,b,total,repeat in counts:
+        bins = result.get((c,a,l,h,b), [])
+        if l>=9 and (sum(bins)!=total or sum(bins[1:])!=repeat):
+            raise ValueError(f"Frequency mismatch at {c,a,l,h,b}")
+        packed.append(bins)
+    return packed
+
+
 def publish(con, folder):
     rows = con.execute(f"""
         SELECT city, week_no, is_night, experiment_group,
@@ -109,7 +150,7 @@ def publish(con, folder):
                 assigned=[[CITIES.index(c),int(g=="free_delivery"),n] for c,g,n in assigned],amounts=amounts, late=[[CITIES.index(c),int(a=="free_delivery"),int(n),w,v] for c,a,n,w,v in audiences],
                 hours=[[CITIES.index(c),int(a=="free_delivery"),w,h,v,*flags]
                        for (c,a,w,h,v),flags in zip(service["hours"],service["outcomes"],strict=True)],
-                cities=CITIES,**distributions(con, facts),facts=facts,cells=cells,buyers=counts,
+                cities=CITIES,**distributions(con, facts),facts=facts,cells=cells,buyers=counts,frequencies=frequency_bins(con,counts),
                 events=active,
                 costs=[[CITIES.index(c),w,int(v)] for c,w,v in costs])
     (folder/"instant.json").write_text(json.dumps(data,separators=(",",":"))+"\n")
