@@ -81,7 +81,15 @@ Margin is after store cost and before refunds, with all 16 night stores open.
 | Hyderabad | 2 | 2,359 | 2,280 | 2,436 | 42.13 | 20,484 | 15,473 | 25,344 |
 | Mumbai | 3 | 4,182 | 4,079 | 4,286 | 49.78 | 65,797 | 59,422 | 72,242 |
 
-Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
+The table assumes everyone pays Rs 25 and all displaced orders transfer. The next table varies only that transfer rate. Each city starts with four equal-volume stores. Demand at retained stores stays fixed. Lost orders remove their variable margin. The ten retained stores still cost Rs 2,300 each per night. Margins exclude refunds and additional rider costs. These scenarios describe 28 nights of reduced coverage, separate from the alternating pilot.
+
+| Displaced orders retained (%) | Orders served | Lost orders | Network margin (Rs) |
+| --- | --- | --- | --- |
+| 0 | 9,062 | 4,622 | -82,571 |
+| 25 | 10,218 | 3,467 | -10,901 |
+| 50 | 11,373 | 2,311 | 60,770 |
+| 75 | 12,529 | 1,156 | 132,441 |
+| 100 | 13,684 | 0.00 | 204,111 |
 
 ### Backtest
 
@@ -100,7 +108,7 @@ A separate benchmark fits seven weekday levels and one linear time slope per cit
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
-The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
+The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. It averages the direct fitted decay prediction (13,838.51) and the seasonal repeat (14,152). The separate policy forecast (13,847.47) averages simulated paths with refitting and demand noise. Its interval applies only to that policy model. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
 
 ### Four-week sensitivity to the training cutoff
 

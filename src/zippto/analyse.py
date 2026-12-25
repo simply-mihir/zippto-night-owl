@@ -322,7 +322,9 @@ Margin is after store cost and before refunds, with all 16 night stores open.
 
 {table(fc["plan"], {"city": "City", "night_stores": "Night stores", "orders": "Orders", "lo80": "80% low", "hi80": "80% high", "orders_per_store_night": "Orders per store-night", "margin": "Margin", "margin_lo80": "Margin 80% low", "margin_hi80": "Margin 80% high"})}
 
-Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
+The table assumes everyone pays Rs 25 and all displaced orders transfer. The next table varies only that transfer rate. Each city starts with four equal-volume stores. Demand at retained stores stays fixed. Lost orders remove their variable margin. The ten retained stores still cost Rs 2,300 each per night. Margins exclude refunds and additional rider costs. These scenarios describe 28 nights of reduced coverage, separate from the alternating pilot.
+
+{table(fc["transfer"].groupby("transfer_pct",as_index=False)[["orders","lost","margin"]].sum(), {"transfer_pct":"Displaced orders retained (%)","orders":"Orders served","lost":"Lost orders","margin":"Network margin (Rs)"})}
 
 ### Backtest
 
@@ -334,7 +336,7 @@ A separate benchmark fits seven weekday levels and one linear time slope per cit
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
-The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:,.0f} orders at unchanged fees. Its weights are fixed for comparison. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
+The equal-weight seasonal and decay benchmark projects {fc["check"]["ensemble"]:,.0f} orders at unchanged fees. It averages the direct fitted decay prediction ({fc["check"]["decay_point"]:,.2f}) and the seasonal repeat ({fc["check"]["seasonal"]:,}). The separate policy forecast ({fc["network"].orders.iloc[0]:,.2f}) averages simulated paths with refitting and demand noise. Its interval applies only to that policy model. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
 
 ### Four-week sensitivity to the training cutoff
 

@@ -22,6 +22,16 @@ RULES = {
     "partially refunded": Condition("partial","refund",(1,)),
     "refunded": Condition("refunded","refund",(1,2)),
     "discounted": Condition("discounted","discounted",(True,)),
+    "at least 10 minutes": Condition("ge10","duration",(1,2,3,4)),
+    "at least 15 minutes": Condition("ge15","duration",(3,4)),
+    "under 10 minutes": Condition("lt10","duration",(0,)),
+    "under 15 minutes": Condition("lt15","duration",(0,1,2)),
+    "within 10 minutes": Condition("le10","duration",(0,1)),
+    "within 15 minutes": Condition("le15","duration",(0,1,2,3)),
+    "over 10 minutes": Condition("gt10","duration",(2,3,4)),
+    "over 15 minutes": Condition("gt15","duration",(4,)),
+    "exactly 10 minutes": Condition("eq10","duration",(1,)),
+    "exactly 15 minutes": Condition("eq15","duration",(3,)),
     "late": Condition("late","timing",(1,)),
     "early": Condition("early","timing",(-1,)),
     "exactly on promise": Condition("exact","timing",(0,)),
@@ -48,6 +58,20 @@ NORMAL = [
 ]
 # Only rewrite complete terms. Unknown qualifiers survive validation.
 def normalize(text):
+    # Currency may precede or follow the noun. Keep assignment language separate.
+    text = re.sub(r"(?<!\w)(?:₹\s*|rs\.?\s*)?(0|15|25)(?: rupees?)?[- ]+(?:delivery )?(?:fee|charge)\b",r"fee of \1",text)
+    text = re.sub(r"\bbut (?=(?:no|zero|without a) delivery (?:fee|charge))","and ",text)
+    text = re.sub(r"\b(?:charged|paid|incurred) (?:a |the )?(?=(?:delivery )?(?:fee|charge) of )","had ",text)
+    text = re.sub(r"\b(?:no|without) (?:a )?(refund|discount) or (?:a )?(refund|discount)\b",r"not (\1 or \2)",text)
+    text = re.sub(r"\b(fully|partially) (nor|or|and) (fully|partially) refunded\b",r"\1 refunded \2 \3 refunded",text)
+    text = re.sub(r"\bstill (?=(?:delivered )?(?:late|early|on time|on-time))","",text)
+    text = re.sub(r"\b(?:actually )?(?:charged|incurred|paid) (?:a |the )?(?:delivery )?(?:fee|charge)\b(?! (?:of |was |were |₹|\d))","paid",text)
+    text = re.sub(r"\b(?:in |took |taking |within )?(?:strictly )?(less than|fewer than|more than|at least|at most|under|over|exactly|no more than|no less than) (ten|fifteen|10|15) min(?:ute)?s?\b",
+                  lambda m:{"less than":"under","fewer than":"under","more than":"over","at most":"within","no more than":"within","no less than":"at least"}.get(m[1],m[1])+" "+{"ten":"10","fifteen":"15"}.get(m[2],m[2])+" minutes",text)
+    text = re.sub(r"\b(?:but|yet) (?:not|never) both\b","xorflag",text)
+    text = re.sub(r"\b(?:but|yet) (?=(?:were |was |are |also )?(?:delivered |refunded|late|early|discounted|on time|had |received ))","and ",text)
+    text = re.sub(r"\b(not|never) (?:delivered|received|given|arriving|arrive|arrived|charged) ","not ",text)
+    text = re.sub(r"\b(?:did not|didn't) (?:receive|get|have) ","not ",text)
     text = re.sub(r"\b(had|got|received|with) free delivery\b(?! (?:users|customers|group|arm|buyers))",r"\1 waived",text)
     text = re.sub(r"\bbut (?:had|received|got) ","and ",text)
     text = re.sub(r"\bnon[- ]?zero delivery (?:fee|charge)\b","paid",text)
@@ -56,7 +80,9 @@ def normalize(text):
     text = re.sub(r"\b(?:neither|nor)\b",lambda x:"not" if x[0]=="neither" else "and not",text)
     text = re.sub(r"\bbut (?:were |was )?(?=not |no |without )","and ",text)
     text = re.sub(r"\bor later\b","or late",text)
-    return re.sub(r"\b(?:without|no) (?:a |any )?", "not ",text)
+    text = re.sub(r"\b(?:without|no) (?:a |any )?", "not ",text)
+    text = re.sub(r"\bnot any (?=discounted|refunded)","not ",text)
+    return " ".join(text.split())
 
 
 def data(con, name):
@@ -91,28 +117,101 @@ class Expression:
                 mask = ~mask
             if result is None:
                 result = mask
+            elif self.op=="xor":
+                result = result ^ mask
             elif self.op=="or":
                 result = result | mask
             else:
                 result = result & mask
         return True if result is None else result
 
+    def mask(self,frame):
+        return self.evaluate(frame)
+
     def label(self):
-        return (" "+self.op+" ").join(("not " if neg else "")+name
-            for cond,neg in self.terms for name,value in RULES.items() if cond==value) or "matching"
+        def describe_term(node):
+            if isinstance(node,Expression):
+                return "("+node.label()+")"
+            return next(name for name,value in RULES.items() if value==node)
+        return (" "+self.op+" ").join(("not " if neg else "")+describe_term(node)
+                                       for node,neg in self.terms) or "matching"
 
 
-def calculate(con, filters, terms, operator, reference, reference_op, percentage, base, split=None):
+def expression(clause):
+    """Compile one clause. Parentheses bind explicitly. Never guess mixed precedence."""
+    atoms = list(PRED.finditer(clause))
+    if not atoms:
+        return Expression(())
+    if len(atoms)>24 or clause.count("(")>8 or clause.count("(")!=clause.count(")"):
+        raise ValueError("Use balanced parentheses and at most 24 conditions.")
+    stack = []
+    terms, ops = [], []
+    def finish():
+        if len(set(ops))>1 or len(ops)!=len(terms)-1:
+            raise ValueError("Group mixed conditions with parentheses, for example (late or refunded) and discounted.")
+        op = ops[0] if ops else "and"
+        if op=="or" and terms[0][1] and not stack and not all(neg for _,neg in terms):
+            raise ValueError("Which conditions should be excluded? Use ‘neither late nor refunded’ or ‘(not late) or refunded’.")
+        if op=="versus" and stack:
+            raise ValueError("Compare only at the outer level.")
+        return Expression(tuple(terms),op)
+    pos=0
+    for i,atom in enumerate(atoms):
+        gap=clause[pos:atom.start()]
+        for _ in range(gap.count(")")):
+            if not stack:
+                raise ValueError("Check the placement of parentheses.")
+            child=finish()
+            terms,ops,neg=stack.pop()
+            terms.append((child,neg))
+        if i:
+            links=re.findall(r"\b(and|or|versus|vs|xor)\b",gap)
+            if not links and "," in gap and i+1<len(atoms):
+                next_link = re.findall(r"\b(and|or)\b",clause[atom.end():atoms[-1].start()])
+                if next_link:
+                    links = [next_link[-1]]
+            if len(links)>1:
+                raise ValueError("Choose one connector between each pair of conditions.")
+            if not links and not (atom["neg"] or re.search(r"\b(?:orders?|were|had|with|arrived|received|are|delivered|got|was|came|is)\b",gap)):
+                raise ValueError("Join conditions with AND or OR.")
+            op=links[0] if links else "and"
+            ops.append("versus" if op=="vs" else op)
+        for opening in re.finditer(r"(not )?\(",gap):
+            stack.append((terms,ops,bool(opening[1])))
+            terms,ops=[],[]
+        terms.append((RULES[atom["term"]],bool(atom["neg"])))
+        pos=atom.end()
+    for _ in range(clause[pos:].count(")")):
+        if not stack:
+            raise ValueError("Check the placement of parentheses.")
+        child=finish()
+        terms,ops,neg=stack.pop()
+        terms.append((child,neg))
+    if stack:
+        raise ValueError("Check the placement of parentheses.")
+    result=finish()
+    if "xorflag" in clause:
+        if result.op!="or" or len(result.terms)!=2:
+            raise ValueError("Use ‘A or B but not both’ for two alternatives.")
+        return Expression(result.terms,"xor")
+    return result
+
+
+def calculate(con, plan):
+    filters = plan.numerator.filters
+    percentage = plan.denominator is not None
+    base = plan.denominator.filters if percentage else filters
+    expr, qualifier, split = plan.outcome, plan.reference, plan.split
+    operator = expr.op
     frame = data(con,"outcomes")
     selected = scope(frame,filters)
     ref = scope(frame,base)
     def total(mask):
         return int(frame.loc[mask,"n"].sum())
-    if reference:
-        qualifier = Expression(terms[:reference],reference_op)
-        ref &= qualifier.evaluate(frame)
-        selected &= qualifier.evaluate(frame)
-        terms = terms[reference:]
+    if qualifier and qualifier.terms:
+        mask = qualifier.evaluate(frame)
+        ref &= mask
+        selected &= mask
         denominator = qualifier.label()
     else:
         denominator = "all"
@@ -132,7 +231,6 @@ def calculate(con, filters, terms, operator, reference, reference_op, percentage
         if (split=="city" and filters.cities!=base.cities or split=="week" and filters.weeks!=base.weeks
                 or split=="group" and filters.group!=base.group):
             raise ValueError("Choose a breakdown different from the destination filter.")
-        expr = Expression(terms,operator)
         def grouped(mask):
             return frame.loc[mask].groupby(column).n.sum()
         counts = grouped(selected & expr.evaluate(frame))
@@ -147,9 +245,9 @@ def calculate(con, filters, terms, operator, reference, reference_op, percentage
             title += f" · denominator within each {split} · {describe(base)}"
         return title,result.reset_index()
     if operator=="versus":
-        lines = [render(Expression((item,))) for item in terms]
+        lines = [render(Expression((item,))) for item in expr.terms]
     else:
-        lines = [render(Expression(terms,operator))]
+        lines = [render(expr)]
     lines.append("*Selection · "+describe(filters)+"*")
     if percentage:
         lines.append("*Denominator · "+denominator+" orders · "+describe(base)+"*")

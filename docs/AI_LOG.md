@@ -126,3 +126,21 @@ Codex tested 20 new questions against a separate DuckDB reconstruction from the 
 A previous check found that learned phrase replacement dropped “or”. The app now identifies compound outcomes before model inference. It separates reference conditions from destination filters and counts each matching cell once. A question about all late and discounted orders coming from Mumbai initially divided by every launch order. The corrected denominator is 9,603. The learned wording model is unchanged. The observed checks cannot establish accuracy on arbitrary language.
 
 A further 16 questions, checked for exact wording overlap with the tracked code and documentation, matched independent raw SQL in both engines on the first attempt. They included conditional amounts, distinct late buyers, negation, partial refunds and city shares with compound denominators. This was a small, targeted evaluation of supported operations.
+
+## Scope and language evaluation after the independent audit
+
+The audit exposed two incorrect ratios. A week inside a restrictive clause was dropped from a denominator. In another question, the verb after OR incorrectly started the destination clause. The corrected shares are 384 / 1,248 (30.77%) and 1,177 / 6,880 (17.11%). Codex compared native DuckDB and browser pandas results with a separate reconstruction using the raw order, assignment, store and rider-cost files.
+
+| First attempt | Questions | Correct | Declined | Wrong |
+|---|---:|---:|---:|---:|
+| Previous audit, before these changes | 48 | 32 | 14 | 2 |
+| New questions on scope, time and logic | 28 | 22 | 5 | 1 |
+| New questions including fees | 24 | 22 | 2 | 0 |
+| New questions across metrics | 20 | 19 | 0 | 1 |
+| Final fresh hand-written check | 20 | 20 | 0 | 0 |
+
+The first four sets became [120 regression questions](../tests/fixtures/order_questions.psv). The final set was kept out of the repository and training. Wording was checked for exact overlap after removing punctuation and spaces. Related constructions may occur in earlier questions. These are small diagnostic sets, so no general accuracy estimate follows. A separate generated test varied city, timing, condition and week attachment across 96 fresh questions. All reference counts and numerator counts matched on the first run in both engines. Those are variations of three patterns.
+
+The first new batch exposed a dangling OR after outcome words were removed. The second exposed currency before the fee noun and “but no delivery fee”. The third exposed an overconfident mapping of “made” to “on time”. This affected 5,519 Mumbai day orders in week 15, of which only 3,636 met the promise. The local classifier now requires separate evidence of timing. No weights were adjusted against these evaluations.
+
+A shared query plan carries the selected orders, denominator and Boolean expressions to a validated executor. Counts use disjoint cells, so overlapping events count once. Delivery time is grouped into five buckets around 10 and 15 minutes. Ambiguous Boolean combinations require parentheses. Customer histories, conditional monetary totals and saved experimental readouts use their own published data grains. The classifier still has a limited vocabulary.

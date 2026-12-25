@@ -368,19 +368,17 @@ def ai(d) -> list:
     refunds = d.service.refunded.sum()
     return [
         p("6. AI judgment", "h1"),
-        p(f"The chat confused two refund questions. The same {night.refunded:,.0f} orders are {night.incidence:.2f}% of night orders and {night.refunded/refunds:.2%} of refunded orders. Tests now check both denominators. We also caught the chat counting only purchasers when asked how many users were assigned to an experiment group." ),
-        p("<b>Where AI helped.</b> Claude Code did most of the building: it profiled the files, wrote the SQL, statistics, dashboard, chat and tests, and drafted this report. "
-          "Codex audited costs and fine-tuned a two-layer BERT classifier locally on 3,012 synthetic examples. It labels wording. Rules bind populations and calculate answers from aggregates."),
+        p(f"The same {night.refunded:,.0f} refunded orders represent {night.incidence:.2f}% of night orders and {night.refunded/refunds:.2%} of refunded orders. The chat confused those bases. Tests now check both."),
+        p("<b>Where AI helped.</b> Claude Code drafted the analysis, SQL, dashboard, tests and report. Codex audited the costs and fine-tuned a two-layer BERT classifier on 3,012 synthetic examples. Rules bind populations and compute results from aggregates."),
         p("How it was checked", "h2"),
         *bullets("The 12 answers were recomputed in plain Python from the raw files, with none of the project's code (tests/verify_answers.py). Every figure matched.",
                  "The row counts must reconcile at every cleaning step, or the tests fail.",
                  "The experiment method was run on 1,000 random reshuffles, and the forecast model on simulated data with a known answer.",
                  "GitHub tests the public files on push. Local tests also check raw orders and rebuild both PDFs. Browser checks exercise the public app separately."),
         p("Where it was wrong", "h2"),
-        p("<b>The main mistake was in reasoning, not code.</b> The AI treated 4 night stores per city as fixed. It advised pausing Hyderabad and Gurugram, a plan worth about Rs 69,000 over 8 weeks before refunds. "
-          "The tests checked the calculations but missed the narrow choice of options. It came to light only when the entrant asked whether the solution could be improved. Comparing 1 to 4 stores in every city "
+        p("<b>Store coverage.</b> AI initially assumed four night stores per city and recommended pausing Hyderabad and Gurugram. This projected about Rs 69,000 over eight weeks before refunds. The user challenged the choice set. Comparing one to four stores per city "
           f"gave the current plan, worth {rs(d.plan.value_half_kept)} to {rs(d.plan.value)} on the same basis."),
-        p("<b>Chat validation.</b> A classifier dropped ‘or’ between outcomes. Codex checked the counts against raw orders and moved compound conditions ahead of model inference. Overlapping outcomes now count once."),
+        p("<b>Chat validation.</b> An audit found two wrong shares in 48 questions. One divided 384 orders by 9,603 instead of 1,248 by losing the week filter. Codex checked both counts against raw orders. The parser now keeps coordinated conditions and their weeks together."),
         *bullets("<b>A silent forecast bug:</b> a data-selection slip gave every fee scenario the free-delivery margin, so Bengaluru showed a loss of Rs 77,000 when it should have shown a gain of Rs 33,000. It raised no error. It was caught because it contradicted the margin analysis.",
                  "<b>Chat answers:</b> of 40 new questions, at least 3 were answered wrongly. \"What percent of orders are at night?\" returned 29,343. Those questions are now tests."),
         p("<b>What remains uncertain.</b> Independent implementations can still share a mistaken interpretation. That is why section 3 states the alternative readings.", None),
@@ -398,6 +396,7 @@ def bonus(d, con) -> list:
     errors = d.t["forecast_validation"].query("city == 'Network' and horizon == 28").set_index("model").total_error_pct
     check = d.s["forecast_check"]
     network = d.t["forecast_network"].iloc[0]
+    transfer = d.t["forecast_transfer"].groupby("transfer_pct")[["orders","margin"]].sum()
     order = {c: i for i, c in enumerate(PLAN)}
     return [
         p("7. Bonus", "h1"),
@@ -411,12 +410,13 @@ def bonus(d, con) -> list:
                       *grid(["City", "Night stores", "Orders", "80% range", "Margin if all orders move", "80% range"],
                             [(r.city, r.night_stores, f"{r.orders:,.0f}", f"{r.lo80:,.0f} to {r.hi80:,.0f}", rs(r.margin), f"{r.margin_lo80:,.0f} to {r.margin_hi80:,.0f}")
                              for r in sorted(plan.itertuples(), key=lambda r: order[r.city])], [0.18, 0.13, 0.12, 0.19, 0.2, 0.18])]),
+        p(f"At ten stores for 28 nights, retaining half the displaced orders gives {transfer.loc[50,'orders']:,.0f} deliveries and {rs(transfer.loc[50,'margin'])} contribution. With no transfer, contribution falls to {rs(transfer.loc[0,'margin'])}. These scenarios assume equal initial store volumes and no extra rider cost."),
         p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one explicitly modelling fee decay. "
           f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The 80% range covered {check['covered']} of {check['origins']} overlapping 28-night windows. The primary holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was {errors['Control rate + decaying lift']:.2f}% versus {errors['Same night last week']:.2f}% repeating the last week. Margins exclude refunds."),
-        p(f"The blend averages the policy model with a repeat of last week ({check['seasonal']:,}). Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
+        p(f"The staffing blend averages {check['seasonal']:,} seasonal orders and the fitted decay estimate of {check['decay_point']:,.2f}. The policy estimate averages simulated paths. Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
         p(f"Across six disjoint weeks, mean absolute misses were {check['weekly_mae']:.0f} orders for the blend and {check['weekly_errors']['Weekday plus linear trend']:.0f} for a weekday trend. Repeating the blend’s worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee. The four-week interval score averaged {check['score80']:.1f} orders. Picking models using prior errors missed by {check['selection_mae']:.0f} orders per week. Weekly 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} target weeks."),
         p("Ask the data", "h2"),
-        p(f"Ask about late or refunded orders, fee amounts or repeat buyers. BERT can misread wording. Check the displayed interpretation and denominator. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the scope and counts against the SQL or named tables."),
+        p(f"Use parentheses to group AND and OR. The classifier and parser can misread wording. Check the displayed interpretation and denominator. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the scope and counts against the SQL or named tables."),
     ]
 
 

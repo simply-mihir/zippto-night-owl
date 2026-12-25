@@ -43,6 +43,8 @@ def export(con, target):
     # Money uses separate, coarser totals to avoid publishing singleton amounts.
     tables = {
         "outcomes": """SELECT city, week_no, is_night, experiment_group,
+            CASE WHEN delivered_minutes<10 THEN 0 WHEN delivered_minutes=10 THEN 1
+                 WHEN delivered_minutes<15 THEN 2 WHEN delivered_minutes=15 THEN 3 ELSE 4 END AS duration,
             sign(delivered_minutes-promised_minutes) AS timing, discount>0 AS discounted,
             CASE WHEN refund_amount=0 THEN 0 WHEN refund_amount=gmv THEN 2 ELSE 1 END AS refund,
             delivery_fee::INTEGER AS fee, count(*) AS n

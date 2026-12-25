@@ -534,7 +534,14 @@ def _report(plan):
 
 def execute(con, plan):
     """Common executor for scoped plans. Only the storage adapter varies by grain."""
+    plan.validate()
     f = plan.numerator.filters
+    if plan.outcome is not None:
+        return Answer(*conditions.calculate(con,plan))
+    if plan.numerator.buyers=="conditional_amount":
+        return Answer(conditions.amounts(con,f,plan.base_metric,plan.metric))
+    if plan.numerator.buyers=="audience":
+        return Answer(conditions.audience(con,f,plan.metric))
     if plan.numerator.buyers=="report":
         return _report(plan)
     if plan.numerator.buyers=="history":
@@ -702,15 +709,20 @@ def _condition_scope(residual):
         raise ValueError("Choose either a launch period or a pre-launch period.")
     if len(cities)>1 or not 1<=weeks[0]<=weeks[1]<=16:
         raise ValueError("Choose one city and a valid week range from 1 through 16.")
-    reader.take_all("since launch|group|orders?|arrived|received|got|sold|applied|charged|also|both|either|number of|count of|percent|or|versus|occurred|had")
-    if reader.unknown() or reader.has("which|each|by|rank|compare|between|any"):
-        raise ValueError("Use a single city, period and group. Try ‘How many night orders in Mumbai were late or refunded?’")
+    reader.take_all("since launch|group|orders?|arrived|received|got|sold|applied|charged|also|both|xor|took|taking|that|happened|either|number of|count of|percent|or|versus|occurred|had")
+    unknown = reader.unknown()
+    if unknown or reader.has("which|each|by|rank|compare|between|any"):
+        hint = "Unrecognized qualifiers: "+", ".join(dict.fromkeys(unknown))+". " if unknown else ""
+        raise ValueError(hint+"Choose one city, day or night, and one group. Try ‘How many night orders in Mumbai were late or refunded?’")
     return m.Filters(tuple(cities) or m.CITIES,bands,weeks,group)
 
 
-def _conditions(con, text):
+def _condition_plan(text):
     """Use disjoint counts when an expression needs more than marginal KPIs."""
     raw = conditions.normalize(text.strip(" ?."))
+    raw = re.sub(r"\b(?:unique|distinct) (?=customers|users|buyers|people)","",raw)
+    raw = re.sub(r"\b(users|buyers|customers|people) ((?:in|from) \w+) (?:who )?(had|received|with) ((?:at least (?:one|1) |a )?late (?:night |day )?(?:delivery|orders?))\b",r"\1 \3 \4 \2",raw)
+    raw = re.sub(r"\b(?:that|which) (?=(?:had|received|got|arrived|were|are) )","that ",raw)
     raw = re.sub(r"^(?:out of|among|of) (.+?),? what (percent(?:age)?|share|fraction|proportion) ",r"what \2 of \1 ",raw)
     if re.search(r"\b(?:users|buyers|people|customers)\b",raw):
         raw = re.sub(r"\blate (night|day) (orders?|delivery)\b",r"late \2 at \1",raw)
@@ -719,14 +731,16 @@ def _conditions(con, text):
     if (audience or never) and re.search(r"\b(?:how many|number of|count of)\b",raw):
         match = audience or never
         f = _condition_scope(raw[:match.start()]+raw[match.end():])
-        return Answer(conditions.audience(con,f,"late_buyers" if audience else "never_night"))
+        return ip.Plan("late_buyers" if audience else "never_night",ip.Population(f,"audience"))
     matches = list(conditions.PRED.finditer(raw))
     if not matches or not re.search(r"\borders?\b",raw):
         return None
     money = re.search(r"\b(?:total )?(net gmv|gmv|aov|average order value) (?:of|from|for|on) ",raw)
     terms = tuple((conditions.RULES[x["term"]],bool(x["neg"])) for x in matches)
     fee = any(c.field=="fee" for c,_ in terms)
-    if len(terms)==1 and not (money or fee):
+    special = terms[0][0].field=="duration" and terms[0][0].label.startswith(("ge","eq"))
+    special |= terms[0][1] and terms[0][0].label in ("partial","full","early","exact")
+    if len(terms)==1 and not (money or fee or special):
         return None
     if re.search(r"\b(?:buyers|people|users|customers|assigned|rank|highest|lowest|best|worst)\b",raw):
         return None
@@ -734,7 +748,9 @@ def _conditions(con, text):
     count = bool(re.search(r"\b(?:how many|number of|count of)\b",raw))
     if money and len(terms)==1 and not terms[0][1] and not percentage:
         f = _condition_scope(conditions.PRED.sub(" ",raw.replace(money[0]," ")))
-        return Answer(conditions.amounts(con,f,terms[0][0].label,"aov" if money[1]=="average order value" else money[1]))
+        return ip.Plan("aov" if money[1]=="average order value" else money[1],ip.Population(f,"conditional_amount"),base_metric=terms[0][0].label)
+    if money and (len(terms)>1 or terms[0][1]):
+        raise ValueError("Only positive single-outcome amounts are published. Ask for the order count with these conditions, or a single outcome for GMV.")
     if not (percentage or count) or money:
         return None
     split = re.search(r"\b(?:by|for each|in each) (?:experiment )?(week|city|group)\b",raw)
@@ -742,43 +758,43 @@ def _conditions(con, text):
         return None
     if percentage and re.search(r"\b(?:percent(?:age)?|share|fraction|proportion) of\b",raw[matches[0].end():]):
         return None  # leading metric, e.g. on-time percentage of refunded orders
-    residual = conditions.PRED.sub(" ",raw)
+    residual = conditions.PRED.sub(" ",raw).replace("xorflag"," ")
+    residual = re.sub(r"\bnot \(","(",residual)
     if split:
         residual = residual.replace(split[0]," ",1)
     reference = 0
     boundary = None
     if percentage:
         # Separate a restrictive relative clause from the destination predicate.
-        boundary = re.search(r"(?<!that )(?<!which )\b(came|come|occurred|happened|were|are|had|received|got|arrived|was|is)\b",raw[re.search(r"\borders?\b",raw).end():])
+        boundary = ip.predicate_boundary(raw)
         if boundary:
-            cut = re.search(r"\borders?\b",raw).end()+boundary.start()
+            cut = boundary.start()
             reference = sum(x.end()<=cut for x in matches)
         if reference==1 and len(terms)==2 and terms[0][0].field==terms[1][0].field=="refund":
             return None
         if 0<reference<len(terms) and re.search(r"\b(?:at|during) (?:the )?(?:night|day)\b",raw[matches[reference].end():]) and "all " not in raw:
             raise ValueError("Specify the period in the denominator, for example ‘of refunded night orders’ or ‘of all refunded orders’.")
-    def connective(items):
-        joins = [re.findall(r"\b(and|or|versus|vs)\b",raw[a.end():b.start()]) for a,b in zip(items,items[1:])]
-        for i,(a,b) in enumerate(zip(items,items[1:])):
-            if not joins[i] and re.search(r"\b(?:orders?|were|had|with|arrived|received|are)\b",raw[a.end():b.start()]):
-                joins[i]=["and"]
-        if any(len(j)!=1 for j in joins) or len({j[0] for j in joins})>1:
-            raise ValueError("Use one operator per clause. For example ‘late or refunded’ or ‘late and refunded’.")
-        op = joins[0][0] if joins else "and"
-        return "versus" if op=="vs" else op
-    operator = connective(matches[reference:])
-    reference_op = connective(matches[:reference])
-    if reference_op=="versus":
+    qualifier = conditions.expression(raw[:cut] if boundary else "")
+    outcome = conditions.expression(raw[cut:] if boundary else raw)
+    if qualifier.op=="versus":
         raise ValueError("Choose one reference population.")
     f = _condition_scope(residual)
     base = f
     if boundary:
-        parsed = _Reader(residual).text
-        clause = _Reader(conditions.PRED.sub(" ",raw[:cut])).text.partition("percent of ")[2]
+        # Bind time before removing predicates. Otherwise a dangling "or"
+        # can turn the following destination verb into a coordinate verb.
+        head = _Reader(conditions.PRED.sub(" ",raw[:cut])).text
+        clause = head.partition("percent of ")[2]
+        parsed = head + " " + _Reader(raw[cut:]).text
         distribution = boundary[1] in ("came","come","occurred","happened") or reference==len(terms)
-        projected,_ = ip.Scope(parsed,clause,f,None,"|".join(CITY_WORDS.values()),False).project(incidence=not distribution)
+        projected,_ = ip.Scope(parsed,clause,f,None,"|".join(CITY_WORDS.values()),
+                               "networkwide" in raw, predicate=_Reader(raw[cut:]).text).project(incidence=not distribution)
         base = projected.filters
-    return Answer(*conditions.calculate(con,f,terms,operator,reference,reference_op,percentage,base,split[1] if split else None))
+    if percentage and qualifier.terms and not outcome.terms and f==base and split is None:
+        raise ValueError("Name a destination or outcome, for example ‘What share of late and discounted orders came from Mumbai?’")
+    return ip.Plan("orders",ip.Population(f),ip.Population(base) if percentage else None,
+                   "orders" if percentage else None,split[1] if split else None,
+                   outcome=outcome,reference=qualifier)
 
 
 def follow_up(question: str, previous: str, prior: Answer | None = None) -> str:
@@ -826,6 +842,18 @@ def _business_terms(question):
     text = re.sub(r"^(?:q(?:uestion)?\s*)?\d{1,2}[.:)]\s+", "", question.replace("**","").lower())
     # Normalize order nouns before the classifier AND the reference parser.
     text = re.sub(r"\bdeliveries\b","orders",text)
+    text = re.sub(r"\brepeat rate (?:among|of|for) (night|day) (?:customers|users|buyers)\b",r"\1 repeat rate",text)
+    text = re.sub(r"\bacross (?=(?:the )?(?:last|past|latest) )","during ",text)
+    text = re.sub(r"\b(?:after|past|beyond) (?:the |their )?deadline\b","late",text)
+    text = re.sub(r"\b(orders? (?:were |are )?)(?:completed|fulfilled|booked|recorded|logged|received|processed)(?= (?:in|during|since|at|from|by|for|last)\b|[?.]?$)",r"\1placed",text)
+    text = re.sub(r"\b(?:record|register|log|see)(?:ed)?(?= (?:during|in|over|since|last|for)\b|[?.]?$)","",text)
+    text = re.sub(r"\b(?:originated|originating|originates|stemmed|coming) (?:from|in)\b","came from",text)
+    text = re.sub(r"\b(?:came in|showed up|ran) (late|early)\b",r"arrived \1",text)
+    text = re.sub(r"\b(?:after|past|beyond) (?:the |their )?(?:promised|scheduled) (?:time|deadline|window|eta)\b","late",text)
+    text = re.sub(r"\b(?:before|ahead of) (?:the |their )?(?:promised|scheduled) (?:time|deadline|window|eta)\b","early",text)
+    text = re.sub(r"\b(?:took|taking|took exactly) (?:strictly )?(?=(?:less than|under|more than|over|at least|at most|exactly) )","delivered in ",text)
+    text = re.sub(r"\b(?:after|from) (?:order )?placement\b","",text)
+    text = re.sub(r"\b(?:not|never) (?:delivered|arriving|arrived) (on[- ]time|early|late)\b",r"not \1",text)
     text = re.sub(r"\b(?:missed|breached|overshot) (?:their |the )?(?:promised |agreed )?delivery (?:window|deadline|target)\b","were late",text)
     text = re.sub(r"\b(?:were )?sold (?:at|with) (?:a )?discount\b","were discounted",text)
     text = re.sub(r"\b(?:more than|over) (10|15|ten|fifteen) minutes after (?:they were |being )?placed\b",r"after \1 minutes",text)
@@ -865,15 +893,20 @@ def answer(con, question: str) -> Answer:
         body, sql = section.split("```sql",1)
         return Answer(f"**Q{number}. {body.strip().splitlines()[0]}**\n\n"+body.split("\n",1)[1],sql=sql.split("```")[0].strip())
     prepared = _business_terms(normalized)
-    # Boolean connectives and negatives must survive learned phrase replacement.
+    # Bind conditions on intact clauses. Canonical phrases from the language
+    # model pass through the same compiler and plan validation.
+    interpretations = ()
     try:
-        joint = _conditions(con,prepared)
-        if joint:
-            return joint
-    except ValueError as exc:
-        return _refuse(str(exc))
-    canonical, interpretations = language.interpret_phrases(prepared)
-    try:
+        plan = _condition_plan(prepared)
+        if plan is None:
+            canonical, interpretations = language.interpret_phrases(prepared)
+            if interpretations:
+                operators = r"\b(?:and|or|nor|neither|without|not)\b"
+                if re.findall(operators,canonical)!=re.findall(operators,prepared.replace("on or before","by")):
+                    raise ValueError("Please separate your conditions with AND or OR and spell out each exclusion.")
+                plan = _condition_plan(canonical)
+        if plan is not None:
+            return replace(execute(con,plan),interpretations=interpretations)
         if re.fullmatch(r"(?:did|does|can) (?:charging no fee|free delivery|the (?:fee )?waiver) (?:cause users to |help users )?(?:form|build|create|drive) (?:a )?(?:lasting |long.term )?habit\??",canonical):
             habit = _scalars()["experiment_novelty"]["both_late"]
             result = Answer(f"**No evidence of a lasting habit from the fee waiver.** In both final weeks, {habit['treatment']:.2%} of all free-delivery users and {habit['control']:.2%} of controls ordered at night. Both groups had access. Eight weeks cannot establish persistence after withdrawal. See Experiment.")

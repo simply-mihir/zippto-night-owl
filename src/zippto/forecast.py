@@ -161,6 +161,19 @@ def plan_forecast(projection: pd.DataFrame, plan: dict[str, int]) -> pd.DataFram
     return paid[["city", "night_stores", "orders", "lo80", "hi80", "orders_per_store_night", "margin", "margin_lo80", "margin_hi80"]]
 
 
+def transfer_scenarios(paid_plan):
+    """Scale each city's paid order forecast by coverage and displaced demand retained."""
+    rows = []
+    for pct in (0,25,50,75,100):
+        for city in paid_plan.itertuples():
+            fixed = city.night_stores * HORIZON * NIGHT_COST
+            retained = 1 - (1-city.night_stores/STORES_PER_CITY)*(1-pct/100)
+            rows.append(dict(transfer_pct=pct, city=city.city, stores=city.night_stores,
+                             orders=city.orders*retained, lost=city.orders*(1-retained),
+                             margin=(city.margin+fixed)*retained-fixed))
+    return pd.DataFrame(rows)
+
+
 def block_check(counts, size, seed=173):
     """Resample whole calendar weeks jointly across cities and arms. No extra Poisson draws."""
     rng = np.random.default_rng(seed)
@@ -249,7 +262,8 @@ def run(con, users) -> dict:
     bounds = np.quantile(draws, [.1,.9])
     check = dict(low=float(bounds[0]), high=float(bounds[1]), actual=int(counts[:,:,HORIZON:].sum()),
                  seasonal=int(predict(MODELS[0], counts, size, HORIZON).sum()))
-    check["ensemble"] = float((check["seasonal"] + predict(MODELS[-1], counts, size, HORIZON).sum())/2)
+    check["decay_point"] = float(predict(MODELS[-1], counts, size, HORIZON).sum())
+    check["ensemble"] = (check["seasonal"] + check["decay_point"])/2
     # Two earlier origins probe the same horizon with shorter training histories.
     # They overlap the primary evaluation and cannot increase independent sample size.
     rolling = []
@@ -296,6 +310,7 @@ def run(con, users) -> dict:
     stress = float(blend.absolute_error.max() * HORIZON / 7)
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
-    return {"selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    plan = plan_forecast(projection, PLAN)
+    return {"transfer":transfer_scenarios(plan), "selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
-            "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}
+            "forecast": projection, "plan": plan, "forecast_nightly": nightly}

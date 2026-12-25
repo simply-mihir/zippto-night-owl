@@ -49,6 +49,7 @@
   "report/tables/forecast_forecast_nightly.csv",
   "report/tables/forecast_network.csv",
   "report/tables/forecast_plan.csv",
+  "report/tables/forecast_transfer.csv",
   "report/tables/forecast_intervals.csv",
   "report/tables/forecast_selection.csv",
   "report/tables/forecast_rolling.csv",

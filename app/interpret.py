@@ -4,6 +4,7 @@ import re
 
 import pandas as pd
 import metrics as m
+from conditions import Expression
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,18 @@ class Plan:
     rank: str | None = None
     limit: int | None = None
     local_hours: bool = False
+    outcome: Expression | None = None
+    reference: Expression | None = None
+
+    def validate(self):
+        """An order share is meaningful only when its selection belongs to its base."""
+        if self.denominator and self.outcome is not None:
+            part, base = self.numerator.filters, self.denominator.filters
+            if not (set(part.cities)<=set(base.cities) and set(part.bands)<=set(base.bands)
+                    and base.weeks[0]<=part.weeks[0]<=part.weeks[1]<=base.weeks[1]
+                    and base.group in (None,part.group)):
+                raise ValueError("The selected orders must fall inside the reference population.")
+        return self
 
     def ordered(self, frame):
         if self.rank or self.split != "week":
@@ -116,6 +129,7 @@ class Scope:
     city_pattern: str
 
     network: bool = False
+    predicate: str | None = None
 
     def project(self, *, incidence=False, cohort=False, day_base=False):
         f = self.filters
@@ -141,7 +155,13 @@ class Scope:
                 axes = ["group"]
             if len(axes)>1:
                 raise ValueError("Say ‘of all orders’ for a joint share, or put the reference city or group before ‘were’.")
-        if week_is_slice(self.text, f.weeks, self.split, distribution=bool(axes) and not cohort):
+        fixed_week = re.search(r"\b(?:weeks? \d+|(?:past|last|latest) (?:\d+ )?weeks?)\b",fixed)
+        if self.predicate is None:
+            slice_week = week_is_slice(self.text, f.weeks, self.split, distribution=bool(axes) and not cohort)
+        else:
+            # The parser already found the reference clause. Its week is shared.
+            slice_week = (joint or bool(axes)) and f.weeks[0]>=m.LAUNCH_WEEK and f.weeks!=WINDOW
+        if not fixed_week and slice_week:
             axes.append("week")
         if day_base and "day" in self.whole and "band" not in axes:
             axes.append("band")
@@ -176,6 +196,19 @@ class Scope:
         return Plan(metric, Population(self.filters), denominator, reference, self.split, rank, limit), axes
 
 
+def predicate_boundary(text):
+    """Locate the main predicate, keeping coordinated verbs inside relative clauses."""
+    head = re.search(r"\borders?\b",text)
+    verbs = list(re.finditer(r"\b(came|come|occurred|happened|were|are|had|received|got|arrived|was|is|made|did)\b",text))
+    for match in verbs:
+        if head and match.start()<head.end():
+            continue
+        if re.search(r"\b(?:that|which|and|or|nor|but|yet|who)\s+$",text[:match.start()]):
+            continue
+        return match
+    return None
+
+
 def week_is_slice(text, selected, by, *, distribution=False):
     """Distinguish 'of orders in week X' from 'of all orders ... in week X'."""
     if selected == (m.LAUNCH_WEEK, m.LAST_WEEK) or by == "week":
@@ -190,7 +223,7 @@ def week_is_slice(text, selected, by, *, distribution=False):
         return False
     # Attach the window to its grammatical clause. "Placed" can be
     # attributive, as in "all orders placed in W were ...".
-    link = re.search(r"\b(?:were|was|are|is|occurred|happened|came|come|made|did)\b",tail)
+    link = predicate_boundary(tail)
     if link is None or pos.start() < link.start():
         return False
     reference = tail[:link.start()]

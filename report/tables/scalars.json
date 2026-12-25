@@ -125,6 +125,7 @@
   "high": 14208.1,
   "actual": 14280,
   "seasonal": 14152,
+  "decay_point": 13838.5137,
   "ensemble": 13995.2568,
   "score80": 908.5,
   "covered": 2,

@@ -95,3 +95,9 @@ A week attached to a buyer cohort usually restricts the purchases. To qualify a 
 - Ask “What share of night orders were late or refunded by city?” Add the four counts. The union is 6,880 across 29,343 orders. A late order with a refund counts once.
 - Ask for Mumbai night GMV and follow with “and net GMV?” Check the city and hours before comparing ₹4,243,680.65 with ₹4,124,152.04.
 - In Forecast expand validation. The three 28-night windows overlap. Use the equal blend for unchanged-fee staffing and the policy model to compare fee scenarios. The final 14,280 observations exceeded the 14,208 upper bound. Collect another four weeks before claiming reliable coverage.
+
+## Test whether a week belongs in the denominator
+
+Ask “What share of all orders that were late and discounted in week 14 came from Mumbai?” The numerator is 384 and the denominator is 1,248. Move “in week 14” after “Mumbai” to retain the same numerator but use all 9,603 late discounted launch orders as the base.
+
+In Forecast, open the store transfer scenario. The ten-store paid plan serves about 11,373 orders at 50% transfer. At zero transfer it serves 9,062. This is a sensitivity to displaced demand, separate from the policy forecast under the current fee mix. The staffing estimate averages 14,152 seasonal and 13,838.51 fitted orders. The simulated policy mean includes noise and refitting.

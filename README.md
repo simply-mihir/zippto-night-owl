@@ -101,7 +101,7 @@ The dashboard and the chat share one set of metric definitions, `app/metrics.py`
 
 ## Browser deployment
 
-The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. A 72 KB aggregate file powers six immediately filterable KPIs and a selectable eight-week comparison during startup. Both views export weekly CSVs directly in the browser. The charts use Streamlit’s built-in Vega-Lite renderer. Compressed tables download in parallel. A single text bundle replaces separate downloads for the Python modules and report tables. Individual assets remain available as a fallback. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser reads compressed CSV copies of the same aggregate tables, built by the pipeline, and aggregates them in pandas. The local server uses DuckDB. The test suite checks both engines against each other.
+The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. The page embeds a 72 KB aggregate table that powers six immediately filterable KPIs and a selectable eight-week comparison during startup. Both views export weekly CSVs directly in the browser. The charts use Streamlit’s built-in Vega-Lite renderer. Compressed tables download in parallel. A single text bundle replaces separate downloads for the Python modules and report tables. Individual assets remain available as a fallback. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser reads compressed CSV copies of the same aggregate tables, built by the pipeline, and aggregates them in pandas. The local server uses DuckDB. The test suite checks both engines against each other.
 
 The current release uses aggregates only. Earlier commits in this repository contain the original order-level dashboard extract.
 
@@ -116,6 +116,11 @@ The [four-week checks](report/tables/forecast_rolling.csv) use 14, 21 and 28 tra
 Before publishing changed browser files, run `python -m zippto.release` and commit both generated files (index.html and browser-text.json) alongside them. The page versions its data and scripts together so returning visitors pick up changes.
 
 ### Checking chat answers
+
+The startup view accepts a question while the Python runtime loads. The request stays in this browser and opens in Ask the data once the app is ready. Include the city, group and period in the question.
+
+The [clause tests](tests/test_clause_plans.py) replay 120 audited questions in both engines against order-level SQL. This is regression coverage. The [AI log](docs/AI_LOG.md) reports first attempts separately. The same structured plan represents a reference set and its narrower selection. Use parentheses for mixed AND and OR, and “but not both” for exclusive OR. Delivery-time comparisons cover 10 and 15 minutes. The model needs an explicit timing cue before it can classify an order as on time.
+
 
 The opening view includes example answers and a four-week forecast while Streamlit loads. In **Ask the data**, specify the reference population after “of”. For example, 440 refunded night orders in Mumbai represent 1.50% of all night orders and 4.90% of Mumbai night orders. The [walkthrough](docs/WALKTHROUGH.md) illustrates how the two scopes differ.
 

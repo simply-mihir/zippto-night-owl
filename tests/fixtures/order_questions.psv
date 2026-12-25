@@ -1,0 +1,120 @@
+How many night deliveries did Bengaluru record in week 15?|be and n and w=15
+What was the average order value in Gurugram for day orders during week 12?|gu and not n and w=12||avg(g)
+How many night orders were placed in Mumbai in weeks 10 through 12?|n and mu and w between 10 and 12
+What was Hyderabad's net GMV in week 11 for night orders?|hy and n and w=11||sum(g-ref)
+How many orders in the control group were delivered late in Bengaluru in week 16?|ctrl and late and be and w=16
+What percentage of all orders in Gurugram in week 10 were placed at night?|gu and w=10|n
+What was the refund rate for Mumbai's day orders in week 13?|mu and not n and w=13||100*sum(ref)/sum(g)
+What was the night repeat rate for Bengaluru in weeks 12 through 15?|be and n and w between 12 and 15||repeat
+How many orders in Hyderabad arrived after the promised time and had no discount?|hy and late and disc=0
+What fraction of all late and partially refunded deliveries came from Bengaluru?|late and part|be
+What share of all fully refunded orders in Mumbai were also discounted?|fullr and mu|disc>0
+How many night deliveries in week 14 were neither early nor refunded?|n and w=14 and not early and ref=0
+How many day orders with a discount came in late in Gurugram?|not n and disc>0 and late and gu
+What fraction of all orders were late and refunded in Bengaluru in week 11?|true|late and ref>0 and be and w=11
+What percentage of night orders in Hyderabad were refunded or delivered late?|n and hy|ref>0 or late
+Of late deliveries in Mumbai, what share received a full refund?|late and mu|fullr
+How many daytime orders were placed by free delivery users in Gurugram in week 15?|not n and not ctrl and gu and w=15
+How many night orders in week 9 had a delivery fee of ₹25 in Bengaluru?|n and w=9 and fee=25 and be
+How many orders in the free delivery group were actually charged a delivery fee in Mumbai?|not ctrl and fee>0 and mu
+What share of all orders that had a delivery fee of zero came from Hyderabad?|fee=0|hy
+What percentage of all night orders that had a discount came from Bengaluru?|n and disc>0|be
+What percentage of discounted orders that were late originated in Mumbai?|disc>0 and late|mu
+How many deliveries had a refund without a discount in Hyderabad during week 14?|ref>0 and disc=0 and hy and w=14
+What share of all orders with no refund and no discount came from Gurugram?|ref=0 and disc=0|gu
+What is the total GMV of late orders in week 15?|late and w=15||sum(g)
+How many distinct customers in Bengaluru had a late day delivery during week 12?|be and not n and late and w=12||count(distinct customer_id)
+How many orders in Bengaluru were delivered at least 15 minutes after placement?|be and mins>=15
+How many night orders in Mumbai took strictly less than 15 minutes?|mu and n and mins<15
+How many night orders in Gurugram were placed from 1 AM to 3 AM in week 12?|gu and n and hour(t) in (1,2) and w=12
+How many orders in Hyderabad were late or refunded but not both?|hy and late<>(ref>0)
+What percentage of orders that were discounted or refunded were delivered early in Gurugram?|gu and (disc>0 or ref>0)|early
+How many night orders in the control group had a discount but were not refunded in Mumbai?|n and ctrl and disc>0 and ref=0 and mu
+What share of all orders that were late and discounted in week 14 came from Mumbai?|late and disc>0 and w=14|mu
+What share of all deliveries that had a refund and a discount in week 12 came from Gurugram?|disc>0 and ref>0 and w=12|gu
+How many deliveries in Mumbai were not fully refunded in week 12?|mu and not fullr and w=12
+How many late deliveries in Hyderabad had no delivery fee in week 10?|hy and late and w=10 and fee=0
+How many orders in Mumbai had a discount and were not delivered on time?|mu and disc>0 and late
+How many night orders in Bengaluru were not delivered early but were refunded?|be and n and not early and ref>0
+How many orders had a partial refund or a full refund in Gurugram in week 16?|gu and w=16 and ref>0
+How many discounted night orders in Mumbai had the delivery fee waived in week 14?|n and mu and fee=0 and disc>0 and w=14
+What share of all orders were late or refunded in week 15?|true|(late or ref>0) and w=15
+What percentage of all night orders that arrived late or were refunded came from Hyderabad?|n and (late or ref>0)|hy
+What percentage of all orders delivered early and discounted in week 11 were in Bengaluru?|early and disc>0 and w=11|be
+What share of all orders in the control group that received a refund were late in Bengaluru?|ctrl and ref>0|late and be
+How many day orders had a full refund and no discount in week 11?|not n and fullr and disc=0 and w=11
+How many orders with no discount were not delivered late in Gurugram?|gu and disc=0 and not late
+What fraction of all orders in week 16 with a refund or a discount were night orders?|w=16 and (ref>0 or disc>0)|n
+What share of all orders that had a refund were late or discounted in Mumbai?|ref>0|(late or disc>0) and mu
+Among all orders that had a discount and were delivered late in week 13, what percentage came from Hyderabad?|disc>0 and late and w=13|hy
+What share of all orders which were refunded or arrived early in week 9 came from Gurugram?|ref>0 and w=9 or early and w=9|gu
+What fraction of all night deliveries with a refund or a discount came from Mumbai during week 12?|n and (ref>0 or disc>0)|mu and w=12
+How many orders in Mumbai took at least ten minutes and had no refund in week 16?|mu and mins>=10 and ref=0 and w=16
+How many orders took exactly 15 minutes in Bengaluru in week 14?|mins=15 and be and w=14
+How many night deliveries were either refunded or discounted but not both in Bengaluru?|n and be and ((ref>0)<>(disc>0))
+How many orders in Hyderabad were (late or discounted) and not refunded in week 12?|hy and (late or disc>0) and ref=0 and w=12
+How many deliveries were not (early or discounted) in Gurugram during week 15?|not (early or disc>0) and gu and w=15
+How many discounted night orders arrived within 15 minutes in Mumbai in week 11?|disc>0 and n and mins<=15 and mu and w=11
+How many unique buyers from Gurugram received a late night order during week 16?|gu and n and late and w=16||count(distinct customer_id)
+What share of all orders that were late and had no refund in week 13 were placed at night?|late and ref=0 and w=13|n
+What percentage of all early or late orders in Hyderabad came from the control group?|hy and mins<>promise|ctrl
+What share of all night orders that got a partial refund came from Bengaluru in week 14?|n and part|be and w=14
+What percentage of all late and refunded day orders in week 15 came from the free delivery arm?|late and ref>0 and not n and w=15|not ctrl
+How many orders in Gurugram received no discount but had a partial refund in week 13?|gu and disc=0 and part and w=13
+How many deliveries in Mumbai took more than ten minutes but were still on time?|mu and mins>10 and not late
+What percentage of night orders that received a discount were also refunded in Bengaluru?|n and disc>0 and be|ref>0
+What is the average order value of late orders in week 12?|late and w=12||round(avg(g),2)::decimal(12,2)
+What was the net GMV from fully refunded orders across the last two weeks?|fullr and w>=15||sum(g-ref)
+How many orders in Hyderabad had a fee of ₹15 but no discount in week 9?|hy and fee=15 and disc=0 and w=9
+How many night orders in week 12 were neither fully nor partially refunded in Gurugram?|gu and n and w=12 and ref=0
+What fraction of all night orders that were delivered on time and discounted came from Mumbai?|n and not late and disc>0|mu
+How many orders did the free delivery group place in Hyderabad in week 10 during the day?|not ctrl and hy and w=10 and not n
+What was the contribution margin per order in Gurugram during the day in week 16?|gu and not n and w=16||round(avg(cm),2)::decimal(12,2)
+How many deliveries in week 9 in Mumbai were refunded in full or arrived after the deadline?|w=9 and mu and (fullr or late)
+What percentage of all orders with a waived delivery fee and a discount came from Bengaluru?|fee=0 and disc>0|be
+What was the repeat rate among day buyers in Mumbai in week 11?|not n and mu and w=11||repeat
+What fraction of night orders in week 14 in Bengaluru were delivered exactly at the promised minute?|n and w=14 and be|mins=promise
+What proportion of all orders that were late or received a discount in week 10 came from Hyderabad?|w=10 and (late or disc>0)|hy
+How many orders had a ₹25 delivery fee and were delivered on time in Mumbai in week 16?|fee=25 and not late and mu and w=16
+How many orders were delivered in under ten minutes or had a partial refund in Hyderabad in week 12?|hy and w=12 and (mins<10 or part)
+How many orders in Bengaluru during week 11 had neither a discount nor a refund?|be and w=11 and disc=0 and ref=0
+What percentage of all orders that were early and discounted in weeks 13 through 15 came from Gurugram?|early and disc>0 and w between 13 and 15|gu
+How many orders had a discount but no delivery fee in Gurugram during week 16?|disc>0 and fee=0 and gu and w=16
+What share of all night orders with a refund or a discount came from the free delivery group during week 14?|n and (ref>0 or disc>0)|not ctrl and w=14
+How many day orders had a refund or were late but not both in Hyderabad during week 13?|not n and hy and w=13 and ((ref>0)<>late)
+What share of all day orders that had no refund and arrived late came from Bengaluru in week 10?|not n and ref=0 and late|be and w=10
+How many night deliveries were (early or exactly on promise) and discounted in Mumbai in week 12?|n and not late and disc>0 and mu and w=12
+How many orders took at least 15 minutes but had no refund in Bengaluru in week 15?|mins>=15 and ref=0 and be and w=15
+What percentage of all orders that were refunded or delivered late in Mumbai came from the control group?|mu and (ref>0 or late)|ctrl
+What is the average order value for night orders in Hyderabad in weeks 9 through 11?|n and hy and w between 9 and 11||avg(g)
+How many unique customers in Mumbai received a late night delivery during week 15?|mu and n and late and w=15||count(distinct customer_id)
+What is the net GMV for partially refunded orders during weeks 10 to 12?|part and w between 10 and 12||sum(g-ref)
+How many night orders did control users in Gurugram place in week 9?|n and gu and ctrl and w=9
+What was the repeat rate among night buyers in Hyderabad in weeks 10 through 13?|n and hy and w between 10 and 13||repeat
+How many deliveries in Gurugram were either late or refunded in full in week 14?|gu and w=14 and (late or fullr)
+What fraction of all night orders that were delivered late or had a discount came from Hyderabad during week 15?|n and (late or disc>0)|hy and w=15
+What was the total GMV of discounted orders in weeks 9 to 11?|disc>0 and w between 9 and 11||sum(g)
+How many deliveries in Mumbai had a full refund without a discount in weeks 11 to 15?|mu and fullr and disc=0 and w between 11 and 15
+How many orders were placed between 2 AM and 4 AM in Bengaluru in week 16?|hour(t) in (2,3) and be and w=16
+What percentage of night orders in Mumbai in week 13 were partially refunded or arrived early?|mu and n and w=13|part or early
+How many deliveries were not (late or refunded) in Bengaluru in week 12?|be and w=12 and not (late or ref>0)
+What was the AOV for control group night orders in Bengaluru in week 16?|n and be and ctrl and w=16||avg(g)
+How many deliveries were made in Mumbai during the day in week 15?|mu and not n and w=15
+What fraction of all orders that were late and not refunded in week 10 came from Gurugram?|late and ref=0 and w=10|gu
+How many deliveries in Hyderabad were charged a ₹15 delivery fee and had a refund during week 13?|hy and fee=15 and ref>0 and w=13
+What was the refund rate for Gurugram at night in week 10?|gu and n and w=10||100*sum(ref)/sum(g)
+How many night deliveries were refunded or late but not both in Gurugram in week 15?|n and gu and w=15 and (late<>(ref>0))
+What was the average order value of discounted orders during week 15?|disc>0 and w=15||avg(g)
+What percentage of all orders that were discounted or refunded during week 13 were in Hyderabad?|w=13 and (disc>0 or ref>0)|hy
+How many day orders in Bengaluru were delivered in at least 15 minutes in week 12?|not n and be and mins>=15 and w=12
+What is the net GMV of night orders in Mumbai in week 16?|mu and n and w=16||sum(g-ref)
+How many deliveries in Mumbai in week 10 were on time and had no discount?|mu and w=10 and not late and disc=0
+How many night orders in Hyderabad between 12 AM and 2 AM were late in week 11?|hy and n and hour(t)<2 and late and w=11
+What percentage of all late orders that received a partial refund came from Bengaluru in week 15?|late and part|be and w=15
+How many orders were delivered exactly at their promised time in Gurugram in week 9?|gu and w=9 and mins=promise
+How many day orders received a discount but were not refunded in Hyderabad during week 10?|not n and disc>0 and ref=0 and hy and w=10
+How many orders in week 16 in Mumbai were (refunded or discounted) and arrived early?|w=16 and mu and (ref>0 or disc>0) and early
+What percentage of day deliveries in Mumbai in week 9 arrived late or received a refund?|not n and mu and w=9|late or ref>0
+What was the contribution margin per day order in Bengaluru in week 11?|not n and be and w=11||round(avg(cm),2)::decimal(12,2)
+How many night orders in Gurugram had no delivery fee and no refund in week 14?|n and gu and fee=0 and ref=0 and w=14
+What fraction of all orders in week 14 that were not discounted and were delivered early came from Hyderabad?|w=14 and disc=0 and early|hy

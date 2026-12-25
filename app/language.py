@@ -133,6 +133,11 @@ def predict_slot(phrase, outcome):
                     or "ran over" in phrase or ("later than" in phrase and "no later than" not in phrase))
         if late != (label == "late"):
             return None
+        # Verbs like "made" and "kept" also describe ordinary purchases.
+        # A timely classification requires independent evidence of a promise.
+        if label=="on-time" and not terms.intersection(
+                "promise promised time deadline schedule window target eta sla punctual".split()):
+            return None
         if label == "on-time" and not (terms.intersection({"met","within","punctual","kept","inside","made"})
                 or re.search(r"\b(?:by|on|as promised|no later than)\b",phrase)):
             return None

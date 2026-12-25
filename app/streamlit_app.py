@@ -29,7 +29,7 @@ def reload_lock() -> threading.Lock:
 def refresh_modules() -> None:
     """After an update the live server can pair a new page with old helper modules still in memory. Reload any whose file changed."""
     with reload_lock():
-        for module in (m, interpret, language, charts, conditions, ask):  # metrics first, because the other two use it
+        for module in (m, conditions, interpret, language, charts, ask):  # metrics first, because the other two use it
             stamp = Path(module.__file__).stat().st_mtime_ns
             if getattr(module, "loaded_stamp", None) != stamp:
                 importlib.reload(module)
@@ -368,6 +368,8 @@ def forecast_view():
                f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
                f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
                "The stress range has no assigned probability.")
+    st.caption(f"Blend calculation · ({check['seasonal']:,} seasonal + {check['decay_point']:,.2f} fitted decay) ÷ 2. "
+               "The separate policy forecast averages 2,000 simulated paths. Its interval applies only to that model.")
     st.caption(f"Unchanged fees · the weekday trend projects {check['trend_orders']:,} orders. "
                "Compare errors below before using a short trend for staffing.")
     st.caption(f"Choosing a model from past errors missed by {check['selection_mae']:.1f} orders per week. "
@@ -380,6 +382,13 @@ def forecast_view():
         st.caption("Next four weeks under the selected fee scenario")
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
         st.markdown((REPORT / "bonus.md").read_text().split("### Backtest")[-1].replace("tables/forecast_validation.csv", "https://github.com/simply-mihir/zippto-night-owl/blob/main/report/tables/forecast_validation.csv"))
+    with st.expander("If stores close, how much demand transfers?"):
+        st.write("Separate scenario at ₹25 for all 28 nights, with three stores each in Bengaluru and Mumbai and two each in Hyderabad and Gurugram. All stores start with an equal share of city volume.")
+        transfer = st.select_slider("Displaced orders retained (%)", [0,25,50,75,100], value=50)
+        plan = saved("forecast_transfer").query("transfer_pct == @transfer")
+        st.markdown(f"**{plan.orders.sum():,.0f} orders served** · {plan.lost.sum():,.0f} lost · {m.rupees(plan.margin.sum())} contribution")
+        st.dataframe(plan[["city","stores","orders","lost","margin"]].rename(columns={"margin":"Contribution (₹)"}).round(0),hide_index=True)
+        st.caption("Estimates include full store costs and exclude refunds and incremental rider costs. Transfer is an assumption to test in the pilot.")
     st.markdown(f"**{city} · nightly demand**")
     if m.BROWSER:
         daily = connection().history
@@ -508,7 +517,7 @@ def chat() -> None:
 """)
     st.caption("Ask one metric at a time. Repeat buyers have 2+ orders in the selected slice. Orders by repeat buyers include their first order. Repeat orders exclude it. For a joint share, say “of all orders”. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
     with st.expander("Compound filters and reference groups"):
-        st.write("Use AND for both outcomes, OR for either including both, and NOT to exclude. Try ‘What share of discounted night orders were late?’ or ‘How many orders in week 12 had no discount and no refund?’")
+        st.write("Use AND for both outcomes, OR for either including both, and NOT to exclude. Say “but not both” for exclusive OR. Group conditions with parentheses, as in “How many orders were (late or refunded) and discounted?” Try ‘What share of discounted night orders were late?’ or ‘How many orders in week 12 had no discount and no refund?’")
         st.write("Conditional basket amounts cover network weeks only. Fee waived means ₹0 collected. For a new topic, start with a full question. Metric follow-ups reuse the previous simple selection.")
     history = st.session_state.setdefault("chat", [])
     picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")
@@ -517,7 +526,7 @@ def chat() -> None:
     st.session_state["last_example"] = picked
     if picked == previous:
         picked = None
-    if question := typed or picked:
+    if question := typed or picked or st.session_state.pop("startup_question",None):
         if typed and history and history[-1][1].understood:
             question = ask.follow_up(question, history[-1][0], history[-1][1])
         history.append((question, ask.answer(connection(), question)))
@@ -538,6 +547,12 @@ pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), (
 st.caption("Filters apply to Dashboard only. Other views use the launch window or the period shown. Explore Daytime, Forecast and Ask the data for the bonus analyses.")
 if m.BROWSER:
     # Render one view at a time in Pyodide. Native Streamlit tests exercise every view.
+    def open_chat():
+        path=Path(__file__).with_name("question.json")
+        if path.exists():
+            st.session_state.startup_question=json.loads(path.read_text())[:300]
+            st.session_state.page="Ask the data"
+    st.button("Open local question",key="quick_chat",on_click=open_chat)
     selected = st.radio("View", list(dict(pages)), horizontal=True, label_visibility="collapsed", key="page")
     dict(pages)[selected]()
 else:

@@ -54,6 +54,8 @@ if __name__ == "__main__":
     token = version(lambda name: (ROOT / name).read_bytes())
     index = ROOT / "index.html"
     page = re.sub(r"\?release=[a-f0-9]{16}", "?release="+token, index.read_text())
+    cube = (ROOT / "app/data/quick.json").read_text().strip().replace("<", r"\u003c")
+    page = re.sub(r"const quickData=.*?; // embedded cube", lambda _: "const quickData="+cube+"; // embedded cube", page)
     with (ROOT / "report/tables/experiment_primary.csv").open() as file:
         effects = {row["metric"]: row for row in csv.DictReader(file)}
     lift = float(effects["Night orders per user"]["lift"])
