@@ -353,7 +353,19 @@ def run(con, users) -> dict:
     stress = float(blend.absolute_error.max() * HORIZON / 7)
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
+    # Frozen 50:50 staffing rule. Allocate integer forecasts by largest
+    # remainder across city-weeks so displayed totals reconcile exactly.
+    seasonal = predict(MODELS[0], counts, size, HORIZON)
+    policy = predict(MODELS[-1], counts, size, HORIZON)
+    demand = ((seasonal + policy)/2).sum(axis=1).reshape(len(cities),4,7).sum(axis=2)
+    whole = np.floor(demand).astype(int)
+    missing = round(check["ensemble"]) - whole.sum()
+    whole.flat[np.argsort((whole-demand).ravel(),kind="stable")[:missing]] += 1
+    staffing = pd.DataFrame(whole, columns=pd.date_range("2026-11-23", periods=4, freq="7D").strftime("%Y-%m-%d"))
+    staffing.insert(0,"city",cities)
+    staffing["total"] = whole.sum(axis=1)
+    assert int(whole.sum()) == round(check["ensemble"])
     plan = plan_forecast(projection, PLAN)
-    return {"nested":nested, "horizons":horizons, "transfer":transfer_scenarios(plan), "selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    return {"staffing":staffing, "nested":nested, "horizons":horizons, "transfer":transfer_scenarios(plan), "selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan, "forecast_nightly": nightly}

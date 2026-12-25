@@ -54,7 +54,32 @@ def distributions(con, facts):
         k = (win, CITIES.index(c) if c else 4, 2 if b is None else int(b),
              2 if not a else int(a=="free_delivery"))
         quantiles["/".join(map(str,k))] = [round(v,5) for v in qs]
-    return dict(hist=hist, levels=QUANTILES, quantiles=quantiles)
+    # Sparse joint outcome histograms. The complement is the original
+    # histogram minus these three disjoint outcomes (no independence assumption).
+    joint = [[[], [], []] for _ in facts]
+    index = {tuple(row[:4]): i for i,row in enumerate(facts)}
+    for c,w,b,g,flag,price,n,eq in con.execute("""
+        SELECT city,week_no,is_night,experiment_group,
+               (NOT is_on_time)::int + 2*(refund_amount>0)::int AS flag,
+               floor(gmv)::int AS price,count(*),countif(gmv=floor(gmv))
+        FROM fct_orders WHERE NOT is_on_time OR refund_amount>0
+        GROUP BY ALL ORDER BY ALL
+    """).fetchall():
+        i = index[CITIES.index(c), w, int(b), int(g=="free_delivery")]
+        joint[i][flag-1].append(encode(price)+'.'+encode(n)+('.'+encode(eq) if eq else ''))
+    daily = [[] for _ in facts]
+    for c,w,b,g,d,n,late,ref,both,first in con.execute("""
+        WITH ranked AS (
+          SELECT *,row_number() OVER(PARTITION BY customer_id ORDER BY created_ist,order_id) AS seq
+          FROM fct_orders
+        )
+        SELECT city,week_no,is_night,experiment_group,isodow(order_date),count(*),
+               countif(NOT is_on_time),countif(refund_amount>0),
+               countif(NOT is_on_time AND refund_amount>0),countif(seq=1)
+        FROM ranked GROUP BY ALL ORDER BY ALL
+    """).fetchall():
+        daily[index[CITIES.index(c), w, int(b), int(g=="free_delivery")]].append([d,n,late,ref,both,first])
+    return dict(joint=[[",".join(group) for group in row] for row in joint],daily=daily,hist=hist, levels=QUANTILES, quantiles=quantiles)
 
 
 def frequency_bins(con, counts):
@@ -146,7 +171,21 @@ def publish(con, folder):
         FROM tagged GROUP BY ALL ORDER BY ALL
     """).fetchall()
     assert min(row[-2] for row in mix)>=5
-    data = dict(medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
+    arms = con.execute("""
+        SELECT e.experiment_group,count(DISTINCT f.customer_id)/count(DISTINCT e.customer_id),
+               count(f.order_id)/count(DISTINCT e.customer_id)
+        FROM dim_experiment e LEFT JOIN fct_orders f
+          ON e.customer_id=f.customer_id AND f.is_night AND f.is_post_launch
+        GROUP BY 1 ORDER BY 1
+    """).fetchall()
+    control, free = arms
+    effects = (f"Free vs control conversion was {free[1]:.2%} vs {control[1]:.2%}. "
+               "The conversion difference was inconclusive. "
+               f"Orders per assigned user rose {free[2]/control[2]-1:.2%} "
+               f"({free[2]:.4f} vs {control[2]:.4f}). Orders per night buyer were "
+               f"{free[2]/free[1]:.2f} vs {control[2]/control[1]:.2f}. "
+               "This does not establish a lasting habit.")
+    data = dict(effects=effects,medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
                 assigned=[[CITIES.index(c),int(g=="free_delivery"),n] for c,g,n in assigned],amounts=amounts, late=[[CITIES.index(c),int(a=="free_delivery"),int(n),w,v] for c,a,n,w,v in audiences],
                 hours=[[CITIES.index(c),int(a=="free_delivery"),w,h,v,*flags]
                        for (c,a,w,h,v),flags in zip(service["hours"],service["outcomes"],strict=True)],

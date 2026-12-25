@@ -1,0 +1,59 @@
+"""Regression examples and independent order-level checks for released counts."""
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+import shared_query
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_joint_calendar_and_outcomes(con):
+    cases = [
+        ("How many Gurugram night orders exceeded ₹617 and arrived late?",
+         "city='Gurugram' AND is_night AND gmv>617 AND NOT is_on_time"),
+        ("Count late night orders above ₹617 in Gurugram",
+         "city='Gurugram' AND is_night AND gmv>617 AND NOT is_on_time"),
+        ("How many night orders in Hyderabad were placed on Sundays in week 11?",
+         "is_night AND city='Hyderabad' AND week_no=11 AND isodow(order_date)=7"),
+        ("How many night orders in Bengaluru came from first-time buyers in week 13?",
+         "is_night AND city='Bengaluru' AND week_no=13 AND seq=1"),
+    ]
+    for op, sign in [('above','>'),('below','<'),('at least','>='),('at most','<=')]:
+        for phrase, condition in [('late','NOT is_on_time'), ('on time','is_on_time'),
+                                  ('refunded','refund_amount>0'),('late and refunded','NOT is_on_time AND refund_amount>0')]:
+            cases.append((f"How many orders {op} ₹500 were {phrase}?",f"gmv {sign} 500 AND {condition}"))
+    answers=shared_query.batch([q for q,_ in cases])
+    for (question,where),result in zip(cases,answers,strict=True):
+        expected=con.execute(f"""WITH numbered AS (
+            SELECT *,row_number() OVER(PARTITION BY customer_id ORDER BY created_ist,order_id) seq
+            FROM fct_orders)
+            SELECT count(*) FROM numbered WHERE is_post_launch AND {where}""").fetchone()[0]
+        assert result.get('value')==expected,(question,result,expected)
+
+
+def test_semantic_roles():
+    a,b,c,d=shared_query.batch([
+        'In week 14 what did a typical Hyderabad night basket cost on average?',
+        'Which city bled the most cash per night delivery once store costs are included?',
+        'Rank the cities by contribution margin per night order, worst first please',
+        'Did waiving the fee cause more people to try nights or just more orders per person?'])
+    assert a['value']==pytest.approx(487.07,abs=.005)
+    for reply in [b,c]:
+        assert reply['rows'][0]['label']=='Hyderabad'
+        assert reply['value']==pytest.approx(-52.14,abs=.005)
+    assert '14.85%' in d['text'] and 'inconclusive' in d['text']
+    result=shared_query.follow_up('Hyderabad night AOV for the control group during week 14',
+                                  'And one week earlier, keeping the same arm?')
+    assert result['value']==pytest.approx(491.55,abs=.005)
+
+
+def test_staffing_grid():
+    tables=ROOT/'report/tables'
+    frame=pd.read_csv(tables/'forecast_staffing.csv')
+    check=json.loads((tables/'scalars.json').read_text())['forecast_check']
+    assert frame.shape==(4,6)
+    assert (frame.iloc[:,1:5].sum(axis=1)==frame.total).all()
+    assert frame.total.sum()==round(check['ensemble'])

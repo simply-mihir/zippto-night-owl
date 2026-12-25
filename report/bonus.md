@@ -91,6 +91,19 @@ The table assumes everyone pays Rs 25 and all displaced orders transfer. The nex
 | 75 | 12,529 | 1,156 | 132,441 |
 | 100 | 13,684 | 0.00 | 204,111 |
 
+### Weekly staffing at the current fee mix
+
+Use the fixed 50:50 blend of seasonal repeat and fitted fee decay for unchanged operations. The blend had lower absolute error than weekly model selection at all four tested horizons. This retrospective comparison uses overlapping windows. Keep the rule fixed for the next 28 nights, then compare against actuals. The fee model remains the basis for changes in pricing.
+
+| city | 2026-11-23 | 2026-11-30 | 2026-12-07 | 2026-12-14 | total |
+| --- | --- | --- | --- | --- | --- |
+| Bengaluru | 1,208 | 1,206 | 1,204 | 1,202 | 4,820 |
+| Gurugram | 620 | 619 | 618 | 617 | 2,474 |
+| Hyderabad | 593 | 591 | 590 | 590 | 2,364 |
+| Mumbai | 1,087 | 1,085 | 1,083 | 1,082 | 4,337 |
+
+Monday dates mark week starts. Largest-remainder rounding preserves the network total of 13,995 orders. Use the stress range below to plan spare capacity.
+
 ### Forecast accuracy by planning horizon
 
 At each weekly cutoff, select the model with the smallest mean absolute error on completed seven-night targets inside the training period. With fewer than two targets, repeat the last week. Freeze that choice and forecast each available horizon. Compare against an unchanged equal blend. No future target is used to choose its own model. This tests a weekly selection rule at longer horizons. The dataset is too short to tune on separate four-week windows.

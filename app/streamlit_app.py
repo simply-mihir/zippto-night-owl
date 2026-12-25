@@ -370,6 +370,11 @@ def forecast_view():
                f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
                f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
                "The stress range has no assigned probability.")
+    with st.expander("Staffing demand by city and week · unchanged fees only"):
+        grid = saved("forecast_staffing")
+        st.dataframe(grid, hide_index=True)
+        st.caption("Delivered orders by Monday start date. Largest-remainder rounding preserves the network total. Fee scenarios use the separate policy model.")
+        st.download_button("Download staffing plan", grid.to_csv(index=False), "staffing.csv")
     st.caption(f"Blend calculation · ({check['seasonal']:,} seasonal + {check['decay_point']:,.2f} fitted decay) ÷ 2. "
                "The separate policy forecast averages 2,000 simulated paths. Its interval applies only to that model.")
     st.caption(f"Unchanged fees · the weekday trend projects {check['trend_orders']:,} orders. "
@@ -523,6 +528,7 @@ def chat() -> None:
     if not language.MODEL.exists() or not language.MODEL.stat().st_size:
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
     st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
+    st.caption("Count orders by weekday or weekend, or combine one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
     st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
     with st.expander("How the chat interprets your question"):
         st.markdown("""
@@ -552,18 +558,19 @@ def chat() -> None:
     if picked == previous:
         picked = None
     if question := typed or picked or st.session_state.pop("startup_question",None):
-        if typed and history and history[-1][1].understood:
+        context = next((item for item in reversed(history) if item[1].understood), None)
+        if typed and context:
             if m.BROWSER:
-                turn = ask.shared_query.follow_up(history[-1][0], question)
+                turn = ask.shared_query.follow_up(context[0], question)
                 if turn.get("question") != question and turn.get("ok"):
                     question = turn["question"]
                 elif turn.get("detail") == "No filters changed.":
                     history.append((question, ask.Answer(turn["text"], understood=False)))
                     question = None
                 else:
-                    question = ask.follow_up(question, history[-1][0], history[-1][1])
+                    question = ask.follow_up(question, context[0], context[1])
             else:
-                question = ask.follow_up(question, history[-1][0], history[-1][1])
+                question = ask.follow_up(question, context[0], context[1])
         if question:
             history.append((question, ask.dashboard_answer(connection(), question)))
         del history[:-10]

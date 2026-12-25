@@ -326,6 +326,14 @@ The table assumes everyone pays Rs 25 and all displaced orders transfer. The nex
 
 {table(fc["transfer"].groupby("transfer_pct",as_index=False)[["orders","lost","margin"]].sum(), {"transfer_pct":"Displaced orders retained (%)","orders":"Orders served","lost":"Lost orders","margin":"Network margin (Rs)"})}
 
+### Weekly staffing at the current fee mix
+
+Use the fixed 50:50 blend of seasonal repeat and fitted fee decay for unchanged operations. The blend had lower absolute error than weekly model selection at all four tested horizons. This retrospective comparison uses overlapping windows. Keep the rule fixed for the next 28 nights, then compare against actuals. The fee model remains the basis for changes in pricing.
+
+{table(fc["staffing"], {k:k for k in fc["staffing"].columns})}
+
+Monday dates mark week starts. Largest-remainder rounding preserves the network total of {fc["check"]["ensemble"]:,.0f} orders. Use the stress range below to plan spare capacity.
+
 ### Forecast accuracy by planning horizon
 
 At each weekly cutoff, select the model with the smallest mean absolute error on completed seven-night targets inside the training period. With fewer than two targets, repeat the last week. Freeze that choice and forecast each available horizon. Compare against an unchanged equal blend. No future target is used to choose its own model. This tests a weekly selection rule at longer horizons. The dataset is too short to tune on separate four-week windows.

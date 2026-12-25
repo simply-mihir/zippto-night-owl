@@ -161,3 +161,15 @@ Ask “Mumbai night AOV in week 10”, then “same for Bengaluru in week 11”,
 Run `PYTHONPATH=src .venv/bin/python -m zippto.prospective actuals.csv --extend` with cumulative observations in the format above starting 23 November 2026. Supply four or more complete weeks in seven-day increments. Include explicit zeros, every city and unchanged fees, assignment and store coverage. The command leaves published results untouched.
 
 The first 28 days score the original frozen forecasts. Subsequent disjoint 28-day checks assess a separate seasonal benchmark using only the four preceding observations for each weekday and city. The output includes the next 28 daily estimates per city, the observed week count and city-night errors. Aggregated city totals cannot identify new treatment effects. Updating the fee model would require arm-level data and exposures. No post-challenge observations are bundled.
+
+### Asking multiple questions
+
+Open **Ask a list of questions** on the [dashboard](https://simply-mihir.github.io/zippto-night-owl/). Paste up to 200 lines. Each starts with a fresh context. To test a follow-up, separate the two turns with →. Each result shows the scope used. The list runs the shared browser calculator without the extended Python fallback.
+
+For order counts, combine **one** whole-rupee basket cutoff with delivery or refund outcomes. For example, “How many Gurugram night orders exceeded ₹617 and arrived late?” returns 207. Alternatively, filter by weekday, weekend or a named day in IST. Price and weekday cannot be cross-filtered together. First-time buyers refer to the first delivery observed across all 16 weeks, with ties broken by order ID. Lifetime acquisition is unknown.
+
+The planner binds requested filters to available aggregate tables. Late and refunded orders may overlap. Joint histograms preserve that overlap and exact whole-rupee boundaries. No individual customer keys or full transaction timestamps are needed. Unsupported questions can still require clarification.
+
+### Weekly staffing
+
+[City staffing CSV](report/tables/forecast_staffing.csv) gives four Monday-start weeks under the original fee and store policy. It uses a fixed equal blend of repeated weekday demand and fitted decay. Largest-remainder rounding preserves the network total. Use the separate fee scenarios for pricing decisions. The fee-model intervals do not measure uncertainty in the staffing blend.
