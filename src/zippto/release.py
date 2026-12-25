@@ -25,6 +25,19 @@ def bundle(read):
     return json.dumps(files, ensure_ascii=False, indent=1) + "\n"
 
 
+def instant_sql():
+    """Serve every fixed answer and its exact SQL even while Python loads."""
+    source = (ROOT/"report/answer_table.md").read_text()
+    answers = [line.split(" | ")[-1].removesuffix(" |")
+               for line in source.split("## Q1")[0].splitlines() if line[2:3].isdigit()]
+    queries = re.findall(r"^## (Q[0-9]+[^\n]*)\n.*?```sql\n(.*?)\n```", source, re.M | re.S)
+    assert len(answers) == len(queries) == 12
+    return "".join(
+        f"<details><summary>{html.escape(title)}</summary><p>{html.escape(answer)}</p>"
+        f"<pre><code>{html.escape(sql)}</code></pre></details>"
+        for (title, sql), answer in zip(queries, answers, strict=True))
+
+
 def summary_tables():
     """Make the actual experiment and forecast readouts available before Python starts."""
     tables = ROOT/"report/tables"
@@ -111,5 +124,6 @@ if __name__ == "__main__":
                 f"by ₹{change:+.2f} per user. Restore the ₹25 fee and test fewer stores.")
     page = re.sub(r'<div id="readout">.*?</div>',lambda _: '<div id="readout">'+summary_tables()+'</div>',page)
     page = re.sub(r'<div id="examples">.*?</div>', '<div id="examples">'+preview()+'</div>', page)
+    page = re.sub(r'<div id="answers">.*?</div>', lambda _: '<div id="answers">'+instant_sql()+'</div>', page, flags=re.S)
     index.write_text(re.sub(r'<p id="headline">.*?</p>', '<p id="headline">'+headline+'</p>', page))
     print(token)

@@ -1,5 +1,6 @@
 """Aggregate the public tables in a browser without native SQL extensions."""
 from pathlib import Path
+from functools import cached_property
 
 import pandas as pd
 import gzip
@@ -11,13 +12,34 @@ class Connection:
         import json
         root = Path(__file__).parent / "data"
         self.gross = json.loads((root / "settings.json").read_text())["gross"]
-        for name in ("orders", "store_nights", "history", "outcomes", "amounts", "audiences"):
-            frame = pd.read_csv(root / f"{name}.csv.bin", compression="gzip")
-            setattr(self, name, frame)
+        self.root = root
+        self.orders = self._read("orders")
+        self.store_nights = self._read("store_nights")
         packed = gzip.decompress((root/"buyer_counts.bin").read_bytes())
         header,body = packed.split(b"\n",1)
         self.keys = json.loads(header)
         self.counts = np.frombuffer(body,dtype="<u2").reshape(17,17,32,len(self.keys),2)
+
+    def _read(self, name):
+        return pd.read_csv(self.root / f"{name}.csv.bin", compression="gzip")
+
+    # Only the selected Streamlit view runs in the browser. Defer the four
+    # auxiliary frames until the forecast or chat actually requests them.
+    @cached_property
+    def history(self):
+        return self._read("history")
+
+    @cached_property
+    def outcomes(self):
+        return self._read("outcomes")
+
+    @cached_property
+    def amounts(self):
+        return self._read("amounts")
+
+    @cached_property
+    def audiences(self):
+        return self._read("audiences")
 
     def query(self, filters, by, bands, include_cost, groups):
         lo, hi = filters.weeks

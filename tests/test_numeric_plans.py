@@ -68,3 +68,16 @@ def test_report_pagination():
         assert len(doc)==10
         assert "Ask the data" in doc[7].get_textpage().get_text_range()
         assert "Appendix" in doc[8].get_textpage().get_text_range()
+
+
+def test_dashboard_before_python():
+    import browser_db
+    from zippto.release import ROOT, instant_sql
+    sql = instant_sql()
+    assert sql.count("<code>")==12 and sql in (ROOT/"index.html").read_text()
+    db = browser_db.Connection()
+    assert int(db.orders["n"].sum())==316981
+    for table in ("amounts","audiences","history","outcomes"):
+        assert table not in vars(db)
+        assert len(getattr(db,table))>0
+        assert table in vars(db)

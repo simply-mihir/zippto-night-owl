@@ -12,12 +12,14 @@ import streamlit as st
 if sys.platform == "emscripten":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import ask
-import interpret
-import language
 import charts
-import conditions
 import metrics as m
+
+if not m.BROWSER:
+    import ask
+    import interpret
+    import language
+    import conditions
 
 
 
@@ -476,7 +478,8 @@ def daytime():
     st.markdown((REPORT / "bonus.md").read_text().split("## Do night")[1].split("\n",1)[1].split("## 4-week")[0])
 
 
-def show_answer(reply: ask.Answer, key: str) -> None:
+def show_answer(reply: "ask.Answer", key: str) -> None:
+    import ask
     if reply.plan:
         st.caption("Interpreted as " + m.METRICS[reply.plan.metric] + " · " + ask.conditions.describe(reply.plan.numerator.filters))
     st.markdown(reply.text)
@@ -511,6 +514,8 @@ def audit_view() -> None:
 
 
 def chat() -> None:
+    import ask
+    import language
     st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
     st.caption("The opening page and this chat share a calculator. Local BERT and Python handle additional questions. No question leaves this browser in the public edition." if m.BROWSER else
@@ -532,7 +537,8 @@ def chat() -> None:
 - **Buyers** can qualify in one period only, in both, or across all assigned users. Ask for *active* users to exclude non-buyers.
 - **Buyer history** supports first purchases since launch and two specific launch weeks. Try “How many night buyers placed orders in both weeks 9 and 16?” Use “all assigned users” for the full experiment denominator.
 - **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
-- **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities.
+- **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities. You can also exclude multiple cities.
+- **Frequency and basket ranges** count active buyers within launch weeks or orders within whole-rupee ranges. Try “How many night customers made exactly three purchases?”
 """)
     st.caption("Ask one metric at a time. Repeat buyers have 2+ orders in the selected slice. Orders by repeat buyers include their first order. Repeat orders exclude it. For a joint share, say “of all orders”. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
     with st.expander("Compound filters and reference groups"):
@@ -558,7 +564,11 @@ def chat() -> None:
 
 st.title("Zippto Night Owl")
 st.caption("Public edition · aggregate data only · [Report](https://github.com/simply-mihir/zippto-night-owl/blob/main/report/zippto_report.pdf) · [CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · [Code and SQL](https://github.com/simply-mihir/zippto-night-owl)")
-delivered = int(run(m.Filters(weeks=(m.FIRST_WEEK, m.LAST_WEEK)))[0].orders.sum())
+# The full-history header needs one sum, not a second dashboard query.
+if m.BROWSER:
+    delivered = int(connection().orders["n"].sum())
+else:
+    delivered = int(run(m.Filters(weeks=(m.FIRST_WEEK, m.LAST_WEEK)))[0].orders.sum())
 st.caption(f"Midnight-to-4 AM delivery: {delivered:,} delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
 pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
          ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
