@@ -2,6 +2,19 @@
 
 The browser computes from aggregate counts and sums. Order value comparisons use sparse rupee histograms for whole-rupee cutoffs. An equality count keeps “more than” separate from “at least”. Disjoint cells encode timing, discounts, fee and refund state. For shares, the reference set is filtered first and the selected set is evaluated within it. Buyer intersections use counts prepared before customer keys are removed. No user text is passed to SQL.
 
+## Numeric and language audit
+
+I froze the planner in commit `4191f7d` and wrote 200 fresh questions in 50 sets of four distinct phrasings. I checked for exact normalized overlap with tracked tests, app text, reports and documentation. The [questions and SQL](audit-questions.json) cover active buyer frequencies, basket intervals, exclusions, conditional counts, averages, quantiles and experiments. The [first responses](audit-first.json) contain 170 correct, 30 declined and zero wrong answers. The declines included singular purchase nouns, delivery-time phrasing, comparisons and range syntax. After corrections, 200 passed on replay.
+
+I then froze the updated planner (Git blob `0b1efd7cfde4e2be0196ac6d1115aff4fa5c5df4`) and generated a [separate confirmation sample](confirm-questions.json). Five families of 40 questions varied the subjects, comparison operators, monetary cutoffs, arm comparisons, city exclusions, outcomes and week ranges. [All 200 matched on first attempt](confirm-first.json). These questions are correlated. Neither set is a representative sample of outside users. Codex wrote the questions and SQL. This measures the shared planner in Node against DuckDB, without simulating 400 browser interactions.
+
+To rerun both banks after building the warehouse, use `PYTHONPATH=src .venv/bin/python -m pytest tests/test_numeric_plans.py -q`. The test compares every returned row and arm label against SQL, with a half-paise display tolerance. To repeat the first attempt in a clean checkout, export the earlier planner and use the same aggregate input.
+
+```sh
+git show 4191f7d:app/semantic.js > /tmp/zippto-audit.js
+.venv/bin/python tests/audit_queries.py /tmp/zippto-audit.js
+```
+
 ## Earlier first attempts
 
 | Set | Correct | Declined | Wrong number | Correct among answers |

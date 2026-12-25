@@ -160,3 +160,7 @@ The next live audit found eight correct answers and four declines in twelve new 
 On the first new 200-question set the planner wrongly counted distinct people in a request for orders made by the treatment arm. The expected 1,650 came from SQL on delivered orders. The returned 1,330 was the number of distinct buyers. The fix separates the noun being counted from the experiment qualifier. Three later checks on new combinations also revealed declines involving assignment and frequency modifiers. See the [first attempts](validation/README.md). Replays are regression checks and cannot be described as unseen.
 
 Codex also added an independent future forecast scorer. The tests supply synthetic counts to verify the scorer only. All actual validation estimates still come from the original 56 launch nights.
+
+### Numeric filters and language evaluation
+
+The opening calculator had interpreted “₹471 or more than ₹829” as a single cutoff. The AI-generated first revision also mishandled singular “one order” and several comparison phrases. A new evaluator compared returned values and group labels with queries over the cleaned order facts. The [evaluation log](validation/README.md#numeric-and-language-audit) preserves both sets of first attempts. The updated planner combines Boolean numeric predicates over disjoint price intervals or active-buyer counts. No new model training was used. The published aggregates cannot answer arbitrary joint conditions.

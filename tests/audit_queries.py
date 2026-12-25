@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs/validation"
 
 
-def evaluate(con, module=ROOT / "app/semantic.js"):
-    cases = json.loads((FOLDER/"audit-questions.json").read_text())
+def evaluate(con, module=ROOT / "app/semantic.js", bank="audit"):
+    cases = json.loads((FOLDER/f"{bank}-questions.json").read_text())
     assert len(cases) == 200
     script = """
     const api=require(process.argv[1]), data=require('./app/data/instant.json');

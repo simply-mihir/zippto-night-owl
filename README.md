@@ -139,3 +139,11 @@ Try “Of all late night orders, what percentage came from Bengaluru?” or “H
 The initial dashboard supports city, arm, hour band and week filters, weekly comparisons and city-to-store drill-down without waiting for Python. Store figures are computed from each store’s own buyers. Selecting a store carries it into Streamlit totals, charts, drill-down and weekly CSV. Choose All stores to clear the filter. Day-only stores have no night volume and display a dash in that view. Open **How to check an answer** to see the local initialization and query timings. The extended workspace can still take time to initialize. Core chat, filter changes and weekly comparisons stay available while it loads.
 
 The [horizon comparison](report/tables/forecast_horizons.csv) shows forecast errors and interval coverage at 7, 14, 21 and 28 nights. The weekly selection rule is evaluated on outer windows it has never seen. The three 28-night windows overlap. See the [walkthrough](docs/WALKTHROUGH.md) for examples.
+
+### Numeric filters in Ask the data
+
+Try “How many customers placed exactly three night orders since launch?” (2,060), “How many night orders in Mumbai cost less than ₹471 or more than ₹829?” (5,939), or “Show night orders in week 12 excluding Mumbai and Gurugram” (1,829).
+
+Buyer frequencies count active customers with one or more purchases in the selected launch weeks. The exporter counts each customer across the full selected period before grouping. Published counts contain no buyer keys. Numeric basket filters use gross order value and whole rupees. A value exactly on a boundary is handled separately from amounts above it. Mixed AND and OR require parentheses. Outcome-by-price and buyer-by-price intersections cannot be recovered from separate histograms.
+
+The [two evaluation sets](docs/validation/README.md#numeric-and-language-audit) record first attempts and regression results separately. The opening page and Streamlit use the same planner. Opening the workspace adds follow-ups, detailed tables and the Python interpreter. Python and the dependency graph prepare in parallel with dashboard assets when browser conditions allow. “How to check an answer” shows page timing. The workspace timer ends at the first rendered Streamlit metric.
