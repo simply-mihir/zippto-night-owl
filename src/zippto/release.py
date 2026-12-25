@@ -25,6 +25,29 @@ def bundle(read):
     return json.dumps(files, ensure_ascii=False, indent=1) + "\n"
 
 
+def summary_tables():
+    """Make the actual experiment and forecast readouts available before Python starts."""
+    tables = ROOT/"report/tables"
+    def grid(headers, rows):
+        title = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+        body = "".join("<tr>"+"".join(f"<td>{html.escape(cell)}</td>" for cell in row)+"</tr>" for row in rows)
+        return f"<table><thead><tr>{title}</tr></thead><tbody>{body}</tbody></table>"
+    with (tables/"experiment_primary.csv").open() as file:
+        rows = []
+        for r in csv.DictReader(file):
+            fmt = ".2%" if "conversion" in r["metric"] else ".4f" if "orders per user" in r["metric"] else ".2f"
+            rows.append([r["metric"],*[format(float(r[k]),fmt) for k in ("treatment","control","diff","lo","hi")]])
+    experiment = grid(["Night metric","Free","Control","Difference","95% low","95% high"],rows)
+    with (tables/"forecast_network.csv").open() as file:
+        rows = [[r["scenario"],*[format(float(r[k]),",.0f") for k in ("orders","lo80","hi80")]]
+                for r in csv.DictReader(file) if r["period"]=="All 28 nights"]
+    forecast = grid(["Fee scenario","Night orders","80% low","80% high"],rows)
+    check = json.loads((tables/"scalars.json").read_text())["forecast_check"]
+    return ("<h3>Free delivery experiment</h3><p>All assigned users across four cities, weeks 9–16. Differences are free minus control.</p>"
+            +experiment+"<h3>Forecast for 23 November to 20 December</h3>"+forecast
+            +f"<p>At unchanged fees, plan staffing for {check['ensemble']:,.0f} orders. The policy interval covered {check['covered']} of {check['origins']} overlapping checks and missed the primary holdout.</p>")
+
+
 def preview():
     """Use the browser engine at release time. No second parser in JavaScript."""
     sys.path.insert(0, str(ROOT/"app"))
@@ -62,6 +85,7 @@ if __name__ == "__main__":
     change = float(effects["Night margin per user, before store cost (Rs)"]["diff"])
     headline = (f"Free delivery changed night orders per user by {lift:+.2%} and night contribution "
                 f"by ₹{change:+.2f} per user. Restore the ₹25 fee and test fewer stores.")
+    page = re.sub(r'<div id="readout">.*?</div>',lambda _: '<div id="readout">'+summary_tables()+'</div>',page)
     page = re.sub(r'<div id="examples">.*?</div>', '<div id="examples">'+preview()+'</div>', page)
     index.write_text(re.sub(r'<p id="headline">.*?</p>', '<p id="headline">'+headline+'</p>', page))
     print(token)

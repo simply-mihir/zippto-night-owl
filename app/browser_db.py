@@ -2,6 +2,8 @@
 from pathlib import Path
 
 import pandas as pd
+import gzip
+import numpy as np
 
 
 class Connection:
@@ -9,10 +11,13 @@ class Connection:
         import json
         root = Path(__file__).parent / "data"
         self.gross = json.loads((root / "settings.json").read_text())["gross"]
-        for name in ("orders", "buyers", "store_nights", "history", "outcomes", "amounts", "audiences"):
+        for name in ("orders", "store_nights", "history", "outcomes", "amounts", "audiences"):
             frame = pd.read_csv(root / f"{name}.csv.bin", compression="gzip")
             setattr(self, name, frame)
-        self.buyers = self.buyers.set_index(["first_week", "last_week", "mask"]).sort_index()
+        packed = gzip.decompress((root/"buyer_counts.bin").read_bytes())
+        header,body = packed.split(b"\n",1)
+        self.keys = json.loads(header)
+        self.counts = np.frombuffer(body,dtype="<u2").reshape(17,17,32,len(self.keys),2)
 
     def query(self, filters, by, bands, include_cost, groups):
         lo, hi = filters.weeks
@@ -38,10 +43,12 @@ class Connection:
         for dim, part in orders.groupby(dims.get(by, by or "total")):
             mask = sum(1 << bands.index(b) for b in part.hour_band.unique())
             first, last = part.week_no.min(), part.week_no.max()
-            buyers = selected(self.buyers.loc[[(first, last, mask)]])
-            buyers = buyers[buyers.store_id.eq(dim if by == "store" else store)]
-            if by in ("city", "group"):
-                buyers = buyers[buyers[dims.get(by, by)].eq(dim)]
+            sites = (dim,) if by=="city" else filters.cities
+            arm = dim if by=="group" else filters.group
+            shop = dim if by=="store" else store
+            keys = [i for i,(city,group,location) in enumerate(self.keys)
+                    if location==shop and city in sites and (not arm or group==arm)]
+            customers,repeat = self.counts[first,last,mask,keys].sum(axis=0,dtype=np.int64)
             fixed = 0
             if include_cost and part.is_night.any():
                 scoped = costs
@@ -50,7 +57,6 @@ class Connection:
                 fixed = scoped.store_cost.sum()
             n, gmv, refunds = part.n.sum(), part.gmv.sum(), part.refund_amount.sum()
             margin, discounts = part.margin_before_store.sum() - fixed, part.discount.sum()
-            customers, repeat = buyers.customers.sum(), buyers.repeat_customers.sum()
             rows.append(dict(full_price=n-part.discounted.sum(),full_price_rate=100*(n-part.discounted.sum())/n,
                              no_refund=n-part.refunded_orders.sum(),no_refund_rate=100*(n-part.refunded_orders.sum())/n,
                              refund_discount=part.refunded_discounted.sum(),refund_discount_rate=100*part.refunded_discounted.sum()/n,

@@ -63,3 +63,21 @@ def test_transfer_arithmetic():
         assert row.orders==pytest.approx(rate*original.orders)
         cost=row.stores*28*2300
         assert row.margin==pytest.approx(rate*(original.margin+cost)-cost)
+
+
+def test_startup_reproduces_release_data():
+    import json
+    import numpy as np
+    from zippto.release import ROOT,summary_tables
+    page=(ROOT/"index.html").read_text()
+    assert summary_tables() in page
+    assert json.loads(re.search(r"const quickData=(.*?); // embedded cube",page)[1])==json.loads((m.DATA/"quick.json").read_text())
+    conn=browser_db.Connection()
+    df=pd.read_parquet(m.DATA/"buyers.parquet")
+    # Check all rows including store-specific repeat counts against the native file.
+    position=pd.MultiIndex.from_tuples(list(map(tuple,conn.keys))).get_indexer(
+        pd.MultiIndex.from_frame(df[["city","experiment_group","store_id"]]))
+    assert position.min()>=0
+    actual=conn.counts[df.first_week,df.last_week,df["mask"],position]
+    np.testing.assert_array_equal(actual,df[["customers","repeat_customers"]].to_numpy())
+    assert conn.counts.sum()==actual.sum()

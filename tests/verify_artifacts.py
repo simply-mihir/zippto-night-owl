@@ -20,6 +20,9 @@ def compare(path, before, after):
     if path.suffix == ".pdf":
         old, new = pdf_pages(before), pdf_pages(after)
         assert old == new, f"Changed PDF pages: {[i for i,(a,b) in enumerate(zip(old,new),1) if a != b]} ({len(old)} vs {len(new)} pages)"
+    elif path.name=="buyer_counts.bin":
+        import gzip
+        assert gzip.decompress(before)==gzip.decompress(after), "Repeat lookup changed"
     elif path.suffix in {".parquet",".bin",".csv"}:
         def frame(raw):
             stream = io.BytesIO(raw)

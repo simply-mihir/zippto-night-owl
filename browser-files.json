@@ -8,7 +8,7 @@
   "app/model/intent.bin",
   "app/browser_db.py",
   "app/charts.py",
-  "app/data/buyers.csv.bin",
+  "app/data/buyer_counts.bin",
   "app/data/history.csv.bin",
   "app/data/orders.csv.bin",
   "app/data/service.json",

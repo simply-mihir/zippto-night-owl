@@ -50,7 +50,7 @@ def version(*paths: Path) -> tuple:
 
 
 def data_version() -> tuple:
-    return version(*sorted(m.DATA.glob("*.csv.bin" if m.BROWSER else "*.parquet")), m.DATA / "settings.json", Path(m.__file__))
+    return version(*sorted(m.DATA.glob("*.bin" if m.BROWSER else "*.parquet")), m.DATA / "settings.json", Path(m.__file__))
 
 
 @st.cache_resource(max_entries=1)
