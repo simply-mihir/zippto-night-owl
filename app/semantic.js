@@ -925,8 +925,8 @@ const NightOwl = (() => {
       .replace(/(lowest (?:night |day )?margin per order) (?:once|after|including) (?:fixed )?store costs?(?: are included)?/g,'$1')
       .replace(/\b(?:typical )?(basket|cart|order|ticket) (?:cost|worth|value) on average\b/g,'aov')
       .replace(/\b(?:mean|average) (night |day )?(?:basket|cart|ticket) (?:spend|cost|size|amount|value)\b/g,'$1aov')
-      .replace(/\b(?:exceeded|exceeding|cost more than|costing more than) (?=₹|rs|inr)/g,'above ')
-      .replace(/\b(?:fell below|cost less than|costing less than) (?=₹|rs|inr)/g,'below ');
+      .replace(/\b(?:exceeded|exceeding|costing more than) (?=₹|rs|inr)/g,'above ')
+      .replace(/\b(?:fell below|costing less than) (?=₹|rs|inr)/g,'below ');
   }
   const weekdays=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
   function jointPlan(s){

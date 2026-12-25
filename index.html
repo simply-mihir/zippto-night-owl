@@ -19,7 +19,7 @@ if (!document.hidden && !navigator.connection?.saveData && !/2g|3g/.test(navigat
 }
 </script>
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/drill.json?release=5aeb004583ddc33e" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/drill.json?release=c94c6c02d9dc64dc" as="fetch" crossorigin>
 <style>
 button[data-weekly-csv]{border:1px solid #1359a1;color:#1359a1;font:600 15px system-ui;border-radius:7px;background:white;padding:10px 16px;cursor:pointer}
 button[data-weekly-csv]:hover{background:#edf5ff}
@@ -133,7 +133,7 @@ SELECT round(f, 4) AS free_delivery, round(c, 4) AS control, round(100 * (f / c 
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=5aeb004583ddc33e';
+const asset=path=>'./'+path+'?release=c94c6c02d9dc64dc';
 const el=id=>document.getElementById(id);
 function saveCSV(bytes){
  const href=URL.createObjectURL(new Blob([bytes],{type:'text/csv;charset=utf-8'}));
@@ -1171,8 +1171,8 @@ const NightOwl = (() => {
       .replace(/(lowest (?:night |day )?margin per order) (?:once|after|including) (?:fixed )?store costs?(?: are included)?/g,'$1')
       .replace(/\b(?:typical )?(basket|cart|order|ticket) (?:cost|worth|value) on average\b/g,'aov')
       .replace(/\b(?:mean|average) (night |day )?(?:basket|cart|ticket) (?:spend|cost|size|amount|value)\b/g,'$1aov')
-      .replace(/\b(?:exceeded|exceeding|cost more than|costing more than) (?=₹|rs|inr)/g,'above ')
-      .replace(/\b(?:fell below|cost less than|costing less than) (?=₹|rs|inr)/g,'below ');
+      .replace(/\b(?:exceeded|exceeding|costing more than) (?=₹|rs|inr)/g,'above ')
+      .replace(/\b(?:fell below|costing less than) (?=₹|rs|inr)/g,'below ');
   }
   const weekdays=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
   function jointPlan(s){
