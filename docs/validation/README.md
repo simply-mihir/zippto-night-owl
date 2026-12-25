@@ -53,3 +53,27 @@ The current release replays all 1,200 questions plus 120 earlier clause tests ag
 ## Measuring startup
 
 Expand **How to check an answer**. The page shows elapsed time from navigation to initialization of the dashboard and calculator, then the time spent computing and displaying the most recent result in the DOM. These times exclude painting and user input. The optional Streamlit workspace downloads a separate Python runtime and may take longer. The store table loads independently.
+
+## Post-release check on 05b1f12
+
+After pushing [the implementation](https://github.com/simply-mihir/zippto-night-owl/commit/05b1f124bc40973eebedfc52eb12f3c16c9d10da), Codex generated [200 additional questions](post-release.psv) with session seed 139504. The committed planner and the warehouse were unchanged during this check. All 200 returned a numerically correct result on the first run. See the [individual results](post-release.json). The test covers 20 related sentence patterns with ten variations each. It uses new wording and combinations of familiar concepts. It cannot establish how often the chatbot will answer arbitrary new questions correctly.
+
+The check ran in Node against SQL on the cleaned facts. In addition, both live interfaces returned the following results in a separate browser spot check.
+
+| Request | Result from each interface |
+|---|---|
+| Smallest average night basket, week 10 | Mumbai, ₹469.87 |
+| Mumbai night AOV in week 9 versus Bengaluru in week 16 | ₹460.65 versus ₹483.89 |
+| Median night order value in Gurugram in week 15 | ₹429.10 |
+| Night orders worth at least ₹525 in Mumbai in week 10 | 362 |
+| Week 11 night orders outside Gurugram from the treatment group | 1,650 orders |
+
+The opening view reported 544 ms from navigation to initialization. The full Streamlit workspace reported 18.0 seconds from the start of background preparation. This was one browser run with unknown cache state. The earlier audit observed about 53 seconds for a manually initiated full workspace. The two measurements do not isolate the effect of caching, connection speed or code changes.
+
+Reproduce from the repository root with the original warehouse imported. The results file records the first line of the response. For paired queries the scorer compares both numeric operands.
+
+```sh
+python tests/field_eval.py app/semantic.js /tmp/zippto-replay.json docs/validation/post-release.psv
+```
+
+The planner SHA-256 was `5214a38a1cb0615e605a5bdce43ff5f16cefca94112ed7524d060ccc03c419d3`. The question bank SHA-256 was `0025dd48fe22303cd64d34557de3b03f7b6c3057936f167d76f9dd4d6cee9351`.

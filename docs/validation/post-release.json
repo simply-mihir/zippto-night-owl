@@ -1,0 +1,1922 @@
+[
+ {
+  "id": 1,
+  "topic": "Holdout 1",
+  "question": "For Mumbai in W13, report the night average basket value for the control group.",
+  "expected": 481.07558,
+  "check": null,
+  "status": "correct",
+  "response": "₹481.08"
+ },
+ {
+  "id": 2,
+  "topic": "Holdout 2",
+  "question": "For Mumbai in W13 give P99 order value for control users at day.",
+  "expected": 1498.47,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,498.47"
+ },
+ {
+  "id": 3,
+  "topic": "Holdout 3",
+  "question": "In Hyderabad during week 16 what was the median delivery time for control users at night?",
+  "expected": 13.0,
+  "check": null,
+  "status": "correct",
+  "response": "13 minutes"
+ },
+ {
+  "id": 4,
+  "topic": "Holdout 4",
+  "question": "During week 9 in Mumbai, what was the number of day orders per assigned user in the treatment arm?",
+  "expected": 0.429936,
+  "check": null,
+  "status": "correct",
+  "response": "0.4299 (2,746 / 6,387)"
+ },
+ {
+  "id": 5,
+  "topic": "Holdout 5",
+  "question": "During week 16 in Bengaluru what percentage of day orders in the treatment arm cost above ₹549?",
+  "expected": 44.535073,
+  "check": [
+   1365,
+   3065
+  ],
+  "status": "correct",
+  "response": "44.54% (1,365 / 3,065)"
+ },
+ {
+  "id": 6,
+  "topic": "Holdout 6",
+  "question": "For W9 in Mumbai how many night orders were made by people in the control group?",
+  "expected": 495.0,
+  "check": null,
+  "status": "correct",
+  "response": "495"
+ },
+ {
+  "id": 7,
+  "topic": "Holdout 7",
+  "question": "During week 14 in Gurugram count the night purchases made by the treatment group worth above ₹548.",
+  "expected": 100.0,
+  "check": null,
+  "status": "correct",
+  "response": "100"
+ },
+ {
+  "id": 8,
+  "topic": "Holdout 8",
+  "question": "Compare Hyderabad night AOV in week 16 with Bengaluru night AOV in week 11.",
+  "expected": 478.257966,
+  "check": [
+   478.2579658119658,
+   478.25263677811546
+  ],
+  "status": "correct",
+  "response": "Hyderabad · night · week 16 · ₹478.26"
+ },
+ {
+  "id": 9,
+  "topic": "Holdout 9",
+  "question": "For Gurugram in W13, count night orders in the treatment arm that were neither discounted nor refunded.",
+  "expected": 282.0,
+  "check": null,
+  "status": "correct",
+  "response": "282"
+ },
+ {
+  "id": 10,
+  "topic": "Holdout 10",
+  "question": "During week 16 in Mumbai what fraction of day orders by the control group arrived on time?",
+  "expected": 66.963623,
+  "check": [
+   1804,
+   2694
+  ],
+  "status": "correct",
+  "response": "66.96% (1,804 / 2,694)"
+ },
+ {
+  "id": 11,
+  "topic": "Holdout 11",
+  "question": "During week 13 in Bengaluru count night buyers in the control arm.",
+  "expected": 502.0,
+  "check": null,
+  "status": "correct",
+  "response": "502"
+ },
+ {
+  "id": 12,
+  "topic": "Holdout 12",
+  "question": "In Gurugram during week 12 what was the day order count per active buyer in the treatment arm?",
+  "expected": 1.321963,
+  "check": null,
+  "status": "correct",
+  "response": "1.32"
+ },
+ {
+  "id": 13,
+  "topic": "Holdout 13",
+  "question": "For Bengaluru in W14 report the day conversion rate for the control group.",
+  "expected": 32.181486,
+  "check": null,
+  "status": "correct",
+  "response": "32.18% (2,291 / 7,119)"
+ },
+ {
+  "id": 14,
+  "topic": "Holdout 14",
+  "question": "For W14 in Bengaluru how many day orders in the treatment group took longer than 15 minutes?",
+  "expected": 104.0,
+  "check": null,
+  "status": "correct",
+  "response": "104"
+ },
+ {
+  "id": 15,
+  "topic": "Holdout 15",
+  "question": "For Bengaluru in W14 what was the day repeat rate for the control arm?",
+  "expected": 25.229158,
+  "check": null,
+  "status": "correct",
+  "response": "25.23% (578 / 2,291)"
+ },
+ {
+  "id": 16,
+  "topic": "Holdout 16",
+  "question": "In Bengaluru during week 9 what was the day refund rate for the treatment arm?",
+  "expected": 1.980458,
+  "check": null,
+  "status": "correct",
+  "response": "1.98%"
+ },
+ {
+  "id": 17,
+  "topic": "Holdout 17",
+  "question": "For Hyderabad in W15 report night net revenue for the treatment arm.",
+  "expected": 31824.5994,
+  "check": null,
+  "status": "correct",
+  "response": "₹31,824.60"
+ },
+ {
+  "id": 18,
+  "topic": "Holdout 18",
+  "question": "For Bengaluru in W13 count treatment orders at day that were either late or refunded.",
+  "expected": 1118.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,118"
+ },
+ {
+  "id": 19,
+  "topic": "Holdout 19",
+  "question": "For W9 in Hyderabad what percent of day purchases in the control arm received no refund?",
+  "expected": 96.477987,
+  "check": [
+   1534,
+   1590
+  ],
+  "status": "correct",
+  "response": "96.48% (1,534 / 1,590)"
+ },
+ {
+  "id": 20,
+  "topic": "Holdout 20",
+  "question": "For W10 in Mumbai, show night net GMV in the treatment arm.",
+  "expected": 295435.69,
+  "check": null,
+  "status": "correct",
+  "response": "₹2,95,435.69"
+ },
+ {
+  "id": 21,
+  "topic": "Holdout 1",
+  "question": "For Gurugram in W11, report the night AOV for the control group.",
+  "expected": 477.337377,
+  "check": null,
+  "status": "correct",
+  "response": "₹477.34"
+ },
+ {
+  "id": 22,
+  "topic": "Holdout 2",
+  "question": "For Hyderabad in W11 give P90 order value for control users at day.",
+  "expected": 909.139,
+  "check": null,
+  "status": "correct",
+  "response": "₹909.14"
+ },
+ {
+  "id": 23,
+  "topic": "Holdout 3",
+  "question": "In Bengaluru during week 11 what was the median delivery time for control users at night?",
+  "expected": 12.0,
+  "check": null,
+  "status": "correct",
+  "response": "12 minutes"
+ },
+ {
+  "id": 24,
+  "topic": "Holdout 4",
+  "question": "During week 14 in Bengaluru, what was the number of night orders per assigned user in the treatment arm?",
+  "expected": 0.089042,
+  "check": null,
+  "status": "correct",
+  "response": "0.0890 (646 / 7,255)"
+ },
+ {
+  "id": 25,
+  "topic": "Holdout 5",
+  "question": "For W14 in Bengaluru what percentage of night orders in the control arm cost below ₹659?",
+  "expected": 84.063047,
+  "check": [
+   480,
+   571
+  ],
+  "status": "correct",
+  "response": "84.06% (480 / 571)"
+ },
+ {
+  "id": 26,
+  "topic": "Holdout 6",
+  "question": "For Gurugram in W11 how many night orders were made by people in the treatment group?",
+  "expected": 362.0,
+  "check": null,
+  "status": "correct",
+  "response": "362"
+ },
+ {
+  "id": 27,
+  "topic": "Holdout 7",
+  "question": "In Hyderabad during week 10 count the day purchases made by the control group worth above ₹359.",
+  "expected": 1348.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,348"
+ },
+ {
+  "id": 28,
+  "topic": "Holdout 8",
+  "question": "Compare Bengaluru day AOV in week 13 with Hyderabad day AOV in week 10.",
+  "expected": 579.106265,
+  "check": [
+   579.1062651001158,
+   572.9356435340874
+  ],
+  "status": "correct",
+  "response": "Bengaluru · day · week 13 · ₹579.11"
+ },
+ {
+  "id": 29,
+  "topic": "Holdout 9",
+  "question": "In Mumbai during week 11, count night orders in the control arm that were neither discounted nor refunded.",
+  "expected": 400.0,
+  "check": null,
+  "status": "correct",
+  "response": "400"
+ },
+ {
+  "id": 30,
+  "topic": "Holdout 10",
+  "question": "For W16 in Bengaluru what fraction of day orders by the control group arrived on time?",
+  "expected": 67.153533,
+  "check": [
+   1977,
+   2944
+  ],
+  "status": "correct",
+  "response": "67.15% (1,977 / 2,944)"
+ },
+ {
+  "id": 31,
+  "topic": "Holdout 11",
+  "question": "During week 15 in Hyderabad count day buyers in the control arm.",
+  "expected": 1179.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,179"
+ },
+ {
+  "id": 32,
+  "topic": "Holdout 12",
+  "question": "For W16 in Hyderabad what was the day order count per active buyer in the control arm?",
+  "expected": 1.367017,
+  "check": null,
+  "status": "correct",
+  "response": "1.37"
+ },
+ {
+  "id": 33,
+  "topic": "Holdout 13",
+  "question": "During week 16 in Mumbai report the night conversion rate for the treatment group.",
+  "expected": 7.217786,
+  "check": null,
+  "status": "correct",
+  "response": "7.22% (461 / 6,387)"
+ },
+ {
+  "id": 34,
+  "topic": "Holdout 14",
+  "question": "For W11 in Gurugram how many day orders in the treatment group took longer than 15 minutes?",
+  "expected": 60.0,
+  "check": null,
+  "status": "correct",
+  "response": "60"
+ },
+ {
+  "id": 35,
+  "topic": "Holdout 15",
+  "question": "During week 15 in Mumbai what was the day repeat rate for the treatment arm?",
+  "expected": 28.061716,
+  "check": null,
+  "status": "correct",
+  "response": "28.06% (582 / 2,074)"
+ },
+ {
+  "id": 36,
+  "topic": "Holdout 16",
+  "question": "During week 10 in Bengaluru what was the night refund rate for the control arm?",
+  "expected": 3.34427,
+  "check": null,
+  "status": "correct",
+  "response": "3.34%"
+ },
+ {
+  "id": 37,
+  "topic": "Holdout 17",
+  "question": "During week 16 in Bengaluru report night net revenue for the control arm.",
+  "expected": 81081.419,
+  "check": null,
+  "status": "correct",
+  "response": "₹81,081.42"
+ },
+ {
+  "id": 38,
+  "topic": "Holdout 18",
+  "question": "During week 15 in Hyderabad count control orders at day that were either late or refunded.",
+  "expected": 580.0,
+  "check": null,
+  "status": "correct",
+  "response": "580"
+ },
+ {
+  "id": 39,
+  "topic": "Holdout 19",
+  "question": "In Gurugram during week 13 what percent of night purchases in the control arm received no refund?",
+  "expected": 95.970696,
+  "check": [
+   262,
+   273
+  ],
+  "status": "correct",
+  "response": "95.97% (262 / 273)"
+ },
+ {
+  "id": 40,
+  "topic": "Holdout 20",
+  "question": "For W10 in Mumbai, show day net GMV in the control arm.",
+  "expected": 1578515.88,
+  "check": null,
+  "status": "correct",
+  "response": "₹15,78,515.88"
+ },
+ {
+  "id": 41,
+  "topic": "Holdout 1",
+  "question": "For Mumbai in W13, report the day mean transaction size for the control group.",
+  "expected": 578.041679,
+  "check": null,
+  "status": "correct",
+  "response": "₹578.04"
+ },
+ {
+  "id": 42,
+  "topic": "Holdout 2",
+  "question": "For Bengaluru in W9 give P90 order value for treatment users at day.",
+  "expected": 931.981,
+  "check": null,
+  "status": "correct",
+  "response": "₹931.98"
+ },
+ {
+  "id": 43,
+  "topic": "Holdout 3",
+  "question": "For Gurugram in W10 what was the median delivery time for treatment users at day?",
+  "expected": 9.0,
+  "check": null,
+  "status": "correct",
+  "response": "9 minutes"
+ },
+ {
+  "id": 44,
+  "topic": "Holdout 4",
+  "question": "For W15 in Mumbai, what was the number of night orders per assigned user in the control arm?",
+  "expected": 0.084426,
+  "check": null,
+  "status": "correct",
+  "response": "0.0844 (528 / 6,254)"
+ },
+ {
+  "id": 45,
+  "topic": "Holdout 5",
+  "question": "In Bengaluru during week 11 what percentage of day orders in the treatment arm cost at least ₹403?",
+  "expected": 71.77894,
+  "check": [
+   2195,
+   3058
+  ],
+  "status": "correct",
+  "response": "71.78% (2,195 / 3,058)"
+ },
+ {
+  "id": 46,
+  "topic": "Holdout 6",
+  "question": "In Bengaluru during week 16 how many night orders were made by people in the treatment group?",
+  "expected": 589.0,
+  "check": null,
+  "status": "correct",
+  "response": "589"
+ },
+ {
+  "id": 47,
+  "topic": "Holdout 7",
+  "question": "In Gurugram during week 12 count the night purchases made by the treatment group worth at least ₹572.",
+  "expected": 74.0,
+  "check": null,
+  "status": "correct",
+  "response": "74"
+ },
+ {
+  "id": 48,
+  "topic": "Holdout 8",
+  "question": "Compare Bengaluru day average basket value in week 11 with Gurugram day average basket value in week 14.",
+  "expected": 576.929261,
+  "check": [
+   576.9292614671303,
+   574.6113767895217
+  ],
+  "status": "correct",
+  "response": "Bengaluru · day · week 11 · ₹576.93"
+ },
+ {
+  "id": 49,
+  "topic": "Holdout 9",
+  "question": "For W10 in Mumbai, count night orders in the control arm that were neither discounted nor refunded.",
+  "expected": 360.0,
+  "check": null,
+  "status": "correct",
+  "response": "360"
+ },
+ {
+  "id": 50,
+  "topic": "Holdout 10",
+  "question": "In Bengaluru during week 11 what fraction of day orders by the treatment group arrived on time?",
+  "expected": 66.154349,
+  "check": [
+   2023,
+   3058
+  ],
+  "status": "correct",
+  "response": "66.15% (2,023 / 3,058)"
+ },
+ {
+  "id": 51,
+  "topic": "Holdout 11",
+  "question": "For Hyderabad in W10 count day buyers in the treatment arm.",
+  "expected": 1226.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,226"
+ },
+ {
+  "id": 52,
+  "topic": "Holdout 12",
+  "question": "In Hyderabad during week 11 what was the night order count per active buyer in the control arm?",
+  "expected": 1.199234,
+  "check": null,
+  "status": "correct",
+  "response": "1.20"
+ },
+ {
+  "id": 53,
+  "topic": "Holdout 13",
+  "question": "For W12 in Mumbai report the night conversion rate for the treatment group.",
+  "expected": 7.671833,
+  "check": null,
+  "status": "correct",
+  "response": "7.67% (490 / 6,387)"
+ },
+ {
+  "id": 54,
+  "topic": "Holdout 14",
+  "question": "In Mumbai during week 9 how many night orders in the control group took longer than 15 minutes?",
+  "expected": 111.0,
+  "check": null,
+  "status": "correct",
+  "response": "111"
+ },
+ {
+  "id": 55,
+  "topic": "Holdout 15",
+  "question": "In Gurugram during week 14 what was the day repeat rate for the treatment arm?",
+  "expected": 26.161369,
+  "check": null,
+  "status": "correct",
+  "response": "26.16% (321 / 1,227)"
+ },
+ {
+  "id": 56,
+  "topic": "Holdout 16",
+  "question": "For Mumbai in W15 what was the night refund rate for the treatment arm?",
+  "expected": 2.431045,
+  "check": null,
+  "status": "correct",
+  "response": "2.43%"
+ },
+ {
+  "id": 57,
+  "topic": "Holdout 17",
+  "question": "During week 11 in Gurugram report night net revenue for the treatment arm.",
+  "expected": 37072.112,
+  "check": null,
+  "status": "correct",
+  "response": "₹37,072.11"
+ },
+ {
+  "id": 58,
+  "topic": "Holdout 18",
+  "question": "During week 10 in Hyderabad count control orders at day that were either late or refunded.",
+  "expected": 573.0,
+  "check": null,
+  "status": "correct",
+  "response": "573"
+ },
+ {
+  "id": 59,
+  "topic": "Holdout 19",
+  "question": "In Mumbai during week 16 what percent of night purchases in the control arm received no refund?",
+  "expected": 94.413408,
+  "check": [
+   507,
+   537
+  ],
+  "status": "correct",
+  "response": "94.41% (507 / 537)"
+ },
+ {
+  "id": 60,
+  "topic": "Holdout 20",
+  "question": "For Bengaluru in W9, show night net GMV in the control arm.",
+  "expected": 284850.21,
+  "check": null,
+  "status": "correct",
+  "response": "₹2,84,850.21"
+ },
+ {
+  "id": 61,
+  "topic": "Holdout 1",
+  "question": "During week 12 in Hyderabad, report the day average basket value for the control group.",
+  "expected": 573.264369,
+  "check": null,
+  "status": "correct",
+  "response": "₹573.26"
+ },
+ {
+  "id": 62,
+  "topic": "Holdout 2",
+  "question": "For W9 in Hyderabad give P25 order value for treatment users at day.",
+  "expected": 391.18,
+  "check": null,
+  "status": "correct",
+  "response": "₹391.18"
+ },
+ {
+  "id": 63,
+  "topic": "Holdout 3",
+  "question": "For Hyderabad in W15 what was the median delivery time for treatment users at night?",
+  "expected": 13.0,
+  "check": null,
+  "status": "correct",
+  "response": "13 minutes"
+ },
+ {
+  "id": 64,
+  "topic": "Holdout 4",
+  "question": "During week 16 in Mumbai, what was the number of day orders per assigned user in the control arm?",
+  "expected": 0.430764,
+  "check": null,
+  "status": "correct",
+  "response": "0.4308 (2,694 / 6,254)"
+ },
+ {
+  "id": 65,
+  "topic": "Holdout 5",
+  "question": "For W10 in Bengaluru what percentage of day orders in the treatment arm cost at most ₹290?",
+  "expected": 9.064609,
+  "check": [
+   282,
+   3111
+  ],
+  "status": "correct",
+  "response": "9.06% (282 / 3,111)"
+ },
+ {
+  "id": 66,
+  "topic": "Holdout 6",
+  "question": "In Mumbai during week 13 how many night orders were made by people in the treatment group?",
+  "expected": 571.0,
+  "check": null,
+  "status": "correct",
+  "response": "571"
+ },
+ {
+  "id": 67,
+  "topic": "Holdout 7",
+  "question": "In Bengaluru during week 10 count the day purchases made by the control group worth above ₹566.",
+  "expected": 1255.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,255"
+ },
+ {
+  "id": 68,
+  "topic": "Holdout 8",
+  "question": "Compare Mumbai day AOV in week 11 with Hyderabad day AOV in week 14.",
+  "expected": 572.294172,
+  "check": [
+   572.2941721384207,
+   575.8408670704495
+  ],
+  "status": "correct",
+  "response": "Mumbai · day · week 11 · ₹572.29"
+ },
+ {
+  "id": 69,
+  "topic": "Holdout 9",
+  "question": "During week 12 in Hyderabad, count night orders in the control arm that were neither discounted nor refunded.",
+  "expected": 225.0,
+  "check": null,
+  "status": "correct",
+  "response": "225"
+ },
+ {
+  "id": 70,
+  "topic": "Holdout 10",
+  "question": "For Hyderabad in W12 what fraction of day orders by the treatment group arrived on time?",
+  "expected": 68.277177,
+  "check": [
+   1074,
+   1573
+  ],
+  "status": "correct",
+  "response": "68.28% (1,074 / 1,573)"
+ },
+ {
+  "id": 71,
+  "topic": "Holdout 11",
+  "question": "For Gurugram in W10 count night buyers in the control arm.",
+  "expected": 256.0,
+  "check": null,
+  "status": "correct",
+  "response": "256"
+ },
+ {
+  "id": 72,
+  "topic": "Holdout 12",
+  "question": "During week 10 in Gurugram what was the day order count per active buyer in the treatment arm?",
+  "expected": 1.312448,
+  "check": null,
+  "status": "correct",
+  "response": "1.31"
+ },
+ {
+  "id": 73,
+  "topic": "Holdout 13",
+  "question": "For W9 in Bengaluru report the night conversion rate for the treatment group.",
+  "expected": 8.50448,
+  "check": null,
+  "status": "correct",
+  "response": "8.50% (617 / 7,255)"
+ },
+ {
+  "id": 74,
+  "topic": "Holdout 14",
+  "question": "For Mumbai in W11 how many night orders in the treatment group took longer than 15 minutes?",
+  "expected": 122.0,
+  "check": null,
+  "status": "correct",
+  "response": "122"
+ },
+ {
+  "id": 75,
+  "topic": "Holdout 15",
+  "question": "During week 10 in Mumbai what was the day repeat rate for the control arm?",
+  "expected": 26.753749,
+  "check": null,
+  "status": "correct",
+  "response": "26.75% (553 / 2,067)"
+ },
+ {
+  "id": 76,
+  "topic": "Holdout 16",
+  "question": "For W10 in Bengaluru what was the day refund rate for the treatment arm?",
+  "expected": 1.908453,
+  "check": null,
+  "status": "correct",
+  "response": "1.91%"
+ },
+ {
+  "id": 77,
+  "topic": "Holdout 17",
+  "question": "For W11 in Mumbai report day net revenue for the control arm.",
+  "expected": 386689.8468,
+  "check": null,
+  "status": "correct",
+  "response": "₹3,86,689.85"
+ },
+ {
+  "id": 78,
+  "topic": "Holdout 18",
+  "question": "During week 10 in Gurugram count treatment orders at night that were either late or refunded.",
+  "expected": 94.0,
+  "check": null,
+  "status": "correct",
+  "response": "94"
+ },
+ {
+  "id": 79,
+  "topic": "Holdout 19",
+  "question": "For Mumbai in W16 what percent of night purchases in the control arm received no refund?",
+  "expected": 94.413408,
+  "check": [
+   507,
+   537
+  ],
+  "status": "correct",
+  "response": "94.41% (507 / 537)"
+ },
+ {
+  "id": 80,
+  "topic": "Holdout 20",
+  "question": "For W15 in Mumbai, show night net GMV in the control arm.",
+  "expected": 244152.09,
+  "check": null,
+  "status": "correct",
+  "response": "₹2,44,152.09"
+ },
+ {
+  "id": 81,
+  "topic": "Holdout 1",
+  "question": "In Hyderabad during week 15, report the day mean transaction size for the treatment group.",
+  "expected": 581.358819,
+  "check": null,
+  "status": "correct",
+  "response": "₹581.36"
+ },
+ {
+  "id": 82,
+  "topic": "Holdout 2",
+  "question": "In Bengaluru during week 12 give P25 order value for treatment users at night.",
+  "expected": 326.175,
+  "check": null,
+  "status": "correct",
+  "response": "₹326.18"
+ },
+ {
+  "id": 83,
+  "topic": "Holdout 3",
+  "question": "During week 13 in Bengaluru what was the median delivery time for control users at day?",
+  "expected": 9.0,
+  "check": null,
+  "status": "correct",
+  "response": "9 minutes"
+ },
+ {
+  "id": 84,
+  "topic": "Holdout 4",
+  "question": "In Bengaluru during week 9, what was the number of day orders per assigned user in the control arm?",
+  "expected": 0.420986,
+  "check": null,
+  "status": "correct",
+  "response": "0.4210 (2,997 / 7,119)"
+ },
+ {
+  "id": 85,
+  "topic": "Holdout 5",
+  "question": "During week 12 in Mumbai what percentage of night orders in the control arm cost below ₹596?",
+  "expected": 79.158317,
+  "check": [
+   395,
+   499
+  ],
+  "status": "correct",
+  "response": "79.16% (395 / 499)"
+ },
+ {
+  "id": 86,
+  "topic": "Holdout 6",
+  "question": "During week 16 in Mumbai how many day orders were made by people in the control group?",
+  "expected": 2694.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,694"
+ },
+ {
+  "id": 87,
+  "topic": "Holdout 7",
+  "question": "For Gurugram in W11 count the night purchases made by the treatment group worth at most ₹402.",
+  "expected": 164.0,
+  "check": null,
+  "status": "correct",
+  "response": "164"
+ },
+ {
+  "id": 88,
+  "topic": "Holdout 8",
+  "question": "Compare Mumbai day average ticket in week 10 with Hyderabad day average ticket in week 14.",
+  "expected": 571.061172,
+  "check": [
+   571.0611724754244,
+   575.8408670704495
+  ],
+  "status": "correct",
+  "response": "Mumbai · day · week 10 · ₹571.06"
+ },
+ {
+  "id": 89,
+  "topic": "Holdout 9",
+  "question": "For W11 in Hyderabad, count night orders in the treatment arm that were neither discounted nor refunded.",
+  "expected": 261.0,
+  "check": null,
+  "status": "correct",
+  "response": "261"
+ },
+ {
+  "id": 90,
+  "topic": "Holdout 10",
+  "question": "For Hyderabad in W15 what fraction of day orders by the control group arrived on time?",
+  "expected": 64.939219,
+  "check": [
+   1015,
+   1563
+  ],
+  "status": "correct",
+  "response": "64.94% (1,015 / 1,563)"
+ },
+ {
+  "id": 91,
+  "topic": "Holdout 11",
+  "question": "For W16 in Bengaluru count day buyers in the control arm.",
+  "expected": 2238.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,238"
+ },
+ {
+  "id": 92,
+  "topic": "Holdout 12",
+  "question": "In Bengaluru during week 15 what was the day order count per active buyer in the control arm?",
+  "expected": 1.316952,
+  "check": null,
+  "status": "correct",
+  "response": "1.32"
+ },
+ {
+  "id": 93,
+  "topic": "Holdout 13",
+  "question": "During week 12 in Mumbai report the day conversion rate for the treatment group.",
+  "expected": 32.707061,
+  "check": null,
+  "status": "correct",
+  "response": "32.71% (2,089 / 6,387)"
+ },
+ {
+  "id": 94,
+  "topic": "Holdout 14",
+  "question": "During week 16 in Mumbai how many night orders in the control group took longer than 15 minutes?",
+  "expected": 104.0,
+  "check": null,
+  "status": "correct",
+  "response": "104"
+ },
+ {
+  "id": 95,
+  "topic": "Holdout 15",
+  "question": "During week 12 in Gurugram what was the night repeat rate for the control arm?",
+  "expected": 16.104869,
+  "check": null,
+  "status": "correct",
+  "response": "16.10% (43 / 267)"
+ },
+ {
+  "id": 96,
+  "topic": "Holdout 16",
+  "question": "In Hyderabad during week 12 what was the day refund rate for the control arm?",
+  "expected": 1.927441,
+  "check": null,
+  "status": "correct",
+  "response": "1.93%"
+ },
+ {
+  "id": 97,
+  "topic": "Holdout 17",
+  "question": "For W12 in Bengaluru report day net revenue for the treatment arm.",
+  "expected": 442982.9138,
+  "check": null,
+  "status": "correct",
+  "response": "₹4,42,982.91"
+ },
+ {
+  "id": 98,
+  "topic": "Holdout 18",
+  "question": "During week 13 in Bengaluru count control orders at night that were either late or refunded.",
+  "expected": 142.0,
+  "check": null,
+  "status": "correct",
+  "response": "142"
+ },
+ {
+  "id": 99,
+  "topic": "Holdout 19",
+  "question": "For W10 in Mumbai what percent of night purchases in the control arm received no refund?",
+  "expected": 95.010395,
+  "check": [
+   457,
+   481
+  ],
+  "status": "correct",
+  "response": "95.01% (457 / 481)"
+ },
+ {
+  "id": 100,
+  "topic": "Holdout 20",
+  "question": "During week 9 in Hyderabad, show day net GMV in the control arm.",
+  "expected": 899134.69,
+  "check": null,
+  "status": "correct",
+  "response": "₹8,99,134.69"
+ },
+ {
+  "id": 101,
+  "topic": "Holdout 1",
+  "question": "During week 12 in Bengaluru, report the day average basket value for the treatment group.",
+  "expected": 580.393994,
+  "check": null,
+  "status": "correct",
+  "response": "₹580.39"
+ },
+ {
+  "id": 102,
+  "topic": "Holdout 2",
+  "question": "For W16 in Bengaluru give P95 order value for treatment users at day.",
+  "expected": 1102.952,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,102.95"
+ },
+ {
+  "id": 103,
+  "topic": "Holdout 3",
+  "question": "During week 12 in Mumbai what was the median delivery time for treatment users at day?",
+  "expected": 9.0,
+  "check": null,
+  "status": "correct",
+  "response": "9 minutes"
+ },
+ {
+  "id": 104,
+  "topic": "Holdout 4",
+  "question": "In Gurugram during week 16, what was the number of day orders per assigned user in the treatment arm?",
+  "expected": 0.424779,
+  "check": null,
+  "status": "correct",
+  "response": "0.4248 (1,584 / 3,729)"
+ },
+ {
+  "id": 105,
+  "topic": "Holdout 5",
+  "question": "For W14 in Gurugram what percentage of night orders in the treatment arm cost above ₹211?",
+  "expected": 95.294118,
+  "check": [
+   324,
+   340
+  ],
+  "status": "correct",
+  "response": "95.29% (324 / 340)"
+ },
+ {
+  "id": 106,
+  "topic": "Holdout 6",
+  "question": "In Mumbai during week 9 how many day orders were made by people in the treatment group?",
+  "expected": 2746.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,746"
+ },
+ {
+  "id": 107,
+  "topic": "Holdout 7",
+  "question": "During week 14 in Mumbai count the night purchases made by the control group worth at most ₹723.",
+  "expected": 442.0,
+  "check": null,
+  "status": "correct",
+  "response": "442"
+ },
+ {
+  "id": 108,
+  "topic": "Holdout 8",
+  "question": "Compare Bengaluru day mean transaction size in week 13 with Hyderabad day mean transaction size in week 14.",
+  "expected": 579.106265,
+  "check": [
+   579.1062651001158,
+   575.8408670704495
+  ],
+  "status": "correct",
+  "response": "Bengaluru · day · week 13 · ₹579.11"
+ },
+ {
+  "id": 109,
+  "topic": "Holdout 9",
+  "question": "In Bengaluru during week 15, count night orders in the control arm that were neither discounted nor refunded.",
+  "expected": 432.0,
+  "check": null,
+  "status": "correct",
+  "response": "432"
+ },
+ {
+  "id": 110,
+  "topic": "Holdout 10",
+  "question": "For W15 in Gurugram what fraction of night orders by the treatment group arrived on time?",
+  "expected": 81.005587,
+  "check": [
+   290,
+   358
+  ],
+  "status": "correct",
+  "response": "81.01% (290 / 358)"
+ },
+ {
+  "id": 111,
+  "topic": "Holdout 11",
+  "question": "In Gurugram during week 16 count day buyers in the control arm.",
+  "expected": 1217.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,217"
+ },
+ {
+  "id": 112,
+  "topic": "Holdout 12",
+  "question": "For W10 in Bengaluru what was the day order count per active buyer in the treatment arm?",
+  "expected": 1.349089,
+  "check": null,
+  "status": "correct",
+  "response": "1.35"
+ },
+ {
+  "id": 113,
+  "topic": "Holdout 13",
+  "question": "In Mumbai during week 13 report the night conversion rate for the control group.",
+  "expected": 6.715702,
+  "check": null,
+  "status": "correct",
+  "response": "6.72% (420 / 6,254)"
+ },
+ {
+  "id": 114,
+  "topic": "Holdout 14",
+  "question": "During week 15 in Mumbai how many night orders in the control group took longer than 15 minutes?",
+  "expected": 101.0,
+  "check": null,
+  "status": "correct",
+  "response": "101"
+ },
+ {
+  "id": 115,
+  "topic": "Holdout 15",
+  "question": "In Bengaluru during week 16 what was the day repeat rate for the control arm?",
+  "expected": 24.798928,
+  "check": null,
+  "status": "correct",
+  "response": "24.80% (555 / 2,238)"
+ },
+ {
+  "id": 116,
+  "topic": "Holdout 16",
+  "question": "For W12 in Mumbai what was the day refund rate for the control arm?",
+  "expected": 2.280108,
+  "check": null,
+  "status": "correct",
+  "response": "2.28%"
+ },
+ {
+  "id": 117,
+  "topic": "Holdout 17",
+  "question": "For Bengaluru in W13 report night net revenue for the control arm.",
+  "expected": 74724.552,
+  "check": null,
+  "status": "correct",
+  "response": "₹74,724.55"
+ },
+ {
+  "id": 118,
+  "topic": "Holdout 18",
+  "question": "For Bengaluru in W11 count treatment orders at night that were either late or refunded.",
+  "expected": 153.0,
+  "check": null,
+  "status": "correct",
+  "response": "153"
+ },
+ {
+  "id": 119,
+  "topic": "Holdout 19",
+  "question": "During week 9 in Hyderabad what percent of night purchases in the control arm received no refund?",
+  "expected": 98.032787,
+  "check": [
+   299,
+   305
+  ],
+  "status": "correct",
+  "response": "98.03% (299 / 305)"
+ },
+ {
+  "id": 120,
+  "topic": "Holdout 20",
+  "question": "In Hyderabad during week 12, show night net GMV in the treatment arm.",
+  "expected": 143789.32,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,43,789.32"
+ },
+ {
+  "id": 121,
+  "topic": "Holdout 1",
+  "question": "In Bengaluru during week 10, report the night mean transaction size for the control group.",
+  "expected": 482.59171,
+  "check": null,
+  "status": "correct",
+  "response": "₹482.59"
+ },
+ {
+  "id": 122,
+  "topic": "Holdout 2",
+  "question": "In Gurugram during week 10 give P25 order value for treatment users at night.",
+  "expected": 327.5425,
+  "check": null,
+  "status": "correct",
+  "response": "₹327.54"
+ },
+ {
+  "id": 123,
+  "topic": "Holdout 3",
+  "question": "In Bengaluru during week 12 what was the median delivery time for control users at day?",
+  "expected": 9.0,
+  "check": null,
+  "status": "correct",
+  "response": "9 minutes"
+ },
+ {
+  "id": 124,
+  "topic": "Holdout 4",
+  "question": "For W10 in Mumbai, what was the number of night orders per assigned user in the treatment arm?",
+  "expected": 0.1013,
+  "check": null,
+  "status": "correct",
+  "response": "0.1013 (647 / 6,387)"
+ },
+ {
+  "id": 125,
+  "topic": "Holdout 5",
+  "question": "For Mumbai in W13 what percentage of night orders in the treatment arm cost at most ₹644?",
+  "expected": 81.436077,
+  "check": [
+   465,
+   571
+  ],
+  "status": "correct",
+  "response": "81.44% (465 / 571)"
+ },
+ {
+  "id": 126,
+  "topic": "Holdout 6",
+  "question": "For Hyderabad in W16 how many day orders were made by people in the control group?",
+  "expected": 1691.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,691"
+ },
+ {
+  "id": 127,
+  "topic": "Holdout 7",
+  "question": "During week 15 in Gurugram count the day purchases made by the control group worth at most ₹354.",
+  "expected": 277.0,
+  "check": null,
+  "status": "correct",
+  "response": "277"
+ },
+ {
+  "id": 128,
+  "topic": "Holdout 8",
+  "question": "Compare Gurugram day average basket value in week 16 with Bengaluru day average basket value in week 11.",
+  "expected": 581.551173,
+  "check": [
+   581.5511731669267,
+   576.9292614671303
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 16 · ₹581.55"
+ },
+ {
+  "id": 129,
+  "topic": "Holdout 9",
+  "question": "In Gurugram during week 14, count day orders in the control arm that were neither discounted nor refunded.",
+  "expected": 1322.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,322"
+ },
+ {
+  "id": 130,
+  "topic": "Holdout 10",
+  "question": "In Hyderabad during week 15 what fraction of night orders by the treatment group arrived on time?",
+  "expected": 76.923077,
+  "check": [
+   240,
+   312
+  ],
+  "status": "correct",
+  "response": "76.92% (240 / 312)"
+ },
+ {
+  "id": 131,
+  "topic": "Holdout 11",
+  "question": "During week 11 in Mumbai count night buyers in the control arm.",
+  "expected": 441.0,
+  "check": null,
+  "status": "correct",
+  "response": "441"
+ },
+ {
+  "id": 132,
+  "topic": "Holdout 12",
+  "question": "During week 16 in Bengaluru what was the day order count per active buyer in the treatment arm?",
+  "expected": 1.326266,
+  "check": null,
+  "status": "correct",
+  "response": "1.33"
+ },
+ {
+  "id": 133,
+  "topic": "Holdout 13",
+  "question": "For Hyderabad in W16 report the day conversion rate for the control group.",
+  "expected": 33.15465,
+  "check": null,
+  "status": "correct",
+  "response": "33.15% (1,237 / 3,731)"
+ },
+ {
+  "id": 134,
+  "topic": "Holdout 14",
+  "question": "In Bengaluru during week 9 how many night orders in the treatment group took longer than 15 minutes?",
+  "expected": 150.0,
+  "check": null,
+  "status": "correct",
+  "response": "150"
+ },
+ {
+  "id": 135,
+  "topic": "Holdout 15",
+  "question": "In Mumbai during week 12 what was the night repeat rate for the control arm?",
+  "expected": 15.581395,
+  "check": null,
+  "status": "correct",
+  "response": "15.58% (67 / 430)"
+ },
+ {
+  "id": 136,
+  "topic": "Holdout 16",
+  "question": "For W14 in Gurugram what was the night refund rate for the control arm?",
+  "expected": 3.255035,
+  "check": null,
+  "status": "correct",
+  "response": "3.26%"
+ },
+ {
+  "id": 137,
+  "topic": "Holdout 17",
+  "question": "In Hyderabad during week 13 report night net revenue for the control arm.",
+  "expected": 40406.3776,
+  "check": null,
+  "status": "correct",
+  "response": "₹40,406.38"
+ },
+ {
+  "id": 138,
+  "topic": "Holdout 18",
+  "question": "In Hyderabad during week 11 count control orders at night that were either late or refunded.",
+  "expected": 64.0,
+  "check": null,
+  "status": "correct",
+  "response": "64"
+ },
+ {
+  "id": 139,
+  "topic": "Holdout 19",
+  "question": "In Bengaluru during week 10 what percent of night purchases in the control arm received no refund?",
+  "expected": 95.336788,
+  "check": [
+   552,
+   579
+  ],
+  "status": "correct",
+  "response": "95.34% (552 / 579)"
+ },
+ {
+  "id": 140,
+  "topic": "Holdout 20",
+  "question": "For Gurugram in W14, show night net GMV in the control arm.",
+  "expected": 137648.33,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,37,648.33"
+ },
+ {
+  "id": 141,
+  "topic": "Holdout 1",
+  "question": "During week 11 in Bengaluru, report the night mean transaction size for the control group.",
+  "expected": 475.14987,
+  "check": null,
+  "status": "correct",
+  "response": "₹475.15"
+ },
+ {
+  "id": 142,
+  "topic": "Holdout 2",
+  "question": "For W12 in Bengaluru give P99 order value for treatment users at day.",
+  "expected": 1534.2352,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,534.24"
+ },
+ {
+  "id": 143,
+  "topic": "Holdout 3",
+  "question": "For W16 in Hyderabad what was the median delivery time for control users at day?",
+  "expected": 9.0,
+  "check": null,
+  "status": "correct",
+  "response": "9 minutes"
+ },
+ {
+  "id": 144,
+  "topic": "Holdout 4",
+  "question": "In Gurugram during week 14, what was the number of night orders per assigned user in the control arm?",
+  "expected": 0.082675,
+  "check": null,
+  "status": "correct",
+  "response": "0.0827 (314 / 3,798)"
+ },
+ {
+  "id": 145,
+  "topic": "Holdout 5",
+  "question": "In Gurugram during week 15 what percentage of night orders in the treatment arm cost at most ₹717?",
+  "expected": 86.871508,
+  "check": [
+   311,
+   358
+  ],
+  "status": "correct",
+  "response": "86.87% (311 / 358)"
+ },
+ {
+  "id": 146,
+  "topic": "Holdout 6",
+  "question": "During week 15 in Mumbai how many day orders were made by people in the treatment group?",
+  "expected": 2816.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,816"
+ },
+ {
+  "id": 147,
+  "topic": "Holdout 7",
+  "question": "In Hyderabad during week 14 count the day purchases made by the treatment group worth above ₹456.",
+  "expected": 931.0,
+  "check": null,
+  "status": "correct",
+  "response": "931"
+ },
+ {
+  "id": 148,
+  "topic": "Holdout 8",
+  "question": "Compare Gurugram day average ticket in week 11 with Hyderabad day average ticket in week 9.",
+  "expected": 573.912321,
+  "check": [
+   573.9123211009174,
+   583.0205658018131
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 11 · ₹573.91"
+ },
+ {
+  "id": 149,
+  "topic": "Holdout 9",
+  "question": "During week 13 in Gurugram, count day orders in the treatment arm that were neither discounted nor refunded.",
+  "expected": 1259.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,259"
+ },
+ {
+  "id": 150,
+  "topic": "Holdout 10",
+  "question": "For W14 in Mumbai what fraction of night orders by the control group arrived on time?",
+  "expected": 82.387476,
+  "check": [
+   421,
+   511
+  ],
+  "status": "correct",
+  "response": "82.39% (421 / 511)"
+ },
+ {
+  "id": 151,
+  "topic": "Holdout 11",
+  "question": "For W15 in Hyderabad count day buyers in the treatment arm.",
+  "expected": 1191.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,191"
+ },
+ {
+  "id": 152,
+  "topic": "Holdout 12",
+  "question": "During week 13 in Mumbai what was the day order count per active buyer in the control arm?",
+  "expected": 1.3255,
+  "check": null,
+  "status": "correct",
+  "response": "1.33"
+ },
+ {
+  "id": 153,
+  "topic": "Holdout 13",
+  "question": "For W12 in Gurugram report the day conversion rate for the control group.",
+  "expected": 32.09584,
+  "check": null,
+  "status": "correct",
+  "response": "32.10% (1,219 / 3,798)"
+ },
+ {
+  "id": 154,
+  "topic": "Holdout 14",
+  "question": "For W11 in Gurugram how many night orders in the control group took longer than 15 minutes?",
+  "expected": 63.0,
+  "check": null,
+  "status": "correct",
+  "response": "63"
+ },
+ {
+  "id": 155,
+  "topic": "Holdout 15",
+  "question": "For W16 in Hyderabad what was the night repeat rate for the control arm?",
+  "expected": 14.342629,
+  "check": null,
+  "status": "correct",
+  "response": "14.34% (36 / 251)"
+ },
+ {
+  "id": 156,
+  "topic": "Holdout 16",
+  "question": "For Hyderabad in W11 what was the day refund rate for the control arm?",
+  "expected": 1.511749,
+  "check": null,
+  "status": "correct",
+  "response": "1.51%"
+ },
+ {
+  "id": 157,
+  "topic": "Holdout 17",
+  "question": "In Mumbai during week 16 report day net revenue for the treatment arm.",
+  "expected": 387486.0722,
+  "check": null,
+  "status": "correct",
+  "response": "₹3,87,486.07"
+ },
+ {
+  "id": 158,
+  "topic": "Holdout 18",
+  "question": "For W12 in Bengaluru count control orders at day that were either late or refunded.",
+  "expected": 1111.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,111"
+ },
+ {
+  "id": 159,
+  "topic": "Holdout 19",
+  "question": "In Hyderabad during week 11 what percent of day purchases in the treatment arm received no refund?",
+  "expected": 97.079365,
+  "check": [
+   1529,
+   1575
+  ],
+  "status": "correct",
+  "response": "97.08% (1,529 / 1,575)"
+ },
+ {
+  "id": 160,
+  "topic": "Holdout 20",
+  "question": "During week 9 in Mumbai, show day net GMV in the control arm.",
+  "expected": 1551939.67,
+  "check": null,
+  "status": "correct",
+  "response": "₹15,51,939.67"
+ },
+ {
+  "id": 161,
+  "topic": "Holdout 1",
+  "question": "For W14 in Mumbai, report the night AOV for the treatment group.",
+  "expected": 465.776294,
+  "check": null,
+  "status": "correct",
+  "response": "₹465.78"
+ },
+ {
+  "id": 162,
+  "topic": "Holdout 2",
+  "question": "In Mumbai during week 12 give P25 order value for control users at night.",
+  "expected": 316.935,
+  "check": null,
+  "status": "correct",
+  "response": "₹316.94"
+ },
+ {
+  "id": 163,
+  "topic": "Holdout 3",
+  "question": "In Mumbai during week 11 what was the median delivery time for treatment users at night?",
+  "expected": 13.0,
+  "check": null,
+  "status": "correct",
+  "response": "13 minutes"
+ },
+ {
+  "id": 164,
+  "topic": "Holdout 4",
+  "question": "In Bengaluru during week 14, what was the number of night orders per assigned user in the treatment arm?",
+  "expected": 0.089042,
+  "check": null,
+  "status": "correct",
+  "response": "0.0890 (646 / 7,255)"
+ },
+ {
+  "id": 165,
+  "topic": "Holdout 5",
+  "question": "For Gurugram in W12 what percentage of night orders in the control arm cost at least ₹207?",
+  "expected": 94.603175,
+  "check": [
+   298,
+   315
+  ],
+  "status": "correct",
+  "response": "94.60% (298 / 315)"
+ },
+ {
+  "id": 166,
+  "topic": "Holdout 6",
+  "question": "For Mumbai in W12 how many day orders were made by people in the treatment group?",
+  "expected": 2808.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,808"
+ },
+ {
+  "id": 167,
+  "topic": "Holdout 7",
+  "question": "During week 11 in Mumbai count the day purchases made by the treatment group worth at most ₹814.",
+  "expected": 2396.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,396"
+ },
+ {
+  "id": 168,
+  "topic": "Holdout 8",
+  "question": "Compare Hyderabad night AOV in week 13 with Mumbai night AOV in week 9.",
+  "expected": 492.19171,
+  "check": [
+   492.1917100977199,
+   460.64964754098355
+  ],
+  "status": "correct",
+  "response": "Hyderabad · night · week 13 · ₹492.19"
+ },
+ {
+  "id": 169,
+  "topic": "Holdout 9",
+  "question": "For Mumbai in W12, count night orders in the control arm that were neither discounted nor refunded.",
+  "expected": 407.0,
+  "check": null,
+  "status": "correct",
+  "response": "407"
+ },
+ {
+  "id": 170,
+  "topic": "Holdout 10",
+  "question": "In Mumbai during week 9 what fraction of day orders by the treatment group arrived on time?",
+  "expected": 67.042972,
+  "check": [
+   1841,
+   2746
+  ],
+  "status": "correct",
+  "response": "67.04% (1,841 / 2,746)"
+ },
+ {
+  "id": 171,
+  "topic": "Holdout 11",
+  "question": "For Mumbai in W13 count day buyers in the control arm.",
+  "expected": 2000.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,000"
+ },
+ {
+  "id": 172,
+  "topic": "Holdout 12",
+  "question": "In Gurugram during week 15 what was the night order count per active buyer in the treatment arm?",
+  "expected": 1.251748,
+  "check": null,
+  "status": "correct",
+  "response": "1.25"
+ },
+ {
+  "id": 173,
+  "topic": "Holdout 13",
+  "question": "For Gurugram in W14 report the night conversion rate for the treatment group.",
+  "expected": 7.481899,
+  "check": null,
+  "status": "correct",
+  "response": "7.48% (279 / 3,729)"
+ },
+ {
+  "id": 174,
+  "topic": "Holdout 14",
+  "question": "In Bengaluru during week 11 how many day orders in the control group took longer than 15 minutes?",
+  "expected": 101.0,
+  "check": null,
+  "status": "correct",
+  "response": "101"
+ },
+ {
+  "id": 175,
+  "topic": "Holdout 15",
+  "question": "For Gurugram in W14 what was the night repeat rate for the treatment arm?",
+  "expected": 19.713262,
+  "check": null,
+  "status": "correct",
+  "response": "19.71% (55 / 279)"
+ },
+ {
+  "id": 176,
+  "topic": "Holdout 16",
+  "question": "For W9 in Hyderabad what was the night refund rate for the control arm?",
+  "expected": 0.910408,
+  "check": null,
+  "status": "correct",
+  "response": "0.91%"
+ },
+ {
+  "id": 177,
+  "topic": "Holdout 17",
+  "question": "In Hyderabad during week 14 report night net revenue for the control arm.",
+  "expected": 39489.2748,
+  "check": null,
+  "status": "correct",
+  "response": "₹39,489.27"
+ },
+ {
+  "id": 178,
+  "topic": "Holdout 18",
+  "question": "In Gurugram during week 15 count control orders at day that were either late or refunded.",
+  "expected": 553.0,
+  "check": null,
+  "status": "correct",
+  "response": "553"
+ },
+ {
+  "id": 179,
+  "topic": "Holdout 19",
+  "question": "During week 16 in Mumbai what percent of day purchases in the treatment arm received no refund?",
+  "expected": 96.861626,
+  "check": [
+   2716,
+   2804
+  ],
+  "status": "correct",
+  "response": "96.86% (2,716 / 2,804)"
+ },
+ {
+  "id": 180,
+  "topic": "Holdout 20",
+  "question": "For W10 in Gurugram, show day net GMV in the treatment arm.",
+  "expected": 900836.92,
+  "check": null,
+  "status": "correct",
+  "response": "₹9,00,836.92"
+ },
+ {
+  "id": 181,
+  "topic": "Holdout 1",
+  "question": "In Mumbai during week 14, report the day mean transaction size for the control group.",
+  "expected": 571.789022,
+  "check": null,
+  "status": "correct",
+  "response": "₹571.79"
+ },
+ {
+  "id": 182,
+  "topic": "Holdout 2",
+  "question": "For Hyderabad in W11 give P10 order value for treatment users at night.",
+  "expected": 239.28,
+  "check": null,
+  "status": "correct",
+  "response": "₹239.28"
+ },
+ {
+  "id": 183,
+  "topic": "Holdout 3",
+  "question": "For Mumbai in W9 what was the median delivery time for treatment users at night?",
+  "expected": 13.0,
+  "check": null,
+  "status": "correct",
+  "response": "13 minutes"
+ },
+ {
+  "id": 184,
+  "topic": "Holdout 4",
+  "question": "For W13 in Bengaluru, what was the number of night orders per assigned user in the treatment arm?",
+  "expected": 0.086699,
+  "check": null,
+  "status": "correct",
+  "response": "0.0867 (629 / 7,255)"
+ },
+ {
+  "id": 185,
+  "topic": "Holdout 5",
+  "question": "During week 14 in Hyderabad what percentage of night orders in the treatment arm cost below ₹379?",
+  "expected": 38.198758,
+  "check": [
+   123,
+   322
+  ],
+  "status": "correct",
+  "response": "38.20% (123 / 322)"
+ },
+ {
+  "id": 186,
+  "topic": "Holdout 6",
+  "question": "For Hyderabad in W13 how many day orders were made by people in the treatment group?",
+  "expected": 1546.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,546"
+ },
+ {
+  "id": 187,
+  "topic": "Holdout 7",
+  "question": "During week 9 in Gurugram count the day purchases made by the control group worth at most ₹449.",
+  "expected": 548.0,
+  "check": null,
+  "status": "correct",
+  "response": "548"
+ },
+ {
+  "id": 188,
+  "topic": "Holdout 8",
+  "question": "Compare Mumbai night mean transaction size in week 15 with Gurugram night mean transaction size in week 11.",
+  "expected": 478.002527,
+  "check": [
+   478.00252707581234,
+   476.40880466472305
+  ],
+  "status": "correct",
+  "response": "Mumbai · night · week 15 · ₹478.00"
+ },
+ {
+  "id": 189,
+  "topic": "Holdout 9",
+  "question": "For Bengaluru in W15, count night orders in the treatment arm that were neither discounted nor refunded.",
+  "expected": 482.0,
+  "check": null,
+  "status": "correct",
+  "response": "482"
+ },
+ {
+  "id": 190,
+  "topic": "Holdout 10",
+  "question": "For W10 in Gurugram what fraction of day orders by the control group arrived on time?",
+  "expected": 66.584158,
+  "check": [
+   1076,
+   1616
+  ],
+  "status": "correct",
+  "response": "66.58% (1,076 / 1,616)"
+ },
+ {
+  "id": 191,
+  "topic": "Holdout 11",
+  "question": "During week 10 in Mumbai count night buyers in the treatment arm.",
+  "expected": 535.0,
+  "check": null,
+  "status": "correct",
+  "response": "535"
+ },
+ {
+  "id": 192,
+  "topic": "Holdout 12",
+  "question": "For Gurugram in W16 what was the night order count per active buyer in the treatment arm?",
+  "expected": 1.220077,
+  "check": null,
+  "status": "correct",
+  "response": "1.22"
+ },
+ {
+  "id": 193,
+  "topic": "Holdout 13",
+  "question": "For W13 in Bengaluru report the night conversion rate for the treatment group.",
+  "expected": 7.388008,
+  "check": null,
+  "status": "correct",
+  "response": "7.39% (536 / 7,255)"
+ },
+ {
+  "id": 194,
+  "topic": "Holdout 14",
+  "question": "For Bengaluru in W12 how many day orders in the treatment group took longer than 15 minutes?",
+  "expected": 104.0,
+  "check": null,
+  "status": "correct",
+  "response": "104"
+ },
+ {
+  "id": 195,
+  "topic": "Holdout 15",
+  "question": "For Gurugram in W12 what was the night repeat rate for the control arm?",
+  "expected": 16.104869,
+  "check": null,
+  "status": "correct",
+  "response": "16.10% (43 / 267)"
+ },
+ {
+  "id": 196,
+  "topic": "Holdout 16",
+  "question": "For W11 in Bengaluru what was the day refund rate for the control arm?",
+  "expected": 1.668953,
+  "check": null,
+  "status": "correct",
+  "response": "1.67%"
+ },
+ {
+  "id": 197,
+  "topic": "Holdout 17",
+  "question": "In Gurugram during week 14 report day net revenue for the treatment arm.",
+  "expected": 225246.237,
+  "check": null,
+  "status": "correct",
+  "response": "₹2,25,246.24"
+ },
+ {
+  "id": 198,
+  "topic": "Holdout 18",
+  "question": "For W12 in Bengaluru count treatment orders at night that were either late or refunded.",
+  "expected": 159.0,
+  "check": null,
+  "status": "correct",
+  "response": "159"
+ },
+ {
+  "id": 199,
+  "topic": "Holdout 19",
+  "question": "During week 10 in Bengaluru what percent of day purchases in the control arm received no refund?",
+  "expected": 97.314535,
+  "check": [
+   2899,
+   2979
+  ],
+  "status": "correct",
+  "response": "97.31% (2,899 / 2,979)"
+ },
+ {
+  "id": 200,
+  "topic": "Holdout 20",
+  "question": "During week 9 in Hyderabad, show night net GMV in the control arm.",
+  "expected": 136809.73,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,36,809.73"
+ }
+]

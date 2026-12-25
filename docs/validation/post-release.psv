@@ -1,0 +1,400 @@
+# Holdout 1
+For Mumbai in W13, report the night average basket value for the control group.|mu n ctrl w13|avg(g)
+# Holdout 2
+For Mumbai in W13 give P99 order value for control users at day.|mu d ctrl w13|p99
+# Holdout 3
+In Hyderabad during week 16 what was the median delivery time for control users at night?|hy n ctrl w16|median(t)
+# Holdout 4
+During week 9 in Mumbai, what was the number of day orders per assigned user in the treatment arm?|mu d free w9|perassigned
+# Holdout 5
+During week 16 in Bengaluru what percentage of day orders in the treatment arm cost above ₹549?|be d free w16|%gt549
+# Holdout 6
+For W9 in Mumbai how many night orders were made by people in the control group?|mu n ctrl w9|orders
+# Holdout 7
+During week 14 in Gurugram count the night purchases made by the treatment group worth above ₹548.|gu n free w14 gt548|orders
+# Holdout 8
+Compare Hyderabad night AOV in week 16 with Bengaluru night AOV in week 11.|hy n w16|pair:be n w11:avg(g)
+# Holdout 9
+For Gurugram in W13, count night orders in the treatment arm that were neither discounted nor refunded.|gu n free w13 !r !disc|orders
+# Holdout 10
+During week 16 in Mumbai what fraction of day orders by the control group arrived on time?|mu d ctrl w16|%timely
+# Holdout 11
+During week 13 in Bengaluru count night buyers in the control arm.|be n ctrl w13|buyers
+# Holdout 12
+In Gurugram during week 12 what was the day order count per active buyer in the treatment arm?|gu d free w12|frequency
+# Holdout 13
+For Bengaluru in W14 report the day conversion rate for the control group.|be d ctrl w14|conversion
+# Holdout 14
+For W14 in Bengaluru how many day orders in the treatment group took longer than 15 minutes?|be d free w14 gt15|orders
+# Holdout 15
+For Bengaluru in W14 what was the day repeat rate for the control arm?|be d ctrl w14|repeatpct
+# Holdout 16
+In Bengaluru during week 9 what was the day refund rate for the treatment arm?|be d free w9|100*sum(r)/sum(g)
+# Holdout 17
+For Hyderabad in W15 report night net revenue for the treatment arm.|hy n free w15|sum(rev)
+# Holdout 18
+For Bengaluru in W13 count treatment orders at day that were either late or refunded.|be d free w13 union|orders
+# Holdout 19
+For W9 in Hyderabad what percent of day purchases in the control arm received no refund?|hy d ctrl w9|%!r
+# Holdout 20
+For W10 in Mumbai, show night net GMV in the treatment arm.|mu n free w10|sum(g-r)
+# Holdout 1
+For Gurugram in W11, report the night AOV for the control group.|gu n ctrl w11|avg(g)
+# Holdout 2
+For Hyderabad in W11 give P90 order value for control users at day.|hy d ctrl w11|p90
+# Holdout 3
+In Bengaluru during week 11 what was the median delivery time for control users at night?|be n ctrl w11|median(t)
+# Holdout 4
+During week 14 in Bengaluru, what was the number of night orders per assigned user in the treatment arm?|be n free w14|perassigned
+# Holdout 5
+For W14 in Bengaluru what percentage of night orders in the control arm cost below ₹659?|be n ctrl w14|%lt659
+# Holdout 6
+For Gurugram in W11 how many night orders were made by people in the treatment group?|gu n free w11|orders
+# Holdout 7
+In Hyderabad during week 10 count the day purchases made by the control group worth above ₹359.|hy d ctrl w10 gt359|orders
+# Holdout 8
+Compare Bengaluru day AOV in week 13 with Hyderabad day AOV in week 10.|be d w13|pair:hy d w10:avg(g)
+# Holdout 9
+In Mumbai during week 11, count night orders in the control arm that were neither discounted nor refunded.|mu n ctrl w11 !r !disc|orders
+# Holdout 10
+For W16 in Bengaluru what fraction of day orders by the control group arrived on time?|be d ctrl w16|%timely
+# Holdout 11
+During week 15 in Hyderabad count day buyers in the control arm.|hy d ctrl w15|buyers
+# Holdout 12
+For W16 in Hyderabad what was the day order count per active buyer in the control arm?|hy d ctrl w16|frequency
+# Holdout 13
+During week 16 in Mumbai report the night conversion rate for the treatment group.|mu n free w16|conversion
+# Holdout 14
+For W11 in Gurugram how many day orders in the treatment group took longer than 15 minutes?|gu d free w11 gt15|orders
+# Holdout 15
+During week 15 in Mumbai what was the day repeat rate for the treatment arm?|mu d free w15|repeatpct
+# Holdout 16
+During week 10 in Bengaluru what was the night refund rate for the control arm?|be n ctrl w10|100*sum(r)/sum(g)
+# Holdout 17
+During week 16 in Bengaluru report night net revenue for the control arm.|be n ctrl w16|sum(rev)
+# Holdout 18
+During week 15 in Hyderabad count control orders at day that were either late or refunded.|hy d ctrl w15 union|orders
+# Holdout 19
+In Gurugram during week 13 what percent of night purchases in the control arm received no refund?|gu n ctrl w13|%!r
+# Holdout 20
+For W10 in Mumbai, show day net GMV in the control arm.|mu d ctrl w10|sum(g-r)
+# Holdout 1
+For Mumbai in W13, report the day mean transaction size for the control group.|mu d ctrl w13|avg(g)
+# Holdout 2
+For Bengaluru in W9 give P90 order value for treatment users at day.|be d free w9|p90
+# Holdout 3
+For Gurugram in W10 what was the median delivery time for treatment users at day?|gu d free w10|median(t)
+# Holdout 4
+For W15 in Mumbai, what was the number of night orders per assigned user in the control arm?|mu n ctrl w15|perassigned
+# Holdout 5
+In Bengaluru during week 11 what percentage of day orders in the treatment arm cost at least ₹403?|be d free w11|%ge403
+# Holdout 6
+In Bengaluru during week 16 how many night orders were made by people in the treatment group?|be n free w16|orders
+# Holdout 7
+In Gurugram during week 12 count the night purchases made by the treatment group worth at least ₹572.|gu n free w12 ge572|orders
+# Holdout 8
+Compare Bengaluru day average basket value in week 11 with Gurugram day average basket value in week 14.|be d w11|pair:gu d w14:avg(g)
+# Holdout 9
+For W10 in Mumbai, count night orders in the control arm that were neither discounted nor refunded.|mu n ctrl w10 !r !disc|orders
+# Holdout 10
+In Bengaluru during week 11 what fraction of day orders by the treatment group arrived on time?|be d free w11|%timely
+# Holdout 11
+For Hyderabad in W10 count day buyers in the treatment arm.|hy d free w10|buyers
+# Holdout 12
+In Hyderabad during week 11 what was the night order count per active buyer in the control arm?|hy n ctrl w11|frequency
+# Holdout 13
+For W12 in Mumbai report the night conversion rate for the treatment group.|mu n free w12|conversion
+# Holdout 14
+In Mumbai during week 9 how many night orders in the control group took longer than 15 minutes?|mu n ctrl w9 gt15|orders
+# Holdout 15
+In Gurugram during week 14 what was the day repeat rate for the treatment arm?|gu d free w14|repeatpct
+# Holdout 16
+For Mumbai in W15 what was the night refund rate for the treatment arm?|mu n free w15|100*sum(r)/sum(g)
+# Holdout 17
+During week 11 in Gurugram report night net revenue for the treatment arm.|gu n free w11|sum(rev)
+# Holdout 18
+During week 10 in Hyderabad count control orders at day that were either late or refunded.|hy d ctrl w10 union|orders
+# Holdout 19
+In Mumbai during week 16 what percent of night purchases in the control arm received no refund?|mu n ctrl w16|%!r
+# Holdout 20
+For Bengaluru in W9, show night net GMV in the control arm.|be n ctrl w9|sum(g-r)
+# Holdout 1
+During week 12 in Hyderabad, report the day average basket value for the control group.|hy d ctrl w12|avg(g)
+# Holdout 2
+For W9 in Hyderabad give P25 order value for treatment users at day.|hy d free w9|p25
+# Holdout 3
+For Hyderabad in W15 what was the median delivery time for treatment users at night?|hy n free w15|median(t)
+# Holdout 4
+During week 16 in Mumbai, what was the number of day orders per assigned user in the control arm?|mu d ctrl w16|perassigned
+# Holdout 5
+For W10 in Bengaluru what percentage of day orders in the treatment arm cost at most ₹290?|be d free w10|%le290
+# Holdout 6
+In Mumbai during week 13 how many night orders were made by people in the treatment group?|mu n free w13|orders
+# Holdout 7
+In Bengaluru during week 10 count the day purchases made by the control group worth above ₹566.|be d ctrl w10 gt566|orders
+# Holdout 8
+Compare Mumbai day AOV in week 11 with Hyderabad day AOV in week 14.|mu d w11|pair:hy d w14:avg(g)
+# Holdout 9
+During week 12 in Hyderabad, count night orders in the control arm that were neither discounted nor refunded.|hy n ctrl w12 !r !disc|orders
+# Holdout 10
+For Hyderabad in W12 what fraction of day orders by the treatment group arrived on time?|hy d free w12|%timely
+# Holdout 11
+For Gurugram in W10 count night buyers in the control arm.|gu n ctrl w10|buyers
+# Holdout 12
+During week 10 in Gurugram what was the day order count per active buyer in the treatment arm?|gu d free w10|frequency
+# Holdout 13
+For W9 in Bengaluru report the night conversion rate for the treatment group.|be n free w9|conversion
+# Holdout 14
+For Mumbai in W11 how many night orders in the treatment group took longer than 15 minutes?|mu n free w11 gt15|orders
+# Holdout 15
+During week 10 in Mumbai what was the day repeat rate for the control arm?|mu d ctrl w10|repeatpct
+# Holdout 16
+For W10 in Bengaluru what was the day refund rate for the treatment arm?|be d free w10|100*sum(r)/sum(g)
+# Holdout 17
+For W11 in Mumbai report day net revenue for the control arm.|mu d ctrl w11|sum(rev)
+# Holdout 18
+During week 10 in Gurugram count treatment orders at night that were either late or refunded.|gu n free w10 union|orders
+# Holdout 19
+For Mumbai in W16 what percent of night purchases in the control arm received no refund?|mu n ctrl w16|%!r
+# Holdout 20
+For W15 in Mumbai, show night net GMV in the control arm.|mu n ctrl w15|sum(g-r)
+# Holdout 1
+In Hyderabad during week 15, report the day mean transaction size for the treatment group.|hy d free w15|avg(g)
+# Holdout 2
+In Bengaluru during week 12 give P25 order value for treatment users at night.|be n free w12|p25
+# Holdout 3
+During week 13 in Bengaluru what was the median delivery time for control users at day?|be d ctrl w13|median(t)
+# Holdout 4
+In Bengaluru during week 9, what was the number of day orders per assigned user in the control arm?|be d ctrl w9|perassigned
+# Holdout 5
+During week 12 in Mumbai what percentage of night orders in the control arm cost below ₹596?|mu n ctrl w12|%lt596
+# Holdout 6
+During week 16 in Mumbai how many day orders were made by people in the control group?|mu d ctrl w16|orders
+# Holdout 7
+For Gurugram in W11 count the night purchases made by the treatment group worth at most ₹402.|gu n free w11 le402|orders
+# Holdout 8
+Compare Mumbai day average ticket in week 10 with Hyderabad day average ticket in week 14.|mu d w10|pair:hy d w14:avg(g)
+# Holdout 9
+For W11 in Hyderabad, count night orders in the treatment arm that were neither discounted nor refunded.|hy n free w11 !r !disc|orders
+# Holdout 10
+For Hyderabad in W15 what fraction of day orders by the control group arrived on time?|hy d ctrl w15|%timely
+# Holdout 11
+For W16 in Bengaluru count day buyers in the control arm.|be d ctrl w16|buyers
+# Holdout 12
+In Bengaluru during week 15 what was the day order count per active buyer in the control arm?|be d ctrl w15|frequency
+# Holdout 13
+During week 12 in Mumbai report the day conversion rate for the treatment group.|mu d free w12|conversion
+# Holdout 14
+During week 16 in Mumbai how many night orders in the control group took longer than 15 minutes?|mu n ctrl w16 gt15|orders
+# Holdout 15
+During week 12 in Gurugram what was the night repeat rate for the control arm?|gu n ctrl w12|repeatpct
+# Holdout 16
+In Hyderabad during week 12 what was the day refund rate for the control arm?|hy d ctrl w12|100*sum(r)/sum(g)
+# Holdout 17
+For W12 in Bengaluru report day net revenue for the treatment arm.|be d free w12|sum(rev)
+# Holdout 18
+During week 13 in Bengaluru count control orders at night that were either late or refunded.|be n ctrl w13 union|orders
+# Holdout 19
+For W10 in Mumbai what percent of night purchases in the control arm received no refund?|mu n ctrl w10|%!r
+# Holdout 20
+During week 9 in Hyderabad, show day net GMV in the control arm.|hy d ctrl w9|sum(g-r)
+# Holdout 1
+During week 12 in Bengaluru, report the day average basket value for the treatment group.|be d free w12|avg(g)
+# Holdout 2
+For W16 in Bengaluru give P95 order value for treatment users at day.|be d free w16|p95
+# Holdout 3
+During week 12 in Mumbai what was the median delivery time for treatment users at day?|mu d free w12|median(t)
+# Holdout 4
+In Gurugram during week 16, what was the number of day orders per assigned user in the treatment arm?|gu d free w16|perassigned
+# Holdout 5
+For W14 in Gurugram what percentage of night orders in the treatment arm cost above ₹211?|gu n free w14|%gt211
+# Holdout 6
+In Mumbai during week 9 how many day orders were made by people in the treatment group?|mu d free w9|orders
+# Holdout 7
+During week 14 in Mumbai count the night purchases made by the control group worth at most ₹723.|mu n ctrl w14 le723|orders
+# Holdout 8
+Compare Bengaluru day mean transaction size in week 13 with Hyderabad day mean transaction size in week 14.|be d w13|pair:hy d w14:avg(g)
+# Holdout 9
+In Bengaluru during week 15, count night orders in the control arm that were neither discounted nor refunded.|be n ctrl w15 !r !disc|orders
+# Holdout 10
+For W15 in Gurugram what fraction of night orders by the treatment group arrived on time?|gu n free w15|%timely
+# Holdout 11
+In Gurugram during week 16 count day buyers in the control arm.|gu d ctrl w16|buyers
+# Holdout 12
+For W10 in Bengaluru what was the day order count per active buyer in the treatment arm?|be d free w10|frequency
+# Holdout 13
+In Mumbai during week 13 report the night conversion rate for the control group.|mu n ctrl w13|conversion
+# Holdout 14
+During week 15 in Mumbai how many night orders in the control group took longer than 15 minutes?|mu n ctrl w15 gt15|orders
+# Holdout 15
+In Bengaluru during week 16 what was the day repeat rate for the control arm?|be d ctrl w16|repeatpct
+# Holdout 16
+For W12 in Mumbai what was the day refund rate for the control arm?|mu d ctrl w12|100*sum(r)/sum(g)
+# Holdout 17
+For Bengaluru in W13 report night net revenue for the control arm.|be n ctrl w13|sum(rev)
+# Holdout 18
+For Bengaluru in W11 count treatment orders at night that were either late or refunded.|be n free w11 union|orders
+# Holdout 19
+During week 9 in Hyderabad what percent of night purchases in the control arm received no refund?|hy n ctrl w9|%!r
+# Holdout 20
+In Hyderabad during week 12, show night net GMV in the treatment arm.|hy n free w12|sum(g-r)
+# Holdout 1
+In Bengaluru during week 10, report the night mean transaction size for the control group.|be n ctrl w10|avg(g)
+# Holdout 2
+In Gurugram during week 10 give P25 order value for treatment users at night.|gu n free w10|p25
+# Holdout 3
+In Bengaluru during week 12 what was the median delivery time for control users at day?|be d ctrl w12|median(t)
+# Holdout 4
+For W10 in Mumbai, what was the number of night orders per assigned user in the treatment arm?|mu n free w10|perassigned
+# Holdout 5
+For Mumbai in W13 what percentage of night orders in the treatment arm cost at most ₹644?|mu n free w13|%le644
+# Holdout 6
+For Hyderabad in W16 how many day orders were made by people in the control group?|hy d ctrl w16|orders
+# Holdout 7
+During week 15 in Gurugram count the day purchases made by the control group worth at most ₹354.|gu d ctrl w15 le354|orders
+# Holdout 8
+Compare Gurugram day average basket value in week 16 with Bengaluru day average basket value in week 11.|gu d w16|pair:be d w11:avg(g)
+# Holdout 9
+In Gurugram during week 14, count day orders in the control arm that were neither discounted nor refunded.|gu d ctrl w14 !r !disc|orders
+# Holdout 10
+In Hyderabad during week 15 what fraction of night orders by the treatment group arrived on time?|hy n free w15|%timely
+# Holdout 11
+During week 11 in Mumbai count night buyers in the control arm.|mu n ctrl w11|buyers
+# Holdout 12
+During week 16 in Bengaluru what was the day order count per active buyer in the treatment arm?|be d free w16|frequency
+# Holdout 13
+For Hyderabad in W16 report the day conversion rate for the control group.|hy d ctrl w16|conversion
+# Holdout 14
+In Bengaluru during week 9 how many night orders in the treatment group took longer than 15 minutes?|be n free w9 gt15|orders
+# Holdout 15
+In Mumbai during week 12 what was the night repeat rate for the control arm?|mu n ctrl w12|repeatpct
+# Holdout 16
+For W14 in Gurugram what was the night refund rate for the control arm?|gu n ctrl w14|100*sum(r)/sum(g)
+# Holdout 17
+In Hyderabad during week 13 report night net revenue for the control arm.|hy n ctrl w13|sum(rev)
+# Holdout 18
+In Hyderabad during week 11 count control orders at night that were either late or refunded.|hy n ctrl w11 union|orders
+# Holdout 19
+In Bengaluru during week 10 what percent of night purchases in the control arm received no refund?|be n ctrl w10|%!r
+# Holdout 20
+For Gurugram in W14, show night net GMV in the control arm.|gu n ctrl w14|sum(g-r)
+# Holdout 1
+During week 11 in Bengaluru, report the night mean transaction size for the control group.|be n ctrl w11|avg(g)
+# Holdout 2
+For W12 in Bengaluru give P99 order value for treatment users at day.|be d free w12|p99
+# Holdout 3
+For W16 in Hyderabad what was the median delivery time for control users at day?|hy d ctrl w16|median(t)
+# Holdout 4
+In Gurugram during week 14, what was the number of night orders per assigned user in the control arm?|gu n ctrl w14|perassigned
+# Holdout 5
+In Gurugram during week 15 what percentage of night orders in the treatment arm cost at most ₹717?|gu n free w15|%le717
+# Holdout 6
+During week 15 in Mumbai how many day orders were made by people in the treatment group?|mu d free w15|orders
+# Holdout 7
+In Hyderabad during week 14 count the day purchases made by the treatment group worth above ₹456.|hy d free w14 gt456|orders
+# Holdout 8
+Compare Gurugram day average ticket in week 11 with Hyderabad day average ticket in week 9.|gu d w11|pair:hy d w9:avg(g)
+# Holdout 9
+During week 13 in Gurugram, count day orders in the treatment arm that were neither discounted nor refunded.|gu d free w13 !r !disc|orders
+# Holdout 10
+For W14 in Mumbai what fraction of night orders by the control group arrived on time?|mu n ctrl w14|%timely
+# Holdout 11
+For W15 in Hyderabad count day buyers in the treatment arm.|hy d free w15|buyers
+# Holdout 12
+During week 13 in Mumbai what was the day order count per active buyer in the control arm?|mu d ctrl w13|frequency
+# Holdout 13
+For W12 in Gurugram report the day conversion rate for the control group.|gu d ctrl w12|conversion
+# Holdout 14
+For W11 in Gurugram how many night orders in the control group took longer than 15 minutes?|gu n ctrl w11 gt15|orders
+# Holdout 15
+For W16 in Hyderabad what was the night repeat rate for the control arm?|hy n ctrl w16|repeatpct
+# Holdout 16
+For Hyderabad in W11 what was the day refund rate for the control arm?|hy d ctrl w11|100*sum(r)/sum(g)
+# Holdout 17
+In Mumbai during week 16 report day net revenue for the treatment arm.|mu d free w16|sum(rev)
+# Holdout 18
+For W12 in Bengaluru count control orders at day that were either late or refunded.|be d ctrl w12 union|orders
+# Holdout 19
+In Hyderabad during week 11 what percent of day purchases in the treatment arm received no refund?|hy d free w11|%!r
+# Holdout 20
+During week 9 in Mumbai, show day net GMV in the control arm.|mu d ctrl w9|sum(g-r)
+# Holdout 1
+For W14 in Mumbai, report the night AOV for the treatment group.|mu n free w14|avg(g)
+# Holdout 2
+In Mumbai during week 12 give P25 order value for control users at night.|mu n ctrl w12|p25
+# Holdout 3
+In Mumbai during week 11 what was the median delivery time for treatment users at night?|mu n free w11|median(t)
+# Holdout 4
+In Bengaluru during week 14, what was the number of night orders per assigned user in the treatment arm?|be n free w14|perassigned
+# Holdout 5
+For Gurugram in W12 what percentage of night orders in the control arm cost at least ₹207?|gu n ctrl w12|%ge207
+# Holdout 6
+For Mumbai in W12 how many day orders were made by people in the treatment group?|mu d free w12|orders
+# Holdout 7
+During week 11 in Mumbai count the day purchases made by the treatment group worth at most ₹814.|mu d free w11 le814|orders
+# Holdout 8
+Compare Hyderabad night AOV in week 13 with Mumbai night AOV in week 9.|hy n w13|pair:mu n w9:avg(g)
+# Holdout 9
+For Mumbai in W12, count night orders in the control arm that were neither discounted nor refunded.|mu n ctrl w12 !r !disc|orders
+# Holdout 10
+In Mumbai during week 9 what fraction of day orders by the treatment group arrived on time?|mu d free w9|%timely
+# Holdout 11
+For Mumbai in W13 count day buyers in the control arm.|mu d ctrl w13|buyers
+# Holdout 12
+In Gurugram during week 15 what was the night order count per active buyer in the treatment arm?|gu n free w15|frequency
+# Holdout 13
+For Gurugram in W14 report the night conversion rate for the treatment group.|gu n free w14|conversion
+# Holdout 14
+In Bengaluru during week 11 how many day orders in the control group took longer than 15 minutes?|be d ctrl w11 gt15|orders
+# Holdout 15
+For Gurugram in W14 what was the night repeat rate for the treatment arm?|gu n free w14|repeatpct
+# Holdout 16
+For W9 in Hyderabad what was the night refund rate for the control arm?|hy n ctrl w9|100*sum(r)/sum(g)
+# Holdout 17
+In Hyderabad during week 14 report night net revenue for the control arm.|hy n ctrl w14|sum(rev)
+# Holdout 18
+In Gurugram during week 15 count control orders at day that were either late or refunded.|gu d ctrl w15 union|orders
+# Holdout 19
+During week 16 in Mumbai what percent of day purchases in the treatment arm received no refund?|mu d free w16|%!r
+# Holdout 20
+For W10 in Gurugram, show day net GMV in the treatment arm.|gu d free w10|sum(g-r)
+# Holdout 1
+In Mumbai during week 14, report the day mean transaction size for the control group.|mu d ctrl w14|avg(g)
+# Holdout 2
+For Hyderabad in W11 give P10 order value for treatment users at night.|hy n free w11|p10
+# Holdout 3
+For Mumbai in W9 what was the median delivery time for treatment users at night?|mu n free w9|median(t)
+# Holdout 4
+For W13 in Bengaluru, what was the number of night orders per assigned user in the treatment arm?|be n free w13|perassigned
+# Holdout 5
+During week 14 in Hyderabad what percentage of night orders in the treatment arm cost below ₹379?|hy n free w14|%lt379
+# Holdout 6
+For Hyderabad in W13 how many day orders were made by people in the treatment group?|hy d free w13|orders
+# Holdout 7
+During week 9 in Gurugram count the day purchases made by the control group worth at most ₹449.|gu d ctrl w9 le449|orders
+# Holdout 8
+Compare Mumbai night mean transaction size in week 15 with Gurugram night mean transaction size in week 11.|mu n w15|pair:gu n w11:avg(g)
+# Holdout 9
+For Bengaluru in W15, count night orders in the treatment arm that were neither discounted nor refunded.|be n free w15 !r !disc|orders
+# Holdout 10
+For W10 in Gurugram what fraction of day orders by the control group arrived on time?|gu d ctrl w10|%timely
+# Holdout 11
+During week 10 in Mumbai count night buyers in the treatment arm.|mu n free w10|buyers
+# Holdout 12
+For Gurugram in W16 what was the night order count per active buyer in the treatment arm?|gu n free w16|frequency
+# Holdout 13
+For W13 in Bengaluru report the night conversion rate for the treatment group.|be n free w13|conversion
+# Holdout 14
+For Bengaluru in W12 how many day orders in the treatment group took longer than 15 minutes?|be d free w12 gt15|orders
+# Holdout 15
+For Gurugram in W12 what was the night repeat rate for the control arm?|gu n ctrl w12|repeatpct
+# Holdout 16
+For W11 in Bengaluru what was the day refund rate for the control arm?|be d ctrl w11|100*sum(r)/sum(g)
+# Holdout 17
+In Gurugram during week 14 report day net revenue for the treatment arm.|gu d free w14|sum(rev)
+# Holdout 18
+For W12 in Bengaluru count treatment orders at night that were either late or refunded.|be n free w12 union|orders
+# Holdout 19
+During week 10 in Bengaluru what percent of day purchases in the control arm received no refund?|be d ctrl w10|%!r
+# Holdout 20
+During week 9 in Hyderabad, show night net GMV in the control arm.|hy n ctrl w9|sum(g-r)
