@@ -1,0 +1,14 @@
+{
+  "Of the night orders placed in Gurugram in week 13, how many missed the promise?": 129,
+  "What was the daytime AOV for the Mumbai control arm during week 12?": 575.16,
+  "How many Bengaluru night deliveries took strictly longer than 10 minutes but no more than 15 minutes in week 16?": 637,
+  "Among nights in week 10, what fraction of refunded orders came from Hyderabad?": 12.09,
+  "How many unique customers ordered at night in both week 9 and week 16?": 1015,
+  "Did night orders in Mumbai outnumber those in Hyderabad in week 15, and by how many?": 485,
+  "What percentage of Gurugram night orders in week 11 were neither late nor refunded?": 76.68,
+  "For week 14 in Bengaluru, give me daytime GMV after subtracting refunds.": 3435918.47,
+  "Count night deliveries in week 12 outside Mumbai that had a discount.": 466,
+  "Which city had the lowest night on-time percentage in week 10?": 78.17,
+  "How many night orders in Hyderabad cost more than ₹600 in week 13?": 147,
+  "How many night orders in week 15 in Mumbai had zero delivery fee?": 580
+}

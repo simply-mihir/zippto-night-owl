@@ -326,6 +326,14 @@ The table assumes everyone pays Rs 25 and all displaced orders transfer. The nex
 
 {table(fc["transfer"].groupby("transfer_pct",as_index=False)[["orders","lost","margin"]].sum(), {"transfer_pct":"Displaced orders retained (%)","orders":"Orders served","lost":"Lost orders","margin":"Network margin (Rs)"})}
 
+### Forecast accuracy by planning horizon
+
+At each weekly cutoff, select the model with the smallest mean absolute error on completed seven-night targets inside the training period. With fewer than two targets, repeat the last week. Freeze that choice and forecast each available horizon. Compare against an unchanged equal blend. No future target is used to choose its own model. This tests a weekly selection rule at longer horizons. The dataset is too short to tune on separate four-week windows.
+
+{table(fc["horizons"], {"horizon":"Nights ahead","windows":"Windows","covered":"Inside 80% range","interval_score":"Interval score","selected_mae":"Selected MAE","blend_mae":"Fixed blend MAE"})}
+
+MAE is in network orders per window. The 80% ranges come from 2,000 new simulated fee-model paths per cutoff, summed along each path before taking quantiles. Lower interval scores reward narrow ranges and penalize missed targets. Simulations use a separate seed from the primary holdout. Windows longer than a week overlap. Neither these few windows nor the historical choice of model family supports a calibration guarantee. [Inspect all outer forecasts](tables/forecast_nested.csv).
+
 ### Backtest
 
 A separate benchmark fits seven weekday levels and one linear time slope per city using only earlier nights. Negative counts are clipped to zero. Its unchanged-policy projection is **{fc["check"]["trend_orders"]:,} orders**. Extrapolation can amplify a short-lived launch trend. Keep this as a sensitivity check and compare the models on fresh, disjoint targets before switching.

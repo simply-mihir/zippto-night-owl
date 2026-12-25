@@ -374,6 +374,10 @@ def forecast_view():
                "Compare errors below before using a short trend for staffing.")
     st.caption(f"Choosing a model from past errors missed by {check['selection_mae']:.1f} orders per week. "
                f"The fixed blend missed by {check['weekly_mae']:.1f}. Compare future four-week totals before changing the staffing rule.")
+    with st.expander("Forecast errors by planning horizon"):
+        st.dataframe(saved("forecast_horizons").round(2), hide_index=True)
+        st.caption("Network orders. Selection uses completed earlier weeks only. Intervals belong to the fee model. Longer windows overlap. Lower scores are better.")
+        st.dataframe(saved("forecast_nested").round(2),hide_index=True)
     with st.expander("Weekly network demand and forecast validation"):
         st.dataframe(pd.DataFrame(list(check["weekly_errors"].items()), columns=["Benchmark","Weekly MAE (orders)"]).sort_values("Weekly MAE (orders)").round(1),hide_index=True)
         windows = saved("forecast_rolling").copy()

@@ -1,0 +1,210 @@
+# Combinations 1
+Count the day deliveries recorded in Bengaluru for the treatment arm in W12.|d be free w12
+Count the night deliveries recorded in Gurugram for the treatment arm in W12.|n gu free w12
+Count the day deliveries recorded in Mumbai for the treatment arm in W14.|d mu free w14
+Count the night deliveries recorded in Hyderabad for the treatment arm in W9.|n hy free w9
+For week 14, what was Bengaluru's day GMV after deducting refunds?|d be w14|sum(g-r)
+For week 12, what was Gurugram's night GMV after deducting refunds?|n gu w12|sum(g-r)
+For week 10, what was Mumbai's night GMV after deducting refunds?|n mu w10|sum(g-r)
+For week 10, what was Hyderabad's night GMV after deducting refunds?|n hy w10|sum(g-r)
+Show me the average transaction amount at night in Bengaluru across weeks 11 through 13.|n be w11:13|avg(g)
+Show me the average transaction amount during the day in Gurugram across weeks 14 through 15.|d gu w14:15|avg(g)
+Show me the average transaction amount during the day in Mumbai across weeks 13 through 16.|d mu w13:16|avg(g)
+Show me the average transaction amount during the day in Hyderabad across weeks 11 through 16.|d hy w11:16|avg(g)
+What fraction of day purchases made in Bengaluru in W13 missed their delivery deadline?|d be w13|%late
+What fraction of night purchases made in Gurugram in W13 missed their delivery deadline?|n gu w13|%late
+What fraction of day purchases made in Mumbai in W14 missed their delivery deadline?|d mu w14|%late
+What fraction of day purchases made in Hyderabad in W11 missed their delivery deadline?|d hy w11|%late
+Which city had the fewest early day deliveries in week 11 for the treatment group?|d free w11|low:countif(early)
+Which city had the fewest early night deliveries in week 12 for the control group?|n ctrl w12|low:countif(early)
+Which city had the fewest early day deliveries in week 16 for the treatment group?|d free w16|low:countif(early)
+Which city had the fewest early day deliveries in week 9 for the control group?|d ctrl w9|low:countif(early)
+# Combinations 2
+For Bengaluru, what was the difference in night order count between weeks 11 and 10?|n be|w11-w10:count(*)
+For Gurugram, what was the difference in night order count between weeks 14 and 12?|n gu|w14-w12:count(*)
+For Mumbai, what was the difference in day order count between weeks 12 and 9?|d mu|w12-w9:count(*)
+For Hyderabad, what was the difference in night order count between weeks 11 and 10?|n hy|w11-w10:count(*)
+During week 14, how many night transactions in Bengaluru were priced above ₹900?|n be w14 gt900
+During week 12, how many day transactions in Gurugram were priced above ₹600?|d gu w12 gt600
+During week 14, how many night transactions in Mumbai were priced above ₹250?|n mu w14 gt250
+During week 9, how many night transactions in Hyderabad were priced above ₹450?|n hy w9 gt450
+In Bengaluru, count orders with a full refund or a partial refund during week 10 at night.|n be w10 r
+In Gurugram, count orders with a full refund or a partial refund during week 11 during the day.|d gu w11 r
+In Mumbai, count orders with a full refund or a partial refund during week 13 at night.|n mu w13 r
+In Hyderabad, count orders with a full refund or a partial refund during week 14 during the day.|d hy w14 r
+Of all day deliveries with a markdown in week 12, what share came from Bengaluru?|d w12 disc|%be
+Of all day deliveries with a markdown in week 12, what share came from Gurugram?|d w12 disc|%gu
+Of all night deliveries with a markdown in week 13, what share came from Mumbai?|n w13 disc|%mu
+Of all day deliveries with a markdown in week 13, what share came from Hyderabad?|d w13 disc|%hy
+For the treatment group in Bengaluru, how many day orders were there from week 13 through week 15?|d free be w13:15
+For the treatment group in Gurugram, how many night orders were there from week 13 through week 15?|n free gu w13:15
+For the treatment group in Mumbai, how many night orders were there from week 14 through week 15?|n free mu w14:15
+For the control group in Hyderabad, how many night orders were there from week 11 through week 13?|n ctrl hy w11:13
+# Combinations 3
+What was the total day contribution margin in Bengaluru during W10?|d be w10|sum(cm)
+What was the total day contribution margin in Gurugram during W11?|d gu w11|sum(cm)
+What was the total night contribution margin in Mumbai during W14?|n mu w14|total
+What was the total day contribution margin in Hyderabad during W13?|d hy w13|sum(cm)
+Compare the difference in night AOV for Bengaluru versus Mumbai in week 15.|n w15|be-mu:avg(g)
+Compare the difference in day AOV for Gurugram versus Mumbai in week 15.|d w15|gu-mu:avg(g)
+Compare the difference in night AOV for Mumbai versus Gurugram in week 14.|n w14|mu-gu:avg(g)
+Compare the difference in night AOV for Hyderabad versus Gurugram in week 15.|n w15|hy-gu:avg(g)
+How many buyers in Bengaluru bought during the day in both weeks 10 and 14 in the control arm?|d be ctrl|both10:14
+How many buyers in Gurugram bought at night in both weeks 10 and 14 in the control arm?|n gu ctrl|both10:14
+How many buyers in Mumbai bought during the day in both weeks 12 and 15 in the control arm?|d mu ctrl|both12:15
+How many buyers in Hyderabad bought during the day in both weeks 13 and 14 in the control arm?|d hy ctrl|both13:14
+Count day orders across week 9 in Bengaluru where the delivery fee was zero.|d be w9 zero
+Count night orders across week 11 in Gurugram where the delivery fee was zero.|n gu w11 zero
+Count night orders across week 9 in Mumbai where the delivery fee was zero.|n mu w9 zero
+Count day orders across week 13 in Hyderabad where the delivery fee was zero.|d hy w13 zero
+For night transactions in Bengaluru during week 16, what share were on time and had no discount?|n be w16|%timely !disc
+For day transactions in Gurugram during week 16, what share were on time and had no discount?|d gu w16|%timely !disc
+For day transactions in Mumbai during week 16, what share were on time and had no discount?|d mu w16|%timely !disc
+For night transactions in Hyderabad during week 16, what share were on time and had no discount?|n hy w16|%timely !disc
+# Combinations 4
+What was the refund rate for the control group's night orders in Bengaluru over weeks 11 to 15?|n ctrl be w11:15|100*sum(r)/sum(g)
+What was the refund rate for the control group's day orders in Gurugram over weeks 13 to 14?|d ctrl gu w13:14|100*sum(r)/sum(g)
+What was the refund rate for the treatment group's night orders in Mumbai over weeks 10 to 15?|n free mu w10:15|100*sum(r)/sum(g)
+What was the refund rate for the treatment group's day orders in Hyderabad over weeks 9 to 16?|d free hy w9:16|100*sum(r)/sum(g)
+What was the gross order value in Bengaluru in week 10 during the day in the control group?|d ctrl be w10|sum(g)
+What was the gross order value in Gurugram in week 16 during the day in the control group?|d ctrl gu w16|sum(g)
+What was the gross order value in Mumbai in week 13 at night in the treatment group?|n free mu w13|sum(g)
+What was the gross order value in Hyderabad in week 14 during the day in the control group?|d ctrl hy w14|sum(g)
+How many deliveries took under 15 minutes at night during week 11 outside Bengaluru?|n !be w11 lt15
+How many deliveries took under 15 minutes at night during week 10 outside Gurugram?|n !gu w10 lt15
+How many deliveries took under 15 minutes during the day during week 13 outside Mumbai?|d !mu w13 lt15
+How many deliveries took under 15 minutes during the day during week 10 outside Hyderabad?|d !hy w10 lt15
+During night in Bengaluru in week 13, what was the repeat buyer rate?|n be w13|repeatpct
+During night in Gurugram in week 16, what was the repeat buyer rate?|n gu w16|repeatpct
+During night in Mumbai in week 15, what was the repeat buyer rate?|n mu w15|repeatpct
+During night in Hyderabad in week 15, what was the repeat buyer rate?|n hy w15|repeatpct
+What is the day margin per order for Bengaluru across weeks 14 through 16?|d be w14:16|avg(cm)
+What is the day margin per order for Gurugram across weeks 9 through 14?|d gu w9:14|avg(cm)
+What is the night margin per order for Mumbai across weeks 11 through 15?|n mu w11:15|unit
+What is the night margin per order for Hyderabad across weeks 9 through 11?|n hy w9:11|unit
+# Combinations 5
+How many day deliveries arrived early in Bengaluru for the control group in week 14?|d ctrl be w14 early
+How many day deliveries arrived early in Gurugram for the control group in week 16?|d ctrl gu w16 early
+How many day deliveries arrived early in Mumbai for the treatment group in week 16?|d free mu w16 early
+How many day deliveries arrived early in Hyderabad for the treatment group in week 14?|d free hy w14 early
+Find the sum of delivery fees across night orders in Bengaluru in W14.|n be w14|sum(fee)
+Find the sum of delivery fees across day orders in Gurugram in W13.|d gu w13|sum(fee)
+Find the sum of delivery fees across day orders in Mumbai in W13.|d mu w13|sum(fee)
+Find the sum of delivery fees across night orders in Hyderabad in W12.|n hy w12|sum(fee)
+How many night purchases came from the treatment group in week 11 outside Hyderabad?|n !hy free w11
+How many day purchases came from the treatment group in week 10 outside Bengaluru?|d !be free w10
+How many day purchases came from the control group in week 14 outside Gurugram?|d !gu ctrl w14
+How many night purchases came from the treatment group in week 14 outside Mumbai?|n !mu free w14
+In week 14 what percentage of all night orders were from the treatment arm in Bengaluru?|n w14|%free be
+In week 13 what percentage of all day orders were from the treatment arm in Gurugram?|d w13|%free gu
+In week 13 what percentage of all night orders were from the control arm in Mumbai?|n w13|%ctrl mu
+In week 14 what percentage of all day orders were from the treatment arm in Hyderabad?|d w14|%free hy
+Which city had the highest night repeat rate across weeks 12 to 13?|n w12:13|top:repeatpct
+Which city had the highest day repeat rate across weeks 10 to 11?|d w10:11|top:repeatpct
+Which city had the highest night repeat rate across weeks 10 to 15?|n w10:15|top:repeatpct
+Which city had the highest night repeat rate across weeks 14 to 15?|n w14:15|top:repeatpct
+# Combinations 6
+Among day orders in Bengaluru in week 12, what share were either late or refunded?|d be w12|%union
+Among night orders in Gurugram in week 9, what share were either late or refunded?|n gu w9|%union
+Among day orders in Mumbai in week 14, what share were either late or refunded?|d mu w14|%union
+Among day orders in Hyderabad in week 12, what share were either late or refunded?|d hy w12|%union
+How many night purchases in Mumbai during week 15 had GMV below ₹400?|n mu w15 lt400
+How many night purchases in Mumbai during week 14 had GMV below ₹400?|n mu w14 lt400
+How many day purchases in Bengaluru during week 16 had GMV below ₹800?|d be w16 lt800
+How many day purchases in Gurugram during week 16 had GMV below ₹850?|d gu w16 lt850
+Count day orders from Bengaluru in week 14 for which the delivery fee was ₹15.|d be w14 paid15
+Count night orders from Gurugram in week 11 for which the delivery fee was ₹25.|n gu w11 paid25
+Count day orders from Mumbai in week 13 for which the delivery fee was ₹15.|d mu w13 paid15
+Count night orders from Hyderabad in week 10 for which the delivery fee was ₹25.|n hy w10 paid25
+What is the total amount of discounts on night orders in Bengaluru across weeks 13 to 14?|n be w13:14|sum(disc)
+What is the total amount of discounts on day orders in Gurugram across weeks 11 to 16?|d gu w11:16|sum(disc)
+What is the total amount of discounts on night orders in Mumbai across weeks 13 to 14?|n mu w13:14|sum(disc)
+What is the total amount of discounts on day orders in Hyderabad across weeks 10 to 15?|d hy w10:15|sum(disc)
+Which city had the largest refund amount in week 9 at night?|n w9|top:sum(r)
+Which city had the largest refund amount in week 10 during the day?|d w10|top:sum(r)
+Which city had the largest refund amount in week 16 during the day?|d w16|top:sum(r)
+Which city had the largest refund amount in week 16 at night?|n w16|top:sum(r)
+# Combinations 7
+What portion of night deliveries in the treatment group in Bengaluru in week 12 were late?|n be free w12|%late
+What portion of night deliveries in the control group in Gurugram in week 12 were late?|n gu ctrl w12|%late
+What portion of night deliveries in the control group in Mumbai in week 15 were late?|n mu ctrl w15|%late
+What portion of night deliveries in the control group in Hyderabad in week 14 were late?|n hy ctrl w14|%late
+How many night orders did Bengaluru have with no markdown and no refund in W12?|n be !disc !r w12
+How many day orders did Gurugram have with no markdown and no refund in W14?|d gu !disc !r w14
+How many night orders did Mumbai have with no markdown and no refund in W14?|n mu !disc !r w14
+How many night orders did Hyderabad have with no markdown and no refund in W12?|n hy !disc !r w12
+How many distinct people ordered in Bengaluru during the day for the treatment group in week 16?|d free be w16|buyers
+How many distinct people ordered in Gurugram at night for the control group in week 13?|n ctrl gu w13|buyers
+How many distinct people ordered in Mumbai at night for the control group in week 11?|n ctrl mu w11|buyers
+How many distinct people ordered in Hyderabad during the day for the control group in week 13?|d ctrl hy w13|buyers
+During week 15 how many night purchases took more than ten minutes and at most fifteen minutes in Bengaluru?|n be w15 gt10 le15
+During week 12 how many day purchases took more than ten minutes and at most fifteen minutes in Gurugram?|d gu w12 gt10 le15
+During week 14 how many day purchases took more than ten minutes and at most fifteen minutes in Mumbai?|d mu w14 gt10 le15
+During week 15 how many night purchases took more than ten minutes and at most fifteen minutes in Hyderabad?|n hy w15 gt10 le15
+What fraction of all late orders in week 11 were placed during the night in Bengaluru?|w11 late|%n be
+What fraction of all late orders in week 14 were placed during the night in Gurugram?|w14 late|%n gu
+What fraction of all late orders in week 14 were placed during the night in Mumbai?|w14 late|%n mu
+What fraction of all late orders in week 9 were placed during the day in Hyderabad?|w9 late|%d hy
+# Combinations 8
+Show the gap in night total GMV between Gurugram and Bengaluru across weeks 11 through 15.|n w11:15|gu-be:sum(g)
+Show the gap in night total GMV between Mumbai and Gurugram across weeks 10 through 14.|n w10:14|mu-gu:sum(g)
+Show the gap in night total GMV between Gurugram and Mumbai across weeks 13 through 15.|n w13:15|gu-mu:sum(g)
+Show the gap in night total GMV between Bengaluru and Hyderabad across weeks 14 through 15.|n w14:15|be-hy:sum(g)
+What was the mean delivery duration for night orders outside Bengaluru during week 9?|n !be w9|avg(t)
+What was the mean delivery duration for night orders outside Gurugram during week 12?|n !gu w12|avg(t)
+What was the mean delivery duration for night orders outside Mumbai during week 12?|n !mu w12|avg(t)
+What was the mean delivery duration for night orders outside Hyderabad during week 13?|n !hy w13|avg(t)
+Count day purchases that were refunded but not late in Bengaluru across weeks 14 to 15.|d be w14:15 r timely
+Count day purchases that were refunded but not late in Gurugram across weeks 12 to 16.|d gu w12:16 r timely
+Count day purchases that were refunded but not late in Mumbai across weeks 12 to 15.|d mu w12:15 r timely
+Count night purchases that were refunded but not late in Hyderabad across weeks 13 to 15.|n hy w13:15 r timely
+Which city had the smallest day AOV for week 13 in the control arm?|d ctrl w13|low:avg(g)
+Which city had the smallest day AOV for week 11 in the treatment arm?|d free w11|low:avg(g)
+Which city had the smallest day AOV for week 11 in the control arm?|d ctrl w11|low:avg(g)
+Which city had the smallest day AOV for week 13 in the treatment arm?|d free w13|low:avg(g)
+What share of night transactions in Bengaluru were worth at least ₹450 during week 16?|n be w16|%ge450
+What share of night transactions in Gurugram were worth at least ₹350 during week 15?|n gu w15|%ge350
+What share of day transactions in Mumbai were worth at least ₹750 during week 12?|d mu w12|%ge750
+What share of day transactions in Hyderabad were worth at least ₹700 during week 15?|d hy w15|%ge700
+# Combinations 9
+Show me how many day orders had a partial refund in Mumbai in the control group during week 12.|d mu ctrl w12 part
+Show me how many day orders had a partial refund in Mumbai in the treatment group during week 12.|d mu free w12 part
+Show me how many day orders had a partial refund in Hyderabad in the control group during week 9.|d hy ctrl w9 part
+Show me how many night orders had a partial refund in Gurugram in the treatment group during week 10.|n gu free w10 part
+How many night purchases in Bengaluru arrived at exactly 10 minutes in week 15?|n be w15 eq10
+How many day purchases in Gurugram arrived at exactly 10 minutes in week 15?|d gu w15 eq10
+How many day purchases in Mumbai arrived at exactly 10 minutes in week 15?|d mu w15 eq10
+How many day purchases in Hyderabad arrived at exactly 10 minutes in week 15?|d hy w15 eq10
+What was net revenue at night for the treatment arm across Bengaluru in W15?|n free be w15|sum(rev)
+What was net revenue during the day for the control arm across Gurugram in W14?|d ctrl gu w14|sum(rev)
+What was net revenue during the day for the treatment arm across Mumbai in W15?|d free mu w15|sum(rev)
+What was net revenue during the day for the treatment arm across Hyderabad in W13?|d free hy w13|sum(rev)
+For Bengaluru in week 12 what proportion of night orders were late and had no refund?|n be w12|%late !r
+For Gurugram in week 13 what proportion of day orders were late and had no refund?|d gu w13|%late !r
+For Mumbai in week 11 what proportion of day orders were late and had no refund?|d mu w11|%late !r
+For Hyderabad in week 13 what proportion of day orders were late and had no refund?|d hy w13|%late !r
+What was the number of night repeat customers in Bengaluru across weeks 10 to 15?|n be w10:15|repeat
+What was the number of night repeat customers in Gurugram across weeks 13 to 14?|n gu w13:14|repeat
+What was the number of night repeat customers in Mumbai across weeks 11 to 13?|n mu w11:13|repeat
+What was the number of day repeat customers in Hyderabad across weeks 9 to 12?|d hy w9:12|repeat
+# Combinations 10
+Give me the difference in the number of delayed night orders between Bengaluru and Mumbai in week 12.|n late w12|be-mu:count(*)
+Give me the difference in the number of delayed day orders between Gurugram and Bengaluru in week 11.|d late w11|gu-be:count(*)
+Give me the difference in the number of delayed day orders between Mumbai and Bengaluru in week 13.|d late w13|mu-be:count(*)
+Give me the difference in the number of delayed day orders between Hyderabad and Gurugram in week 11.|d late w11|hy-gu:count(*)
+Count all night orders for Bengaluru with a delivery fee of zero in W9.|n be w9 zero
+Count all day orders for Gurugram with a delivery fee of zero in W14.|d gu w14 zero
+Count all day orders for Mumbai with a delivery fee of zero in W9.|d mu w9 zero
+Count all day orders for Hyderabad with a delivery fee of zero in W10.|d hy w10 zero
+How many purchases were made in Bengaluru at night in the treatment arm during weeks 14 to 15?|n be free w14:15
+How many purchases were made in Gurugram during the day in the treatment arm during weeks 10 to 13?|d gu free w10:13
+How many purchases were made in Mumbai at night in the treatment arm during weeks 14 to 16?|n mu free w14:16
+How many purchases were made in Hyderabad at night in the control arm during weeks 14 to 15?|n hy ctrl w14:15
+Which city had the highest night on-time rate in W13 for treatment orders?|n free w13|top:100*avg(timely::int)
+Which city had the highest night on-time rate in W12 for control orders?|n ctrl w12|top:100*avg(timely::int)
+Which city had the highest day on-time rate in W16 for control orders?|d ctrl w16|top:100*avg(timely::int)
+Which city had the highest night on-time rate in W14 for treatment orders?|n free w14|top:100*avg(timely::int)
+How many day orders in Bengaluru in W16 had (a discount or a refund) and arrived late?|d be w16 either late
+How many day orders in Gurugram in W16 had (a discount or a refund) and arrived late?|d gu w16 either late
+How many day orders in Mumbai in W15 had (a discount or a refund) and arrived late?|d mu w15 either late
+How many day orders in Hyderabad in W15 had (a discount or a refund) and arrived late?|d hy w15 either late

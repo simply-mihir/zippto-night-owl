@@ -93,6 +93,8 @@ def export_app_data(con: duckdb.DuckDBPyConnection) -> None:
     (APP_DATA / "settings.json").write_text(json.dumps(config, indent=2) + "\n")
     publish(con, APP_DATA / "quick.json")
     export(con, APP_DATA)
+    from zippto.instant import publish as publish_instant
+    publish_instant(con, APP_DATA)
     from zippto.browser import pack
     pack(APP_DATA)
 

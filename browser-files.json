@@ -65,5 +65,8 @@
   "report/tables/stores_plans.csv",
   "report/tables/stores_sensitivity.csv",
   "report/tables/stores_thresholds.csv",
-  "report/unit_economics.md"
+  "report/unit_economics.md",
+  "app/data/instant.json",
+  "report/tables/forecast_nested.csv",
+  "report/tables/forecast_horizons.csv"
 ]

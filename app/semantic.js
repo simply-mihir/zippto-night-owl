@@ -1,0 +1,527 @@
+// Browser-native query planner. This module has no network, DOM or code-evaluation
+// access. It consumes only the released counts, sums and buyer intersections.
+const NightOwl = (() => {
+  'use strict';
+  const reject = reason => { throw new RangeError(reason); };
+  const num = (n,d=0) => n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const sum = (rows,k) => rows.reduce((s,x)=>s+x[k],0);
+  const unique = a => [...new Set(a)];
+  const cities = ['bengaluru','mumbai','gurugram','hyderabad'];
+  const period = ['day','night','all hours'];
+  const arms = ['control','free delivery','both groups'];
+  const numbers = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen'.split(' ');
+  const words = [
+    [/non zero (?:delivery )?(?:fee|charge)/g,'paidfee'],
+    [/free of (?:delivery )?(?:fees?|charges?)/g,'waived'],
+    [/all four cities|all 4 cities/g,'all cities'],
+    [/(?:average|mean|avg) (day|night) (?:order|basket|transaction|ticket) (?:value|size|amount)/g,'$1 aov'],
+    [/(?:average|mean) number of orders per (?:active )?(?:buyer|customer|shopper)/g,'frequency'],
+    [/gmv (?:was |is )?refunded as (?:a )?(?:percentage|percent|fraction|share)/g,'refundrate'],
+    [/delay|delays|late arrival/g,'late'],
+    [/how many (?:of the )?(?:night|day) stores/g,'storecount'],
+    [/order volume|order count|volume of orders|total number of orders/g,'orders'],
+    [/completed deliveries|fulfilled deliveries/g,'orders'],
+    [/week number|week no\./g,'week'],
+    [/by experiment group|by arm/g,'by group'],
+    [/bangalore|bombay|gurgaon|hyd/g, x=>({bangalore:'bengaluru',bombay:'mumbai',gurgaon:'gurugram',hyd:'hyderabad'})[x]],
+    [/nighttime|night time|overnight|midnight to 4 am|after midnight|nights/g,'night'],
+    [/daytime|day time|daylight|days/g,'day'],
+    [/deliveries|purchases|transactions|baskets|checkouts|shipments/g,'orders'],
+    [/first (?:ever )?(?:purchase|order)/g,'firstpurchase'],
+    [/total gross sales|total sales|gross order value|(?:total )?value of (?:all )?orders|total order value|gross spend/g,'gmv'],
+    [/orders per (?:assigned )?(?:users?|customers?)/g,'perassigned'],
+    [/(?:assigned (?:users?|customers?|buyers?)|(?:users?|customers?|buyers?|shoppers?|people) (?:were |are )?assigned|(?:users?|customers?|shoppers?) (?:were |are )?in (?:the )?(?=control|treatment|free delivery|experiment))/g,'assigned '],
+    [/(?:free delivery|treatment) (?:buyers|users|customers)/g,'treatment buyers'],
+    [/control (?:buyers|users|customers)/g,'control buyers'],
+    [/first week of night delivery/g,'week 9'],
+    [/gmv per (night|day) order/g,'aov $1'],
+    [/customers?|people|shoppers?|users?|purchasers?|buyers?/g,'buyers'],
+    [/treatment(?: group| arm)?|free delivery (?:group|arm|cohort|users)|waiver (?:group|arm)|test (?:group|arm)/g,'treatment'],
+    [/control(?: arm| cohort| group)?|paid (?:arm|group)/g,'control'],
+    [/pre launch|before (?:the )?launch/g,'prelaunch'],
+    [/since (?:the )?launch|post launch|after (?:the )?launch/g,'postlaunch'],
+    [/last week|final week|latest week|most recent week/g,'week 16'],
+    [/first (?:launch )?week/g,'week 9'],
+    [/orders? (?:with|having|had) (?:an? )?(?:gmv|order value|basket value)(?= (?:above|below|under|over|exceeding|at |greater|less|more|worth|gt|lt|le|ge))/g,'orders worth'],
+    [/average (?:order|basket|ticket|purchase|transaction) (?:size|value|amount)|mean (?:order|basket|ticket|purchase|transaction) (?:value|size|amount)|average check|avg order value|average spend per order|gmv per order/g,'aov'],
+    [/(?:with|having|had) (?:an? )?(?:gmv|order value|basket value)(?= (?:above|below|under|over|exceeding|at |greater|less|more|worth|gt|lt|le|ge))/g,'worth'],
+    [/exceeded(?= rs \d)/g,'gt'],
+    [/average value per order|mean spend per order|average amount per order|mean value per order|average value of an order|avg basket size/g,'aov'],
+    [/gross merchandise (?:value|volume)|gross sales|total basket value/g,'gmv'],
+    [/gmv (?:net of|less|minus|after(?: subtracting| deducting| removing| accounting for)?|excluding) (?:all )?refunds?|net sales|net gmv/g,'netgmv'],
+    [/contribution margin|contribution|profit/g,'margin'],
+    [/per (?:delivery|purchase|transaction|basket)|for each order/g,'per order'],
+    [/(?:rate|percentage|share|fraction|proportion) of (?:repeat|returning) (?:active )?buyers|(?:repeat|returning) buyers (?:percentage|rate)/g,'repeatrate'],
+    [/repeat (day|night) buyers/g,'$1 repeat buyers'],
+    [/repeat (day|night) orders/g,'$1 subsequent'],
+    [/repeat (?:purchase |buyer |customer |order )?(?:rate|percentage)|repurchase rate/g,'repeatrate'],
+    [/refund (?:rate|percentage)|refunded gmv as a percentage of gmv/g,'refundrate'],
+    [/refund amount|amount refunded|total refunds|refunded gmv|refund value/g,'refundsum'],
+    [/total (?:delivery )?fee collected|fees collected/g,'fees'],
+    [/total (?:amount of )?discounts?(?! (?:orders|deliveries))|discount amount/g,'discounttotal'],
+    [/average delivery (?:duration|time)|mean delivery (?:time|duration)/g,'avgtime'],
+    [/no later than promised|arrived as promised|within the (?:agreed time|delivery window)|on or before (?:the |their )?(?:promised time|deadline)|on schedule/g,'ontime'],
+    [/took longer than promised|overdue|ran late|missed their eta|failed the sla|too late|outside the promised window/g,'late'],
+    [/before (?:the |their )?eta|beat (?:the |their )?(?:deadline|eta)/g,'early'],
+    [/(?:missed|breached|exceeded|overshot|failed to meet|broke) (?:the |their |its |our )?(?:(?:agreed|promised|delivery|service) )*(?:promise|deadline|window|target|sla|eta|time)|(?:past|after|beyond) (?:their |the )?(?:promised |agreed )?(?:deadline|time|window|eta)|later than promised|delayed|behind schedule|tardy/g,'late'],
+    [/(?:on time|by (?:the |their )?(?:promised time|deadline)|within (?:their |the )?(?:delivery )?(?:promise|promised time|promised minutes|deadline|sla))|(?:met|kept|hit) (?:the |their )?(?:promised |delivery |agreed )?(?:time|promise|deadline|sla)|punctual/g,'ontime'],
+    [/before (?:the |their )?(?:deadline|promised time)|earlier than promised|ahead of schedule/g,'early'],
+    [/(?:full|complete) refunds?|fully refunded|refunded in full/g,'fullrefund'],
+    [/exactly (?:on|at) (?:the |their )?(?:promised (?:minute|time)|promise|deadline)/g,'exactpromise'],
+    [/neither fully nor partially refunded|neither partially nor fully refunded/g,'not refunded'],
+    [/partial refunds?|partially refunded|refunded in part/g,'partialrefund'],
+    [/money was returned|payment back|money refunded|refund issued|refund processed|payment refunded/g,'refunded'],
+    [/price reduction|money off|reduced prices|discount applied|discounted prices|below full price/g,'discounted'],
+    [/money back|money returned|reimbursed|reimbursements?|refunds?/g,'refunded'],
+    [/markdowns?|discounts?|price cuts?|reduced price/g,'discounted'],
+    [/(?:zero|0|no|waived|without a) (?:delivery )?(?:fee|charge)|delivery fee (?:of |was )?(?:0|zero|waived)|fee waived|free delivery/g,'waived'],
+    [/(?:actually )?(?:charged|incurred) (?:a |the )?delivery fee(?! (?:of|rs|\d))/g,'paidfee'],
+    [/paid (?:a |the )?delivery fee|non zero delivery fee/g,'paidfee'],
+    [/no more than|at most|not more than|up to|no longer than|within/g,'le'],
+    [/at least|no less than|not less than/g,'ge'],
+    [/(?:strictly )?(?:higher than|more than|greater than|longer than|above|over|exceeding|in excess of)/g,'gt'],
+    [/(?:strictly )?(?:lower than|less than|shorter than|below|under|fewer than)/g,'lt'],
+    [/exactly|equal to/g,'eq'],
+    [/percent(?:age)?|share|fraction|proportion|portion|pct/g,'percent'],
+    [/other than|apart from|excluding|except|not in|not from|everywhere but/g,'outside'],
+    [/all (?:the )?16 weeks|entire (?:period|dataset)|full 16 weeks/g,'fullperiod'],
+    [/most|maximum|greatest|largest|biggest|highest|top/g,'highest'],
+    [/least|minimum|fewest|smallest|lowest|bottom/g,'lowest']
+  ];
+  function normalize(input){
+    let s=input.toLowerCase().replace(/\b(?:weren|wasn|didn|hadn|aren|isn)['’]t\b/g,'not')
+      .replace(/\b(?:over|across) (?:the )?(?=(?:last|previous|past|final|first|latest) |weeks? )/g,'during ')
+      .replace(/\b(?:before|after) (?=(?:10|15|ten|fifteen) min)/g,x=>x==='before '?'lt ':'gt ').replace(/[’']s\b/g,'').replace(/(\d),(\d{3})/g,'$1$2')
+      .replace(/(\d)\s*[-–]\s*(\d)/g,'$1 to $2').replace(/[-–]/g,' ')
+      .replace(/≥|>=/g,' ge ').replace(/≤|<=/g,' le ').replace(/>/g,' gt ').replace(/</g,' lt ')
+      .replace(/%/g,' percent ').replace(/₹|rs\.?\s*(?=\d)|\binr\b/g,' rs ')
+      .replace(/\bw(?:k)?\s*#?(\d+)\b/g,'week $1').replace(/(\d)(min)/g,'$1 $2')
+      .replace(/[?!.]+$/g,'').replace(/[,;:]/g,' ').replace(/\s+/g,' ').trim();
+    s=s.replace(/\b(last|past|first|latest|previous|final) (\w+) weeks?\b/g,(_,t,n)=>{
+      const count=Number(n)||numbers.indexOf(n);
+      if(count<1||count>16||t==='first'&&count>8)reject('Specify the dataset weeks, from 1 to 16.');
+      return t==='first'?'weeks 9 to '+(8+count):'weeks '+(17-count)+' to 16';
+    });
+    s=s.replace(/\b(?:week|weeks|in|and|through|to|over|under|than|within|least|exactly) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen)\b/g,x=>x.split(' ')[0]+' '+numbers.indexOf(x.split(' ')[1]));
+    s=s.replace(/\b(ten|fifteen)(?= min)/g,x=>String(numbers.indexOf(x)))
+      .replace(/\brs (\d+) (?:or (less|more|lower|higher)|and (above|below))\b/g,(_,v,a,b)=>['more','higher','above'].includes(a||b)?'ge rs '+v:'le rs '+v)
+      .replace(/\bbetween weeks? (\d+) and (?:week )?(\d+)\b/g,
+         /\b(?:compare|difference|gap|versus|compared)\b/.test(input.toLowerCase())?'week $1 and week $2':'weeks $1 to $2')
+      .replace(/\b(week[s]? \d+) (?:through|to|until) week (\d+)\b/g,'$1 to $2');
+    for(const [pattern,replacement] of words)s=s.replace(new RegExp('\\b(?:'+pattern.source+')\\b','g'),replacement);
+    return s.replace(/\b(?:yet|but) not both\b/g,'xorend').replace(/\b(?:yet|but)\b/g,'and')
+      .replace(/\bcosting\b/g,'worth')
+      .replace(/\b(?:did not|didn't|never|without|no)\b/g,'not')
+      .replace(/\b(unrefunded|undiscounted)\b/g,'not $1').replace(/\bun(refunded|discounted)\b/g,'$1')
+      .replace(/\bneither\b/g,'not').replace(/\bnor\b/g,'and not')
+      .replace(/\b(?:wk|wks)\b/g,'week').replace(/\s+/g,' ').trim();
+  }
+
+  // A row is one disjoint outcome cell. Negation and OR operate on the
+  // same cell before summation, so no independence assumption is needed.
+  const flags={
+    exactpromise:x=>x[5]===0,late:x=>x[5]>0,early:x=>x[5]<0,ontime:x=>x[5]<=0,refunded:x=>x[7]>0,
+    fullrefund:x=>x[7]===2,partialrefund:x=>x[7]===1,discounted:x=>!!x[6],
+    waived:x=>x[8]===0,paidfee:x=>x[8]>0,fee15:x=>x[8]===15,fee25:x=>x[8]===25
+  };
+  const compare=(op,a,b)=>({lt:a<b,gt:a>b,le:a<=b,ge:a>=b,eq:a===b})[op];
+  function expression(tokens){
+    if(!tokens.length)return ()=>true;
+    let i=0;
+    function term(){
+      let t=tokens[i++];
+      if(t==='not'){const p=term();return x=>!p(x);}
+      if(t==='('){const p=group();if(tokens[i++]!==')')reject('Check the closing parenthesis.');return p;}
+      if(Object.hasOwn(flags,t))return flags[t];
+      let match=/^(lt|gt|le|ge|eq)(10|15)$/.exec(t);
+      if(match)return x=>compare(match[1],x[4],match[2]==10?1:3);
+      reject('Name an outcome after each operator.');
+    }
+    function group(){
+      let p=term(),op;
+      while(i<tokens.length&&tokens[i]!==')'){
+        const next=['or','and','xor'].includes(tokens[i])?tokens[i++]:'and';
+        if(op&&op!==next)reject('Group mixed AND and OR with parentheses.');
+        op=next;
+        const prev=p,q=term();
+        p=next==='and'?x=>prev(x)&&q(x):next==='or'?x=>prev(x)||q(x):x=>prev(x)!==q(x);
+      }
+      return p;
+    }
+    let test=group();
+    if(i!==tokens.length)reject('Check the condition grouping.');
+    return test;
+  }
+  const ignored=new Set(('what how many much which where was were are is be been being did do does a an the of to during for from in across between through since at on by with had have has get got receive received that who whose came come originated originate occurred happened placed made delivered deliver arrived arrive recorded record logged processed completed fulfilled took taking take their them it arriving arrival make generated among earn they its we us our please give me show tell can you could would find report calculate give list return display provide get want know see check pull sum count counts number total volume value worth cost priced price amount rs rupees both either any all also there here place placement still charged out per each together combined order orders ordered ordering shopped buy bought purchase delivery bookings just group arm dataset experiment specifically overall entire period network networkwide time launch after').split(' '));
+  function scope(s){
+    const pooled=/\bcombined\b/.test(s)||/\b(?:bengaluru|mumbai|gurugram|hyderabad) or (?:bengaluru|mumbai|gurugram|hyderabad)\b/.test(s);
+    if(pooled)s=s.replace(/\b(bengaluru|mumbai|gurugram|hyderabad) (?:or|and) (?=bengaluru|mumbai|gurugram|hyderabad)/g,'$1 ');
+    const f={pooled,cities:[],periods:[],arms:[],weeks:[],exclude:[],tokens:[],targets:[]};
+    const take=(re,fn)=>{s=s.replace(re,(...m)=>{fn(...m);return ' ';});};
+    take(/\b(?:between|from) (\d+) (am|pm) (?:and|to) (\d+) (am|pm)\b/g,(_,l,a,h,b)=>{
+      const hour=(v,ap)=>v%12+(ap==='pm'?12:0);
+      f.hours=[hour(l,a),hour(h,b)||24];
+      if(l>12||h>12||l<1||h<1||f.hours[0]>=f.hours[1])reject('Use an increasing whole-hour window within a day.');
+    });
+    take(/\boutside (bengaluru|mumbai|gurugram|hyderabad)\b/g,(_,c)=>f.exclude.push(cities.indexOf(c)));
+    take(/\b(after|before|since|through|until) week (\d+)\b/g,(_,word,num)=>{
+      const n=Number(num);
+      if(n<1||n>16)reject('Choose a week from 1 through 16.');
+      if(word==='before')f.weeks.push([n>9?9:1,n-1]);
+      else if(word==='after'||word==='since')f.weeks.push([n+Number(word==='after'),16]);
+      else f.weeks.push([n<9?1:9,n]);
+    });
+    take(/\b(?:weeks? )?(\d+) (?:through|to|until) (?:week )?(\d+)\b/g,(_,l,h)=>f.weeks.push([+l,+h]));
+    take(/\b(?:both )?weeks? (\d+) and (?:week )?(\d+)\b/g,(_,l,h)=>f.weeks.push([+l,+l],[+h,+h]));
+    take(/\bweek[s]? (\d+)\b/g,(_,w)=>f.weeks.push([+w,+w]));
+    take(/\b(prelaunch|fullperiod)\b/g,(_,w)=>f.weeks.push([1,w==='prelaunch'?8:16]));
+    if(/\bpostlaunch\b/.test(s)&&f.weeks.some(a=>a[0]<9))reject('Choose a single launch window.');
+    s=s.replace(/\bpostlaunch\b/g,' ');
+    take(/\b(bengaluru|mumbai|gurugram|hyderabad)\b/g,(_,c)=>f.cities.push(cities.indexOf(c)));
+    take(/\b(night|day)\b/g,(_,b)=>f.periods.push(period.indexOf(b)));
+    take(/\b(control|treatment)\b/g,(_,b)=>f.arms.push(+(b==='treatment')));
+    if(f.weeks.some(([lo,hi])=>lo<1||hi>16||hi<lo))reject('Use weeks 1–16, with the earlier week first.');
+    s=s.replace(/\b(?:delivery )?(?:fee|charge) (?:of |was )?(?:rs )?(15|25)\b/g,'fee$1')
+      .replace(/\b(?:rs )?(15|25) (?:delivery )?(?:fee|charge)\b/g,'fee$1')
+      .replace(/\b(?:after )?(lt|le|gt|ge|eq) (10|15) min(?:ute)?s?\b/g,'$1$2');
+    take(/\b(lt|le|gt|ge|eq) (?:rs )?(\d+)\b/g,(_,op,v)=>f.targets.push([op,+v]));
+    if(/\b(?:not|or|and)\s*$/.test(s.trim())&&/\b(?:late|early|refunded|discounted|ontime)\b/.test(s))reject('Complete the second condition.');
+    // "with either A or B" binds the pair as a unit under the
+    // preceding condition. An unmarked mixed AND/OR remains ambiguous.
+    s=s.replace(/\beither (?:a )?(\w+) or (?:a )?(\w+)\b(?! xorend)/g,
+      (phrase,l,r)=>Object.hasOwn(flags,l)&&Object.hasOwn(flags,r)?' ('+l+' or '+r+') ':phrase);
+    const tokens=s.replace(/([()])/g,' $1 ').trim().split(/\s+/).filter(t=>t&&!ignored.has(t));
+    if(tokens.includes('xorend')){
+      if(tokens.filter(t=>t==='or').length!==1)reject('Use two alternatives for exclusive OR.');
+      tokens[tokens.indexOf('or')]='xor';tokens.splice(tokens.indexOf('xorend'),1);
+    }
+    // Remove conjunctions between dimension labels, never unknown restrictions.
+    while(tokens[0]==='and')tokens.shift();
+    while(tokens.at(-1)==='and')tokens.pop();
+    for(const t of tokens)if(!Object.hasOwn(flags,t)&&!/^(?:lt|gt|le|ge|eq)(?:10|15)$/.test(t)&&!['and','or','not','xor','(',')'].includes(t))
+      reject('Could not place “'+t+'”. Try one measure and include city, period and week.');
+    f.tokens=tokens;
+    f.predicate=expression(tokens);
+    return f;
+  }
+
+  const metricNames={subsequent:'Orders after the first',repeatvolume:'Orders from repeat buyers',assigned:'Assigned users',perassigned:'Orders per assigned user',orders:'Delivered orders',gmv:'GMV',netgmv:'Net GMV',aov:'Average order value',
+    margin:'Total contribution',unit:'Contribution per order',refundsum:'Refunded GMV',
+    refundrate:'Refunded GMV / GMV',buyers:'Distinct buyers',repeat:'Repeat buyers',repeatrate:'Repeat rate',
+    avgtime:'Mean delivery minutes',shared:'Buyers in both weeks',percent:'Order share',
+    discounts:'Total discounts',fees:'Delivery fees',revenue:'Net revenue',frequency:'Orders per buyer'};
+  function compile(input){
+    let s=normalize(input);
+    if(/\b(?:on average|average|avg) aov\b/.test(s))s=s.replace(/\b(?:on average|average|avg) aov\b/g,'aov');
+    if(/\b(?:only|just) (?:day|night) buyers\b/.test(s))reject('Ask Streamlit about buyers exclusive to a period.');
+    if(/\b(?:sundays?|mondays?|weekends?|cancelled|test orders|food|coupon|rider|only|firstpurchase)\b/.test(s))reject('Those filters need another data source or the full Streamlit workspace.');
+    if(/\b(?:day|night) orders (?:were |are )?after refunds\b/.test(s)&&!/\bnetgmv\b/.test(s))reject('For refund-adjusted money ask for net GMV.');
+    if(/\b(?:rs|cost|priced|worth) (?:-|minus)\d+/.test(input.toLowerCase())||/[₹]\s*-\d/.test(input))reject('Use positive GMV thresholds.');
+    if(!s||s.length>360||/[^\w ().]/.test(s))reject('Use a single question with city, week and metric.');
+    // An arm noun can modify a purchase or be the population being counted.
+    // Resolve the governing measure before removing either noun.
+    s=s.replace(/\b(?:unique|distinct|active|different) (day|night) buyers\b/g,'$1 buyers')
+      .replace(/\bbuyers (?:who |that )?(?:were |are )?active\b/g,'buyers')
+      .replace(/\band again (?:in )?week\b/g,'and week')
+      .replace(/\b(?:for which |with |having )?gmv (?:was |is |of )?(?=(?:gt|ge|le|lt|eq) )/g,'worth ')
+      .replace(/\b(?:over|gt) the weeks\b/g,'during weeks')
+      .replace(/\b(?:were|are) active\b/g,'');
+    if(/\bweekly\b/.test(s))s=s.replace(/\bweekly\b/g,/\bweek \d+\b/.test(s)?'':'by week');
+    if(/\b(?:orders|aov|netgmv|gmv|margin|unit|refundrate|avgtime|repeatrate)\b/.test(s)&&
+       !/\b(?:how many|number of|count) (?:unique |distinct |active )?(?:control|treatment) buyers\b/.test(s))
+      s=s.replace(/\b(control|treatment) buyers\b/g,'$1');
+    // Preserve the subject of the reference clause before extracting filters.
+    s=s.replace(/^(?:out of|among|of) (.+?) (?:what|which) percent (?:of (.+? orders?) )?(.+)$/,
+      (_,prefix,noun,tail)=>'percent of '+prefix+' '+(noun||'')+' '+tail)
+      .replace(/\b(?:how many|the number of|count of|number of)\b/g,'count')
+      .replace(/\b(?:total |sum of )discounted(?: amount)?\b(?! orders?\b)/g,'discounts')
+      .replace(/\b(?:total )?delivery fees\b/g,'fees').replace(/\bnet revenue\b/g,'revenue')
+      .replace(/\b(?:orders per buyers|orders per active buyers)\b/g,'frequency')
+      .replace(/\brepeat buyers\b/g,'repeat').replace(/\b(?:unique|distinct|different|active) buyers\b/g,'buyers')
+      .replace(/\bmargin per (night |day )?order\b/g,'unit $1')
+      .replace(/\b(?:average|mean) (night |day )?margin\b/g,'unit $1')
+      .replace(/\b(?:day|night) orders? (?:during|at|in) the (?:same )?period\b/g,x=>x.split(' ')[0]+' orders')
+      .replace(/\b(?:arrived|delivered|took) after (10|15) minutes\b/g,'gt $1 minutes')
+      .replace(/\b(ontime|late|discounted|refunded) (?:rate|percent)\b/g,'percent $1')
+      .replace(/\bpercent(?: of)? gmv (?:was |is )?refunded\b/g,'refundrate')
+      .replace(/\bof (?:the )?orders? that (?:were |had |got |received |arrived )?/g,'of orders that ')
+      .replace(/\b(?:that|which) (?:were |had |got |received |arrived )/g,'that ')
+      .replace(/\b(?:was|were|are|is) (?:delivered |placed )?(?:at |during the )?(day|night)\b/g,'were $1');
+    s=s.replace(/\brepeatrate (?:of|among|for) (day |night )?buyers\b/g,'repeatrate $1')
+      .replace(/\b(and|or) (?:were|are|had|received|arrived|got|came) /g,'$1 ')
+      .replace(/\b(?:that|which) (?:were |had |got |received |arrived )/g,'that ');
+    s=s.replace(/\b(?:the )?(?:difference|gap) (?:in|between) (?:the )?(?:number of )?/g,'difference ')
+      .replace(/\b(orders?) (exceeded|exceed) rs\b/g,'$1 gt rs')
+      .replace(/\b(day|night) percent of orders\b/g,'percent of orders were $1')
+      .replace(/\b(orders?) (?:at|during) (?:the )?(day|night) (?:that )?(?:arrived|delivered) (late|early|ontime)\b/g,'$1 at $2 were $3')
+      .replace(/\b(?:free delivery|waived) (?=assigned|group|arm)/g,'treatment ')
+      .replace(/\bassigned (?:in |to )?(?:the )?waived\b/g,'assigned treatment')
+      .replace(/\b(orders?) (?:cost|worth|priced) (?=gt|ge|lt|le)/g,'$1 were worth ')
+      .replace(/\b(?:orders?|purchases) (?:did|from|by) (day|night) buyers\b/g,'$1 cohort');
+    s=s.replace(/\b(control|treatment|bengaluru|mumbai|gurugram|hyderabad) percent of (.+)$/g,'percent of $2 came from $1');
+    if(/\bper order\b/.test(s))reject('Use “margin per order” or “average order value”.');
+    s=s.replace(/\b(?:by|from|did|came from) (control|treatment) buyers\b/g,'by $1')
+      .replace(/\b(control|treatment) buyers (?=place\b)/g,'$1 ')
+      .replace(/\borders? (?:were |are )?(?:placed )?(?:came )?(?:from|by) repeat\b/g,'repeatvolume')
+      .replace(/\borders? (?:after the first|beyond the first)\b/g,'subsequent')
+      .replace(/\b(?:orders?|delivery) (?:with|that had) (?:an? )?(?:gmv|order value)(?= (?:gt|lt|ge|le))/g,'orders worth')
+      .replace(/\b(?:on|at) (?:the )?promised minute\b/g,'exactpromise');
+    if(/\b(?:orders?|deliveries) (?:were |are )?(?:placed )?(?:came )?(?:did|by|from|for) (?:\w+ )?buyers\b/.test(s)
+        ||/\bbuyers (?:that|who) (?:have )?(?:ordered|shopped|placed)\b/.test(s)&&/\bcount .*orders .*buyers/.test(s))
+      reject('This is a buyer cohort, not an order filter. Open Streamlit for cohort history.');
+    if(/\b(?:gmv|aov|orders?) and (?:gmv|orders?|aov|margin)\b|\btotal aov\b|\bper (?:night|day|week)\b(?! order)|\bonly (?:at |in )?(?:day|night)\b/.test(s))
+      reject('Specify a single metric and period. For exclusive buyer histories use Streamlit.');
+    if(!/\btotal\b/.test(s))s=s.replace(/\bmargin\b/g,'unit');
+    if(/\bcount\b/.test(s)&&!/\b(?:orders?|delivery|buyers|assigned|repeat|repeatvolume|subsequent|ordered|deliver|volume)\b/.test(s))
+      reject('Specify what to count, for example “How many orders were late?”');
+    s=s.replace(/\bdiscounttotal\b/g,'discounts').replace(/\bby (?:the )?experiment group\b/g,'by group')
+       .replace(/\b(?:percentage|percent) of ((?:refunded|late|early|discounted|ontime) orders) at (day|night)$/,'percent of $1 were $2')
+       .replace(/\b(?:more|higher|larger|greater|bigger|lower|smaller|fewer) (aov|gmv|unit|margin|orders) (?:in |for )?(\w+) or (\w+)\b/g,'$1 $2 versus $3')
+       .replace(/\bby how many\b/g,'by count');
+    const difference=/\b(?:difference|gap|outnumber|outnumbered|exceed|exceeded|how many (?:more|fewer)|count (?:more|fewer)|by how much|how much (?:higher|lower|more|less))\b/.test(s);
+    const versus=difference||/\b(?:vs|versus|compare|compared|than)\b/.test(s);
+    const ranking=/\b(lowest|highest|best|worst)\b/.exec(s)?.[1];
+    const distribution=/\bpercent\b.*\b(?:came|come|originated) from (?:each|which) (?:city|group|week)\b/.test(s);
+    const dimension=/\b(?:which|each|per|by|rank|across) (?:the )?(city|cities|week|weeks|group|period)\b(?! \d)/.exec(s)?.[1];
+    if((s.match(/\b(?:by|each|which) (?:city|week|group|period)\b(?! \d)/g)||[]).length>1)reject('Select one breakdown per question.');
+    if(ranking&&!dimension&&!/\bcity\b|\bcities\b/.test(s))reject('Which dimension should be ranked? Try “Which city had the lowest AOV at night?”');
+    if(/\b(?:day|night) buyers\b/.test(s)&&/\b(?:gmv|netgmv|aov|unit|margin|revenue)\b/.test(s))
+      reject('For buyer cohorts across periods use Streamlit. Use “night AOV” for purchases made at night.');
+    if(versus)s=s.replace(/\bcompared (?:to|with)\b/g,'versus').replace(/\b(?:absolute )?(?:difference|gap|outnumber|outnumbered|exceed|exceeded|more|fewer|higher|lower|less|than|those|much|vs|versus|compare|compared|against)\b/g,' ');
+    s=s.replace(/\b(?:which|each|per|by|rank|across) (?:the )?(?:city|cities|week|weeks|group|period)\b(?! \d)/g,' ')
+      .replace(/\b(?:lowest|highest|best|worst|city|cities|rank|ranked)\b/g,' ').replace(/\s+/g,' ').trim();
+    if(ranking)s=s.replace(/\bpercent of (late|early|ontime|discounted|refunded) ((?:day |night )?orders)\b(?!.*\b(?:came|were|are|had)\b)/g,'percent $1 of $2');
+    const price=/\b(?:lt|le|gt|ge|eq) (?:rs )?\d+\b(?! (?:min|minute))/.test(s);
+    const units=unique(s.match(/\b(?:subsequent|repeatvolume|assigned|perassigned|netgmv|gmv|aov|unit|margin|refundrate|repeatrate|refundsum|buyers|repeat|avgtime|discounts|fees|revenue|frequency)\b/g)||[]);
+    if(units.length>1||units.length&&/\bpercent\b/.test(s))reject('Ask for one metric at a time. Use “refund rate” for refunded GMV divided by GMV.');
+    const metric=units[0]||(/\bpercent\b/.test(s)?'percent':'orders');
+    if(metric==='orders'&&!/\b(?:orders?|count|ordered|volume|deliver|delivery)\b/.test(s))reject('Which measure do you want? Try “How many night orders were late?”');
+    if(/\b(?:orders? per|per (?:night|day|week)|count of (?:gmv|aov)|count (?:of )?(?:gmv|aov|netgmv)|\.|\d+\.\d+)\b/.test(s))
+      reject('Specify one supported unit and use whole rupees for thresholds.');
+    if(/\bper\b/.test(s))reject('Specify the denominator. Use orders per buyer or margin per order.');
+    if(price&&!/\b(?:rs|priced|cost|worth|basket value|order value|gmv|rupees)\b/.test(s))reject('Give the unit, for example ₹500 or 15 minutes.');
+    if(units.length)s=s.replace(new RegExp('\\b'+metric+'\\b','g'),' ');
+    let ref=null, selected=s;
+    if(metric==='percent'){
+      const boundary=/\b(?:came|come|originated|occurred|happened|were|are|had|received|got|arrived|missed|have|did|qualified|took|cost|worth|priced)\b/.exec(s.slice(s.indexOf('percent')+7));
+      if(boundary){
+        const i=s.indexOf('percent')+7+boundary.index;
+        ref=s.slice(0,i);
+        selected=s.slice(i);
+      } else {
+        // A normalized predicate can follow a noun directly when its
+        // finite verb was absorbed into a service term (e.g. missed an ETA).
+        const trailing=/\borders?\b(?!.*\bthat\b).*?\b(late|early|ontime|refunded|discounted|fullrefund|partialrefund|waived)\b/.exec(s);
+        const pre=/\bpercent (late|ontime|discounted|refunded|early|waived)\b/.exec(s);
+        if(pre){ref=s.replace(pre[0],' ');selected=pre[1];}
+        else if(trailing&&!/\b(?:and|or|not|no|without|nor)\b/.test(s)){
+          const pos=trailing.index+trailing[0].length-trailing[1].length;
+          selected=s.slice(pos);ref=s.slice(0,pos);
+        }
+        else if(/\bpercent of (?:all )?orders? (?:placed )?(?:at|during the) (day|night)\b/.test(s)){
+          selected=s.match(/\b(day|night)\b/)[1];ref=s.replace(selected,' ');
+        } else reject('Specify both sides. Try “Of late night orders in week 12, what share came from Mumbai?”');
+      }
+    }
+    const clean=t=>t.replace(/\bpercent\b/g,' ').replace(/\s+/g,' ').trim();
+    const chosen=scope(clean(selected));
+    const base=ref===null?null:scope(clean(ref));
+    if(base&&(chosen.tokens.length||chosen.targets.length)&&!/\b(?:all|postlaunch)\b/.test(ref)&&!/\b(?:came|come|originated|occurred|happened)\b/.test(selected)){
+      for(const k of ['cities','exclude','weeks','periods','arms'])if(!base[k].length){base[k]=chosen[k];chosen[k]=[];}
+    }
+    if(base&&chosen.arms.length&&chosen.cities.length&&!/\b(?:all|postlaunch)\b/.test(ref)&&!base.cities.length){
+      base.cities=chosen.cities;chosen.cities=[];
+    }
+    if(base&&chosen.periods.length&&!base.tokens.length&&!/\b(?:all|postlaunch)\b/.test(ref)&&!/\b(?:came|come|originated|occurred|happened)\b/.test(selected)){
+      for(const k of ['cities','weeks','arms'])if(!base[k].length){base[k]=chosen[k];chosen[k]=[];}
+    }
+    if(base&&!distribution&&!(chosen.tokens.length||chosen.cities.length||chosen.periods.length||chosen.weeks.length||chosen.arms.length||chosen.targets.length||chosen.exclude.length))
+      reject('Which subset should be divided by the reference orders?');
+    const root=base||chosen;
+    for(const f of [root,chosen])if(f.pooled)f.cities=unique(f.cities);
+    const multi=['cities','periods','arms','weeks'].filter(k=>root[k].length>1&&!(k==='cities'&&root.pooled&&!versus));
+    if(versus&&root.tokens.length&&multi.length&&/\b(?:late|refunded|ontime|early|waived|discounted)\b.*\b(?:versus|vs|than)\b.*\b(?:late|refunded|ontime|early|waived|discounted)\b/.test(input))
+      reject('Use a common outcome for both comparison groups.');
+    if(root.tokens.length&&root.tokens.includes('not')&&root.tokens.includes('or')&&!root.tokens.includes('('))reject('Use parentheses around negated alternatives.');
+    const shared=metric==='buyers'&&root.weeks.length===2&&!versus&&/\b(?:both|and)\b/.test(s);
+    if(shared&&root.weeks.some(x=>x[0]<9||x[0]!==x[1]))reject('Choose two individual launch weeks.');
+    if(multi.length>1||multi.length&&(!shared&&!versus&&!dimension))reject('Use “versus” to compare two scopes or “weeks 9 to 12” for a combined range.');
+    if(versus&&(multi.length!==1||root[multi[0]].length!==2||base))reject('Compare exactly two cities, weeks, periods or arms for one metric.');
+    if(root.targets.length>1||root.targets.length&&root.tokens.length||base&&(base.targets.length||chosen.targets.length&&(chosen.targets.length!==1||root.tokens.length||chosen.tokens.length||chosen.hours)))reject('Basket thresholds support standalone counts. Use one cutoff and no additional outcome filters.');
+    if(metric==='assigned'&&(root.weeks.length||root.periods.length||['week','weeks','period'].includes(dimension)))reject('Assignment is fixed across all launch weeks and hours.');
+    if(metric==='perassigned'&&root.weeks.some(w=>w[0]<9))reject('Use post-launch weeks for assignment comparisons.');
+    if((base&&chosen.hours)||root.hours&&metric!=='orders')reject('Select whole hours for order counts only.');
+    if(metric!=='orders'&&metric!=='percent'&&(root.tokens.length||root.targets.length)
+       &&!(root.tokens.length===1&&['buyers','gmv','netgmv','aov'].includes(metric)&&!root.targets.length))reject('These outcomes have order counts only. Try “How many night orders were refunded?”');
+    if(root.cities.length&&root.exclude.length)reject('Choose either a city or an exclusion.');
+    if(base)for(const k of ['cities','periods','arms','weeks'])if(base[k].length&&chosen[k].length||chosen[k].length>1&&!(k==='cities'&&chosen.pooled))reject('State each scope once, with the denominator first.');
+    let split=versus?multi[0]:dimension?({week:'weeks',weeks:'weeks',period:'periods',group:'arms'}[dimension]||'cities'):null;
+    if(shared)split=null;
+    if(distribution&&(!split||!base||root[split].length))reject('Use a single breakdown across an unrestricted reference group.');
+    if(shared&&root.tokens.length)reject('Cross-week intersections cover all order outcomes.');
+    if(root.hours&&root.periods.length&&((root.periods[0]===1&&root.hours[1]>4)||(root.periods[0]===0&&root.hours[0]<4)))reject('Check the hour window against the day or night filter.');
+    if(root.hours&&root.targets.length)reject('Basket thresholds cannot be combined with individual hours.');
+    if(versus&&root.weeks.length===2&&root.cities.length>1)reject('Use one shared time range or city.');
+    if(base&&chosen.weeks.length){
+      const [lo,hi]=base.weeks[0]||[9,16];
+      if(chosen.weeks.some(([a,b])=>a<lo||b>hi))reject('The requested subset falls outside the reference weeks.');
+    }
+    if(split&&base&&chosen[split].length)reject('Specify one destination or a breakdown, not both.');
+    if(multi.length&&multi[0]!==split&&!shared)reject('Specify one dimension for comparison.');
+    return {metric:shared?'shared':metric,root,part:base?chosen:null,split,ranking,difference,versus,distribution};
+  }
+
+  function filter(f){
+    const [lo,hi]=f.weeks[0]||[9,16];
+    const sites=(f.cities.length?f.cities:[0,1,2,3]).filter(c=>!f.exclude.includes(c));
+    const b=f.periods[0]??2,a=f.arms[0]??2;
+    const place=(c,g)=>sites.includes(c)&&(a===2||a===g);
+    const inside=([c,w,n,g])=>place(c,g)&&lo<=w&&w<=hi&&(b===2||n===b);
+    return {inside,lo,hi,sites,b,a,place};
+  }
+  function basketCount(db,rows,[op,t]){
+      const n=sum(rows,4),j=db.cuts.indexOf(t);
+      if(j<0)reject('Exact GMV counts use ₹50 steps from ₹100 to ₹1,500. Choose a published threshold.');
+      const below=sum(rows,11+j*2),eq=sum(rows,12+j*2);
+      return {lt:below,le:below+eq,gt:n-below-eq,ge:n-below,eq}[op];
+  }
+  function compute(db,plan,f){
+    const {inside,lo,hi,sites,b,a,place}=filter(f);
+    const {metric,part}=plan;
+    const rows=db.facts.filter(inside),n=sum(rows,4);
+    if(!n)reject('There were no deliveries for this selection. Check the week and period.');
+    const gmv=sum(rows,5),refund=sum(rows,6);
+    const fixed=b===0||a!==2?0:db.costs.reduce((t,[c,w,v])=>t+(sites.includes(c)&&w>=lo&&w<=hi?v:0),0);
+    const margin=sum(rows,9)-fixed;
+    let v,ratio,extra='';
+    if(metric==='assigned'||metric==='perassigned'){
+      const assigned=sum(db.assigned.filter(([c,g])=>place(c,g)),2);
+      v=metric==='assigned'?assigned:n/assigned;
+      if(metric==='perassigned')ratio=[n,assigned];
+    }else if(f.hours){
+      const [l,h]=f.hours;
+      const pos={late:5,refunded:6,discounted:7,lt10:8,le10:9,lt15:10,le15:11}[f.tokens[0]];
+      if(lo<9||f.targets.length||f.tokens.length&&(!pos||f.tokens.length>1))reject('Select one launch-period hourly measure.');
+      v=sum(db.hours.filter(([c,g,w,t])=>place(c,g)&&w>=lo&&w<=hi&&l<=t&&t<h&&(b===2||b===+(t<4))),pos||4);
+      extra=' · '+l+' to '+h+' IST (end excluded)';
+    }else if(metric==='buyers'&&f.tokens.length){
+      if(f.tokens[0]!=='late'||b===2||lo<9||lo!==hi&&(lo!==9||hi!==16))reject('Late buyers require day or night, for one launch week or all eight.');
+      v=sum(db.late.filter(([c,g,p,w])=>place(c,g)&&p===b&&w===(lo===hi?lo:0)),4);
+    }else if(['aov','gmv','netgmv'].includes(metric)&&f.tokens.length){
+      const kind=({partialrefund:'partial',fullrefund:'full',paidfee:'paid'})[f.tokens[0]]||f.tokens[0];
+      const subset=db.amounts.filter(([w,outcome])=>w>=lo&&w<=hi&&kind===outcome);
+      if(!subset.length||sites.length!==4||b!==2||a!==2||subset.some(r=>r[3]===null))reject('Outcome amounts are available across all cities, arms and hours together.');
+      v=sum(subset,metric==='netgmv'?4:3)/(metric==='aov'?sum(subset,2):1);
+    }else if(metric==='percent'||f.tokens.length){
+      const subset=db.cells.filter(r=>inside(r)&&f.predicate(r));
+      v=sum(subset,9);
+      if(part){
+        if(!v)reject('No matching reference orders. The percentage is undefined.');
+        const destination=filter({...part,weeks:part.weeks.length?part.weeks:[[lo,hi]]});
+        const k=part.targets.length?basketCount(db,rows.filter(destination.inside),part.targets[0]):
+          sum(subset.filter(r=>destination.inside(r)&&part.predicate(r)),9);
+        ratio=[k,v];v=100*k/v;
+        extra=' · subset '+describe(db,part,true);
+      }
+    }else if(f.targets.length){
+      v=basketCount(db,rows,f.targets[0]);
+    }else if(metric==='shared'){
+      let [u,w]=f.weeks.map(x=>x[0]).sort((a,b)=>a-b);
+      if(u===w)reject('Use two distinct weeks.');
+      v=sum(db.events.filter(([c,g,p,l,h])=>place(db.cities.indexOf(c),+(g==='free_delivery'))&&p===(b===2?'all':period[b])&&l===u&&h===w),5);
+      extra=' and '+w;
+    }else if(['subsequent','repeatvolume','repeat','buyers','repeatrate','frequency'].includes(metric)){
+      const buyers=db.buyers.filter(([c,g,l,h,p])=>place(c,g)&&l===lo&&h===hi&&b===p);
+      const total=sum(buyers,5),repeat=sum(buyers,6);
+      v={subsequent:n-total,repeatvolume:n-total+repeat,buyers:total,repeat,repeatrate:100*repeat/total,frequency:n/total}[metric];
+      if(metric==='repeatrate')ratio=[repeat,total];
+    }else{
+      v={orders:n,gmv,netgmv:gmv-refund,aov:gmv/n,margin,unit:margin/n,refundsum:refund,
+         refundrate:100*refund/gmv,avgtime:sum(rows,10)/n,discounts:sum(rows,7),fees:sum(rows,8),
+         revenue:.22*(gmv-sum(rows,7))+sum(rows,8)}[metric];
+      if(['unit','margin'].includes(metric))extra=a===2?' · after applicable store cost, before refunds':' · before shared store cost and refunds';
+    }
+    if(!Number.isFinite(v))reject('No measurable result in this selection.');
+    return {value:v,ratio,scope:describe(db,f)+extra};
+  }
+  function describe(db,f,short=false){
+    const {sites,lo,hi,b,a}=filter(f);
+    return [(!short||f.cities.length||f.exclude.length)&&(sites.length===4?'All cities':sites.map(i=>db.cities[i]).join(', ')),
+            (!short||b!==2)&&period[b],(!short||f.weeks.length)&&(lo===hi?'week '+lo:'weeks '+lo+'–'+hi),
+            (!short||a!==2)&&arms[a],f.tokens.join(' ').replace(/(lt|gt|le|ge|eq)(10|15)/g,(_,o,m)=>symbol(o)+m+' min'),
+            ...f.targets.map(([op,t])=>'GMV '+symbol(op)+'₹'+t)].filter(Boolean).join(' · ');
+  }
+  function symbol(op){return {lt:'<',gt:'>',le:'≤',ge:'≥',eq:'='}[op];}
+  function format(v,m){
+    if(['repeatrate','refundrate','percent'].includes(m))return num(v,2)+'%';
+    if(m==='perassigned')return num(v,4);
+    if(['subsequent','repeatvolume','assigned','orders','buyers','repeat','shared'].includes(m))return num(v);
+    if(['frequency','avgtime'].includes(m))return num(v,2);
+    return '₹'+num(v,2);
+  }
+  function summary(db,input){
+    const t=input.toLowerCase().trim().replace(/[?.!]$/,'');
+    const display=(text,detail)=>({ok:true,text,detail,metric:'report',rows:[]});
+    if(/^(?:how many (?:duplicate (?:order )?rows|duplicates) (?:did you remove|were removed)|how many raw rows (?:have timestamps in utc|were in utc))$/.test(t)&&db.answers){
+      const utc=t.includes('utc');return display(db.answers[utc?10:9],utc?'Rows marked UTC before cleaning':'Duplicate order rows removed before test exclusions');
+    }
+    if(/^(?:how many|count) (?:launch )?nights (?:were there|since launch)$/.test(t))
+      return display('56 nights','Eight complete weeks · 28 September through 22 November 2026.');
+    const q=/^(?:show )?q(?:uestion)?\s*(1[012]|[1-9])$/.exec(t);
+    if(q&&db.answers)return display(db.answers[+q[1]-1],'Published answer '+q[1]+' · see the 12 answers and SQL link below.');
+    if(/^(?:what (?:was|is) the )?(?:experiment )?night orders per assigned user(?: and (?:the )?(?:% )?lift)?$/.test(t)&&db.answers)
+      return display(db.answers[11],'Assigned users include non-buyers · free versus control · weeks 9–16.');
+    if(/^(?:did free delivery work|what (?:was|is) the (?:experiment result|lift|impact of free delivery)|should we (?:keep|stop) free delivery|did the fee waiver work)$/.test(t))
+      return display(db.experiment,'All assigned users · weeks 9–16 · before shared store cost.');
+    if(/^(?:(?:what is the |show |give me the )?(?:4.week |four.week )?forecast(?: for)?(?: night (?:orders|demand))?(?: for the next (?:4|four) weeks)?|how many night orders (?:should we expect|are forecast) (?:in |over )?the next (?:4|four) weeks)$/.test(t))
+      return display(db.forecast,'Network · all stores open · 23 Nov–20 Dec · 80% model intervals.');
+    if(/^(?:do night (?:users|buyers|customers) order more during the day(?: too)?|did night delivery build a habit)$/.test(t))
+      return display(db.day,'Day orders per user · weeks 9–16. Night users selected themselves. Both arms had access.');
+    return null;
+  }
+  function run(db,input){
+    try{
+      const info=summary(db,input);
+      if(info?.text)return info;
+      const plan=compile(input),{root,split,metric,ranking,difference}=plan;
+      let keys=[null];
+      if(split){
+        const {lo,hi,sites}=filter(root);
+        keys=root[split].length&&split!=='weeks'||plan.versus?root[split]:({cities:sites,arms:[0,1],periods:[0,1],
+          weeks:Array.from({length:hi-lo+1},(_,i)=>[lo+i,lo+i])})[split];
+      }
+      let rows=keys.map(k=>{
+        const f=split&&!plan.distribution?{...root,[split]:[k]}:root;
+        const target=plan.distribution?{...plan,part:{...plan.part,[split]:[k]}}:plan;
+        let label=split==='weeks'?'W'+k.join('–').replace(/^(\d+)–\1$/,'$1'):split?({cities:db.cities,arms,periods:period})[split][k]:'';
+        return {label,...compute(db,target,f)};
+      });
+      if(ranking){
+        if(rows.length<2)reject('Rank at least two groups. Remove the single-group filter.');
+        if(['best','worst'].includes(ranking)&&metric==='percent'&&plan.part.tokens.length!==1)reject('Specify highest or lowest for this comparison.');
+        const lowGood=metric==='refundrate'||metric==='avgtime'||plan.part?.tokens.some(x=>['late','refunded'].includes(x));
+        const low=ranking==='lowest'||ranking==='worst'&&!lowGood||ranking==='best'&&lowGood;
+        rows.sort((a,b)=>(a.value-b.value)*(low?1:-1));
+      }
+      const line=r=>(r.label?r.label+' · ':'')+format(r.value,metric)+(r.ratio?' ('+r.ratio.map(x=>num(x)).join(' / ')+')':'');
+      let result=rows.map(line).join('\n'),value=rows[0].value;
+      if(difference){
+        value=rows[0].value-rows[1].value;
+        const diff=['repeatrate','refundrate','percent'].includes(metric)?num(value,2)+' pp':format(value,metric);
+        result=rows[0].label+' minus '+rows[1].label+' = '+diff+'\n'+result;
+      }
+      return {ok:true,metric,value,rows,text:result,detail:metricNames[metric]+' · '+rows[0].scope+(rows.length>1?' (first row)':'')};
+    }catch(e){
+      if(!(e instanceof RangeError))throw e;
+      const q=input.toLowerCase();
+      const city=cities.find(c=>q.includes(c))||'';
+      const when=q.match(/\b(?:night|day)\b/)?.[0]||'';
+      const week=q.match(/\bweek (?:[1-9]|1[0-6])\b/)?.[0]||'';
+      const key=/refund.*gmv|gmv.*refund/.test(q)?'Net GMV':/late|promise|sla/.test(q)?'How many late orders':/buyer|customer/.test(q)?'How many distinct buyers':/aov|basket/.test(q)?'Average order value':'How many orders';
+      const suggestion=[key,when&&'at '+when,city&&'in '+city,week&&'in '+week].filter(Boolean).join(' ')+'?';
+      return {ok:false,text:e.message,suggestion,detail:'A simpler question may omit some filters. Check before running or open Streamlit for additional detail.'};
+    }
+  }
+  return {run,normalize,compile};
+})();
+if(typeof module!=='undefined')module.exports=NightOwl;

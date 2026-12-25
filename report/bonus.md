@@ -91,6 +91,19 @@ The table assumes everyone pays Rs 25 and all displaced orders transfer. The nex
 | 75 | 12,529 | 1,156 | 132,441 |
 | 100 | 13,684 | 0.00 | 204,111 |
 
+### Forecast accuracy by planning horizon
+
+At each weekly cutoff, select the model with the smallest mean absolute error on completed seven-night targets inside the training period. With fewer than two targets, repeat the last week. Freeze that choice and forecast each available horizon. Compare against an unchanged equal blend. No future target is used to choose its own model. This tests a weekly selection rule at longer horizons. The dataset is too short to tune on separate four-week windows.
+
+| Nights ahead | Windows | Inside 80% range | Interval score | Selected MAE | Fixed blend MAE |
+| --- | --- | --- | --- | --- | --- |
+| 7 | 6 | 5 | 274.05 | 78.96 | 61.46 |
+| 14 | 5 | 4 | 525.86 | 231.71 | 126.66 |
+| 21 | 4 | 2 | 883.57 | 402.04 | 209.82 |
+| 28 | 3 | 2 | 844.73 | 573.85 | 234.37 |
+
+MAE is in network orders per window. The 80% ranges come from 2,000 new simulated fee-model paths per cutoff, summed along each path before taking quantiles. Lower interval scores reward narrow ranges and penalize missed targets. Simulations use a separate seed from the primary holdout. Windows longer than a week overlap. Neither these few windows nor the historical choice of model family supports a calibration guarantee. [Inspect all outer forecasts](tables/forecast_nested.csv).
+
 ### Backtest
 
 A separate benchmark fits seven weekday levels and one linear time slope per city using only earlier nights. Negative counts are clipped to zero. Its unchanged-policy projection is **13,433 orders**. Extrapolation can amplify a short-lived launch trend. Keep this as a sensitivity check and compare the models on fresh, disjoint targets before switching.

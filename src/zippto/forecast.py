@@ -236,6 +236,48 @@ def replay_selection(weekly):
     return pd.DataFrame(rows)
 
 
+def horizon_checks(counts, size, weekly):
+    """Select on completed inner weeks only, then score untouched outer windows.
+
+    Origins shift weekly. All interval scores concern the fee model, regardless
+    of which point predictor wins the inner comparison.
+    """
+    origins = []
+    for end in range(14, counts.shape[2], 7):
+        train = counts[:, :, :end]
+        past = weekly.loc[weekly.training+7 <= end]
+        losses = past.groupby("model").absolute_error.mean()
+        folds = past.training.nunique()
+        name = losses.idxmin() if folds >= 2 else MODELS[0]
+        days = min(HORIZON, counts.shape[2]-end)
+        seasonal = predict(MODELS[0],train,size,days)
+        policy = predict(MODELS[-1],train,size,days)
+        blend = (seasonal+policy)/2
+        if name == TREND:
+            forecast = weekday_trend(train,days)
+        elif name in MODELS:
+            forecast = predict(name,train,size,days)
+        else:
+            assert name == "Equal seasonal and decay"
+            forecast = blend
+        rng = np.random.default_rng(2080+end)
+        rates = simulate(train,size,np.arange(end,end+days),rng)
+        paths = rng.poisson((rates*size[None,:,:,None]).sum(axis=2)).sum(axis=1).cumsum(axis=1)
+        for h in range(7,days+1,7):
+            actual = int(counts[:,:,end:end+h].sum())
+            low,high = np.quantile(paths[:,h-1],[.1,.9])
+            miss = max(0.,low-actual,actual-high)
+            origins.append(dict(training=end, inner_weeks=folds, horizon=h, selected=name,
+                predicted=forecast[...,:h].sum(), blend=blend[...,:h].sum(),
+                actual=actual,low=low,high=high,covered=int(miss==0),score80=high-low+10*miss))
+    details = pd.DataFrame(origins)
+    summary = details.assign(selected_mae=(details.predicted-details.actual).abs(),
+        blend_mae=(details.blend-details.actual).abs()).groupby("horizon",as_index=False).agg(
+        windows=("training","size"), covered=("covered","sum"), interval_score=("score80","mean"),
+        selected_mae=("selected_mae","mean"),blend_mae=("blend_mae","mean"))
+    return details, summary
+
+
 def run(con, users) -> dict:
     counts, size, cities = load(con, users)
     unit = unit_margins(users, cities)
@@ -288,6 +330,7 @@ def run(con, users) -> dict:
     check["origins"] = len(rolling)
     weekly = weekly_checks(counts, size)
     selection = replay_selection(weekly)
+    nested, horizons = horizon_checks(counts,size,weekly)
     check["selection_mae"] = round(float(selection.absolute_error.mean()),3)
     # Independent target weeks for a shorter-horizon interval diagnostic.
     # Freeze each simulated forecast before looking at the next seven nights.
@@ -311,6 +354,6 @@ def run(con, users) -> dict:
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
     plan = plan_forecast(projection, PLAN)
-    return {"transfer":transfer_scenarios(plan), "selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    return {"nested":nested, "horizons":horizons, "transfer":transfer_scenarios(plan), "selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan, "forecast_nightly": nightly}

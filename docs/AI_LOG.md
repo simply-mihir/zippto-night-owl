@@ -144,3 +144,11 @@ The first four sets became [120 regression questions](../tests/fixtures/order_qu
 The first new batch exposed a dangling OR after outcome words were removed. The second exposed currency before the fee noun and “but no delivery fee”. The third exposed an overconfident mapping of “made” to “on time”. This affected 5,519 Mumbai day orders in week 15, of which only 3,636 met the promise. The local classifier now requires separate evidence of timing. No weights were adjusted against these evaluations.
 
 A shared query plan carries the selected orders, denominator and Boolean expressions to a validated executor. Counts use disjoint cells, so overlapping events count once. Delivery time is grouped into five buckets around 10 and 15 minutes. Ambiguous Boolean combinations require parentheses. Customer histories, conditional monetary totals and saved experimental readouts use their own published data grains. The classifier still has a limited vocabulary.
+
+## Opening calculator and fresh questions
+
+A live audit found only five correct answers in twelve questions, with seven declines. The opening form also waited for Python, including one observation of more than eight minutes on a heavily loaded machine. Codex moved the first calculation into the browser page and kept the full Streamlit workspace available on demand. The two implementations use the same source data but have different language coverage.
+
+The first new calculator treated “control users” as a request for a distinct buyer count. In one example this returned 256 buyers for a request about 305 night orders in Hyderabad. The fix separates the governing measure from the experiment qualifier. The [validation notes](validation/README.md) include the first attempts, SQL comparison method and limitations for both 200-question sets. The current passing replays are regression evidence.
+
+Codex also compared models at weekly cutoffs using only settled inner results. The fixed blend missed by 234 orders on average over the three overlapping 28-night targets, compared with 574 for the weekly selection rule. These few windows cannot prove future accuracy.

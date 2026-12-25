@@ -49,7 +49,7 @@ def summary_tables():
 
 
 def preview():
-    """Use the browser engine at release time. No second parser in JavaScript."""
+    """Show worked examples computed by the Streamlit engine."""
     sys.path.insert(0, str(ROOT/"app"))
     import ask
     import browser_db
@@ -72,11 +72,35 @@ def preview():
         sys.path.pop(0)
 
 
+def instant_bundle():
+    """Embed version-matched facts and logic so chat needs no runtime or secondary fetch."""
+    folder = ROOT/"report"/"tables"
+    def rows(name):
+        with (folder/(name+".csv")).open() as f:
+            return list(csv.DictReader(f))
+    data = json.loads((ROOT/"app/data/instant.json").read_text())
+    data["answers"] = [r.split(" | ")[-1].removesuffix(" |") for r in
+                       (ROOT/"report/answer_table.md").read_text().split("## Q1")[0].splitlines() if r[2:3].isdigit()]
+    assert len(data["answers"])==12
+    primary = {r["metric"]:r for r in rows("experiment_primary")}
+    lift = float(primary["Night orders per user"]["lift"])
+    impact = float(primary["Night margin per user, before store cost (Rs)"]["diff"])
+    data["experiment"] = f"Night orders per assigned user {lift:+.2%}. Night margin per assigned user ₹{impact:+.2f}. Restore the ₹25 fee."
+    data["forecast"] = "\n".join(f"{r['scenario']} · {float(r['orders']):,.0f} ({float(r['lo80']):,.0f}–{float(r['hi80']):,.0f})"
+                                   for r in rows("forecast_network") if r["period"]=="All 28 nights")
+    day = float(rows("day_orders_groups")[0]["day_orders_after"])
+    never = json.loads((folder/"scalars.json").read_text())["day_orders_never_night_users"]["after"]
+    data["day"] = f"No clear daytime gain. Night buyers averaged {day:.3f} day orders versus {never:.3f} for everyone else."
+    payload = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
+    return (ROOT/"app/semantic.js").read_text()+"\nconst instantData="+payload+";"
+
+
 if __name__ == "__main__":
     (ROOT / "browser-text.json").write_text(bundle(lambda name: (ROOT / name).read_bytes()))
     token = version(lambda name: (ROOT / name).read_bytes())
     index = ROOT / "index.html"
     page = re.sub(r"\?release=[a-f0-9]{16}", "?release="+token, index.read_text())
+    page = re.sub(r"// START INSTANT.*?// END INSTANT", lambda _: "// START INSTANT\n"+instant_bundle()+"\n// END INSTANT", page,flags=re.S)
     cube = (ROOT / "app/data/quick.json").read_text().strip().replace("<", r"\u003c")
     page = re.sub(r"const quickData=.*?; // embedded cube", lambda _: "const quickData="+cube+"; // embedded cube", page)
     with (ROOT / "report/tables/experiment_primary.csv").open() as file:

@@ -840,6 +840,14 @@ def follow_up(question: str, previous: str, prior: Answer | None = None) -> str:
 def _business_terms(question):
     """Normalize definitions only when they restate the named metric exactly."""
     text = re.sub(r"^(?:q(?:uestion)?\s*)?\d{1,2}[.:)]\s+", "", question.replace("**","").lower())
+    text = re.sub(r"^(?:please )?(?:count|tally|give me the count of) (?!of )","how many ",text)
+    text = re.sub(r"\b(?:missed|overshot|breached|failed to meet) (?:the |their |its )?(?:promise|sla|deadline)\b","were late",text)
+    text = re.sub(r"\b(?:met|kept|hit) (?:the |their )?(?:promise|sla)\b","were on time",text)
+    text = re.sub(r"\b(?:strictly )?(longer|shorter) than (?=\w+ min)",lambda x: "more than " if x[1]=="longer" else "less than ",text)
+    text = re.sub(r"\bbut (?=(?:no more than|no less than|under|over|at most|at least|within) \w+ min)","and ",text)
+    text = re.sub(r"(?<!\()(?<!net )\bgmv (?:after (?:subtracting |removing |deducting )?|less |minus |net of )(?:all )?refunds?\b","net gmv",text)
+    text = re.sub(r"^(?:among|of|out of) (?:the )?(night|day)s?(?: orders)? (.+?), what (fraction|share|proportion|percentage) of (.+?) orders (came|come|originated) ",
+                  r"what \3 of \4 \1 orders \2 \5 ",text)
     # Normalize order nouns before the classifier AND the reference parser.
     text = re.sub(r"\bdeliveries\b","orders",text)
     text = re.sub(r"\brepeat rate (?:among|of|for) (night|day) (?:customers|users|buyers)\b",r"\1 repeat rate",text)
@@ -878,6 +886,48 @@ def _business_terms(question):
     return " ".join(text.split())
 
 
+def _numeric_plan(con, text):
+    """Bind one GMV threshold or two city operands, keeping their context intact."""
+    price = re.search(r"\b(?:cost |priced |worth |with (?:a )?(?:gmv|order value) )?(more than|above|greater than|over|less than|below|under|at least|at most|exactly) (?:₹|rs\.? ?|inr )\s*(\d+)\b(?![.,]\d)",text)
+    if price and re.search(r"\b(?:how many|number of|count of)\b",text) and "orders" in text and not re.search(r"\b(?:fee|charge|discount|refund|users?|buyers?|customers?)\b", text):
+        filters = _condition_scope(text[:price.start()]+" "+text[price.end():])
+        cube = json.loads((m.DATA/"instant.json").read_text())
+        value = int(price[2])
+        if value not in cube["cuts"]:
+            raise ValueError("Use a GMV cutoff from ₹100 to ₹1,500 in ₹50 steps.")
+        j = 11+2*cube["cuts"].index(value)
+        n = below = equal = 0
+        for row in cube["facts"]:
+            c,w,b,g = row[:4]
+            if (cube["cities"][c] in filters.cities and filters.weeks[0]<=w<=filters.weeks[1]
+                and m.BANDS[0 if b else 1] in filters.bands and filters.group in (None,("control","free_delivery")[g])):
+                n += row[4]
+                below += row[j]
+                equal += row[j+1]
+        op = price[1]
+        result = {"exactly":equal,"at least":n-below,"at most":below+equal}.get(op,
+            below if op in ("under","below","less than") else n-below-equal)
+        return Answer(f"**{int(result):,}** · GMV {op} ₹{value} · {conditions.describe(filters)}")
+    if re.search(r"\b(?:outnumber(?:ed)?|exceeded?|more orders? .* than)\b",text) and "orders" in text:
+        operands = re.findall(r"\b("+"|".join(CITY_WORDS.values())+r")\b",text)
+        if len(operands)!=2 or len(re.findall(r"\bweeks?\b",text))>1:
+            raise ValueError("Use two cities and a shared week or range.")
+        cleaned = re.sub(r"\b(?:outnumber(?:ed)?|exceeded?|those|more|than|by how many|and by how many|and if so)\b", " ", text)
+        cleaned = re.sub(r"\b("+"|".join(CITY_WORDS.values())+r")\b"," ",cleaned)
+        vals=[]
+        if re.search(r"\b(?:gmv|customers|users|buyers|aov|percent|share|margin|per)\b",cleaned):
+            raise ValueError("Use a common order outcome and one shared time window.")
+        for city in operands:
+            query="how many "+cleaned+" in "+city
+            plan=_condition_plan(query)
+            reply=execute(con,plan) if plan else _answer(con,query)
+            if not reply.understood or not re.match(r"^\*\*[\d,]+\*\*",reply.text):
+                raise ValueError("Ask for order counts in two cities with a shared selection.")
+            vals.append(int(reply.text.split("**")[1].replace(",","")))
+        return Answer(f"**{vals[0]-vals[1]:,}** · {operands[0].title()} ({vals[0]:,}) minus {operands[1].title()} ({vals[1]:,})")
+    return None
+
+
 def answer(con, question: str) -> Answer:
     if question=="ambiguous followup":
         return _refuse("The previous question had multiple matching filters. Please specify which one to replace.")
@@ -897,6 +947,9 @@ def answer(con, question: str) -> Answer:
     # model pass through the same compiler and plan validation.
     interpretations = ()
     try:
+        numeric = _numeric_plan(con, prepared)
+        if numeric is not None:
+            return numeric
         plan = _condition_plan(prepared)
         if plan is None:
             canonical, interpretations = language.interpret_phrases(prepared)

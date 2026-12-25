@@ -1,5 +1,13 @@
 # Walkthrough
 
+## First minute
+
+1. Open the [public page](https://simply-mihir.github.io/zippto-night-owl/). Select Mumbai, week 12, Control and Day. Look for 2,731 orders and ₹575.16 AOV. Expand the store comparison.
+2. In **Ask the data**, ask “How many orders in Hyderabad at night in week 13 cost more than ₹600?” Check for 147. A GMV cutoff can be any ₹50 step between ₹100 and ₹1,500. The export separates equality at each cutoff.
+3. Ask “What share of all night orders that were late or refunded came from Hyderabad?” The answer is 1,177 of 6,880 (17.11%). Orders matching both conditions count once. Expand **How to check an answer** to inspect startup and calculation times.
+4. Use **Open full Streamlit dashboard** for deeper analysis. Keep using the initial view until it offers to transfer your filters. The remaining walkthrough refers to Streamlit. Its local classifier, follow-ups and SQL are separate from the browser calculator.
+
+
 ## Which cleaning decision changed the answer most?
 
 I converted timestamps ending in Z to IST before deduplicating, assigning weeks or pricing riders. Without that step, 8,769 night orders fall out and 3,302 day orders enter. That gives 23,876 instead of 29,343. Only 1,133 duplicate rows are exact copies after typing. All 3,702 extras agree on business fields after normalising the time and store city, so one record per order ID is safe.
