@@ -107,8 +107,12 @@ The opening view includes example answers and a four-week forecast while Streaml
 
 The [question replay](tests/test_holdout.py) checks 144 questions against independent SQL in both dashboard engines after the raw archive is loaded. See the [AI log](docs/AI_LOG.md) for first-pass failures and limitations. The forecast now reports an 80% interval score alongside coverage so wider ranges incur a penalty.
 
+The [scope tests](tests/test_scope_matrix.py) replay 566 distinct questions against warehouse SQL. All supported calculations run through the shared query plan. The plan records the base separately from the slice. The executor uses the dashboard metrics, published service aggregates, buyer cohorts or saved report tables. Only metric queries with generated SQL show SQL.
+
+Try “Of all late night orders, what percentage came from Bengaluru?” or “How many customers ordered at night in both weeks 15 and 16?” Whole-hour windows use IST and exclude the end. The two-week overlap and first purchase measures use launch weeks only. The dashboard publishes counts without buyer identifiers. Free-form English outside the tested grammar can still require clarification.
+
 ### Startup and validation
 
-The initial dashboard supports city, arm, hour band and week filters, weekly comparisons and city-to-store drill-down without waiting for Python. Store figures are computed from each store’s own buyers. Selecting a store carries it into the full Streamlit drill-down. Day-only stores have no night volume and display a dash in that view. The Python runtime still needs to download before free-text chat and advanced views become available.
+The initial dashboard supports city, arm, hour band and week filters, weekly comparisons and city-to-store drill-down without waiting for Python. Store figures are computed from each store’s own buyers. Selecting a store carries it into Streamlit totals, charts, drill-down and weekly CSV. Choose All stores to clear the filter. Day-only stores have no night volume and display a dash in that view. The Python runtime still needs to download before free-text chat and advanced views become available.
 
 The [scope tests](tests/test_scope_matrix.py) replay 450 generated questions against warehouse SQL in both execution engines. They also verify the instant store table and the [six disjoint weekly forecast targets](report/tables/forecast_intervals.csv). See the [walkthrough](docs/WALKTHROUGH.md) for examples.

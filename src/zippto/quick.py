@@ -76,5 +76,30 @@ def publish(con, path):
     """).fetchall()
     if min(row[-1] for row in hours+medians) < 5:
         raise ValueError("Review small service cells before publication")
-    service = {"hours":hours,"medians":{"|".join(map(str,r[:4])):float(r[4]) for r in medians}}
+    # Only publish aggregate counts. A buyer belongs to one city and one arm.
+    events = con.execute("""
+        WITH active AS (
+            SELECT DISTINCT city,experiment_group,customer_id,week_no,
+                unnest(['all',if(is_night,'night','day')]) AS period
+            FROM fct_orders WHERE is_post_launch
+        )
+        SELECT city,experiment_group,period,first_week,0,count(*) FROM (
+            SELECT city,experiment_group,period,customer_id,min(week_no) first_week
+            FROM active GROUP BY ALL
+        ) GROUP BY ALL
+        UNION ALL
+        SELECT a.city,a.experiment_group,a.period,a.week_no,b.week_no,count(*)
+        FROM active a JOIN active b USING(city,experiment_group,period,customer_id)
+        WHERE a.week_no<b.week_no GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    if min(r[-1] for r in events)<5:
+        raise ValueError("Review small buyer cells before publication")
+    outcomes = con.execute("""
+        SELECT city,experiment_group,week_no,order_hour,countif(not is_on_time),
+               countif(refund_amount>0),countif(discount>0),countif(delivered_minutes<10),
+               countif(delivered_minutes<=10),countif(delivered_minutes<15),countif(delivered_minutes<=15)
+        FROM fct_orders WHERE is_post_launch GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    assert [r[:4] for r in hours]==[r[:4] for r in outcomes]
+    service = {"events":events,"outcomes":[r[4:] for r in outcomes],"hours":hours,"medians":{"|".join(map(str,r[:4])):float(r[4]) for r in medians}}
     path.with_name("service.json").write_text(json.dumps(service,separators=(",",":"))+"\n")

@@ -182,6 +182,18 @@ def block_check(counts, size, seed=173):
     return pd.DataFrame(rows)
 
 
+TREND = "Weekday plus linear trend"
+
+
+def weekday_trend(train, horizon):
+    """Fit an intercept for each weekday and a common daily slope per city."""
+    n = train.shape[-1]
+    def design(t):
+        return np.column_stack((np.eye(7)[t % 7], t))
+    coef = np.linalg.lstsq(design(np.arange(n)), train.sum(axis=1).T, rcond=None)[0]
+    return (design(np.arange(n,n+horizon)) @ coef).T.clip(min=0)
+
+
 def weekly_checks(counts, size):
     """Disjoint target weeks. Each fit sees only observations prior to its cutoff."""
     rows = []
@@ -189,6 +201,7 @@ def weekly_checks(counts, size):
         train = counts[:, :, :end]
         forecasts = {name: predict(name, train, size, 7).sum() for name in MODELS}
         forecasts["Equal seasonal and decay"] = (forecasts[MODELS[0]] + forecasts[MODELS[-1]]) / 2
+        forecasts[TREND] = weekday_trend(train,7).sum()
         actual = counts[:, :, end:end+7].sum()
         for name, estimate in forecasts.items():
             rows.append(dict(training=end, model=name, predicted=estimate, actual=actual,
@@ -208,6 +221,7 @@ def run(con, users) -> dict:
         candidates = {name:predict(name, counts[:, :, :origin], size, actual.shape[1]).sum(axis=1)
                       for name in MODELS}
         candidates["Equal seasonal and decay"] = (candidates[MODELS[0]] + candidates[MODELS[-1]])/2
+        candidates[TREND] = weekday_trend(counts[:,:,:origin],actual.shape[1])
         for name, prediction in candidates.items():
             for city, y, pred in zip([*cities, "Network"], [*actual, actual.sum(axis=0)],
                                      [*prediction, prediction.sum(axis=0)]):
@@ -259,6 +273,8 @@ def run(con, users) -> dict:
                               miss=miss,score80=high-low+10*miss))
     intervals = pd.DataFrame(intervals)
     check.update(weekly_covered=int(intervals.miss.eq(0).sum()),weekly_score=float(intervals.score80.mean()))
+    check["weekly_errors"] = {k:round(float(v),3) for k,v in weekly.groupby("model").absolute_error.mean().items()}
+    check["trend_orders"] = round(float(weekday_trend(counts,HORIZON).sum()))
     blend = weekly[weekly.model == "Equal seasonal and decay"]
     # Stress case: the worst observed weekly miss persists in all four weeks.
     stress = float(blend.absolute_error.max() * HORIZON / 7)

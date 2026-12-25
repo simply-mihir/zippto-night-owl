@@ -113,6 +113,38 @@ def test_query_matrix(con, monkeypatch):
         add(f"What proportion of {period} orders in {city} during week {w} for the {label} arm were late?",f"select countif(not is_on_time),count(*) {scope} and {band}")
     assert len(cases) == 450
 
+    # Round 6
+    rng=random.Random(344256)
+    for _ in range(14):
+        c=rng.choice(m.CITIES);w=rng.randint(9,16);a=rng.choice(['control','free_delivery']);arm=a.replace('_',' ')
+        p=rng.choice(['day','night']);b="is_night" if p=='night' else "not is_night"
+        area=f"city='{c}' and experiment_group='{a}'"
+        post="from fct_orders where is_post_launch"
+        add(f"Among all orders since launch, what fraction were late in {c} between 12 AM and 3 AM during week {w}?",f"select countif(city='{c}' and order_hour<3 and not is_on_time and week_no={w}),count(*) {post}")
+        add(f"Of all {p} orders in week {w}, what proportion were delivered in under fifteen minutes in {c}?",f"select countif(delivered_minutes<15 and city='{c}'),count(*) {post} and week_no={w} and {b}")
+        add(f"What fraction of all assigned customers in the {arm} arm placed a {p} order in {c} in week {w}?",f"select count(distinct customer_id),(select count(*) from dim_experiment where experiment_group='{a}') {post} and {area} and {b} and week_no={w}")
+        add(f"How many {arm} users in {c} made their first {p} order in week {w}?",f"select count(*) from (select customer_id {post} and {area} and {b} group by 1 having min(week_no)={w})","count")
+        if w!=9:
+            add(f"How many buyers in {c} placed {p} orders in both weeks 9 and {w}?",f"select count(*) from (select customer_id {post} and city='{c}' and {b} and week_no in (9,{w}) group by 1 having count(distinct week_no)=2)","count")
+        add(f"Out of all refunded {p} orders in week {w}, what percentage came from the {arm} group in {c}?",f"select countif({area}),count(*) {post} and {b} and week_no={w} and refund_amount>0")
+        add(f"How many customers assigned to the {arm} group in {c} did not place any orders in week {w}?",f"select (select count(*) from dim_customer join dim_experiment using(customer_id) where {area})-count(distinct customer_id) {post} and {area} and week_no={w}","count")
+    assert len(cases) == 522
+
+    # Round 7
+    rng=random.Random(683015)
+    for _ in range(10):
+        c=rng.choice(m.CITIES);w=rng.randint(9,16);a=rng.choice(['control','free_delivery']);arm=a.replace('_',' ')
+        area=f"city='{c}' and experiment_group='{a}'"
+        post="from fct_orders where is_post_launch"
+        add(f"Of the orders delivered late at night, what fraction were in {c} in week {w}?",f"select countif(city='{c}' and week_no={w}),count(*) {post} and is_night and not is_on_time")
+        add(f"In {c}, what proportion of assigned users in the {arm} group never placed a night order?",f"select count(*)-sum(n),count(*) from (select customer_id,coalesce(max(is_night::int),0) n from dim_customer join dim_experiment using(customer_id) left join (select customer_id,is_night {post}) using(customer_id) where {area} group by 1)")
+        add(f"What proportion of all orders from 11 PM to 2 AM in week {w} were delivered on time in {c}?",f"select countif(is_on_time and city='{c}'),count(*) {post} and (order_hour>=23 or order_hour<2) and week_no={w}")
+        add(f"How many users in the {arm} arm in {c} never ordered since launch?",f"select (select count(*) from dim_customer join dim_experiment using(customer_id) where {area})-count(distinct customer_id) {post} and {area}","count")
+        add(f"How many orders in the {arm} group in {c} were delivered in less than fifteen minutes during week {w}?",f"select countif(delivered_minutes<15) {post} and week_no={w} and {area}","count")
+        add(f"Out of all assigned users across all four cities, what percentage placed a night order in {c} during week {w}?",f"select count(distinct customer_id),(select count(*) from dim_experiment) {post} and week_no={w} and city='{c}' and is_night")
+    assert len(cases) == 566
+
+
     with m.connect() as native:
         for web, engine in [(True, browser_db.Connection()), (False, native)]:
             monkeypatch.setattr(m, "BROWSER", web)

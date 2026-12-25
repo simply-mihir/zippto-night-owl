@@ -64,7 +64,7 @@ def test_reference_populations(question, expected, native, web, monkeypatch):
     "What percentage of repeat customers ordered at night?",
     "What percent of refunds were at night?",
     "What percent of night orders are day orders?",
-    "How many customers ordered at night in both weeks 15 and 16?",
+    "How many customers ordered at night in all three weeks 14, 15 and 16?",
     "What share of refunded orders were on time at night?",
     "What share of all orders came from Mumbai and Hyderabad at night?",
     "What percent of orders came from Mumbai at night?",

@@ -326,6 +326,8 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
+A separate benchmark fits seven weekday levels and one linear time slope per city using only earlier nights. Negative counts are clipped to zero. Its unchanged-policy projection is **{fc["check"]["trend_orders"]:,} orders**. Extrapolation can amplify a short-lived launch trend. Keep this as a sensitivity check and compare the models on fresh, disjoint targets before switching.
+
 **Planning check.** Repeating the latest week gives {fc["check"]["seasonal"]:,} orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The primary 28-night holdout had {fc["check"]["actual"]:,} orders, outside the model’s simulated 80% range of {fc["check"]["low"]:,.0f}–{fc["check"]["high"]:,.0f}. Allow spare capacity. Neither method has enough independent validation to establish a winner.
 
 {table(fc["validation"].query("city == 'Network' and horizon == 28"), {"model":"Full holdout","actual":"Actual","predicted":"Projected","bias":"Forecast minus actual","mae":"Nightly MAE","wape":"Nightly WAPE %","total_error_pct":"Total error %"})}

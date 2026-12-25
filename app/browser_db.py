@@ -63,6 +63,7 @@ class Connection:
                              refund_incidence=100*part.refunded_orders.sum()/n, ten_rate=100*part.within_ten.sum()/n,
                              margin_pct=100*margin/gmv, on_time=100*part.on_time_count.sum()/n, refund_rate=100*refunds/gmv,
                              late_count=n-part.on_time_count.sum(), late_rate=100*(n-part.on_time_count.sum())/n,
+                             strict15_count=part.under_fifteen.sum(), strict15_rate=100*part.under_fifteen.sum()/n,
                              fifteen_count=part.within_fifteen.sum(), fifteen_rate=100*part.within_fifteen.sum()/n,
                              discounted_count=part.discounted.sum(), discounted_rate=100*part.discounted.sum()/n,
                              discount_per_order=discounts/n,

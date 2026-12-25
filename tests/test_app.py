@@ -246,3 +246,16 @@ def test_browser_matches_server(app_con, monkeypatch):
                 patch.setattr(m, "BROWSER", True)
                 web = m.query(browser, filters, by).data
             pd.testing.assert_frame_equal(server, web[server.columns], check_dtype=False, atol=1e-5)
+
+
+def test_store_headline_matches_quick_view():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.multiselect(key="cities").set_value(["Mumbai"])
+    at.multiselect(key="bands").set_value([m.NIGHT_BAND])
+    at.select_slider(key="weeks").set_value((16, 16)).run()
+    at.selectbox(key="pinned_store").set_value("SMUM00").run()
+    assert not at.exception and values(at)["Orders"]=="296"
+    at.selectbox(key="pinned_store").set_value(None).run()
+    assert not at.exception and values(at)["Orders"]=="1,111"
+    at.button(key="reset").click().run()
+    assert not at.exception and values(at)["Orders"]=="173,726"

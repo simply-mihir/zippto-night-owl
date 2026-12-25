@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/quick.json?release=d4c20f3337153d81" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/quick.json?release=94822c5fcf911cab" as="fetch" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
 <style>
 body{margin:0}
@@ -63,7 +64,7 @@ body{margin:0}
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=d4c20f3337153d81';
+const asset=path=>'./'+path+'?release=94822c5fcf911cab';
 const el=id=>document.getElementById(id);
 for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
 const selects=[...el('filters').querySelectorAll('select')];
@@ -126,7 +127,7 @@ fetch(asset('app/data/quick.json')).then(r=>r.json()).then(data=>{
      rows.push(row('W'+w,weekly,()=>{explored=true;el('week').value=String(w);refresh()},Number(keys[1])===w));
    }
    el('rows').replaceChildren(...rows);
-   el('scope').textContent=(store?store+' · Store view. See Drill down in Streamlit. ':'')+(values?'':'No orders match these filters. ')+(keys[2]==='All'?'Includes applicable night store costs.':'Arm margins exclude shared store costs.')+' Before refunds. Repeat means two or more orders in the selection. On time uses the 15-minute night or 10-minute day promise.';
+   el('scope').textContent=(store?store+' · Store view. Applies to Streamlit totals too. ':'')+(values?'':'No orders match these filters. ')+(keys[2]==='All'?'Includes applicable night store costs.':'Arm margins exclude shared store costs.')+' Before refunds. Repeat means two or more orders in the selection. On time uses the 15-minute night or 10-minute day promise.';
  }
  el('filters').onchange=e=>{if(e.target===city)store=null;refresh()};
  el('up').onclick=()=>{if(!store)city.value='All';store=null;refresh()};
@@ -143,7 +144,7 @@ const observer=new MutationObserver(()=>{
  if(!root.querySelector('[data-testid="stMetric"]'))return;
  observer.disconnect();
  if(!explored){show();return}
- el('loading').textContent='Streamlit is ready. Your selection carries over. See stores in Drill down.';
+ el('loading').textContent='Streamlit is ready. Your selection carries over. Store filters carry over to charts and totals.';
  document.querySelector('#boot progress').remove();
  el('open').hidden=false;
  el('open').onclick=async()=>{

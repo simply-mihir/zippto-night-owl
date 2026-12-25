@@ -131,6 +131,15 @@
   "origins": 3,
   "weekly_covered": 5,
   "weekly_score": 268.75,
+  "weekly_errors": {
+   "Average of all nights": 156.341,
+   "Average of last 14 nights": 98.917,
+   "Control rate + decaying lift": 74.666,
+   "Equal seasonal and decay": 61.457,
+   "Same night last week": 79.333,
+   "Weekday plus linear trend": 132.817
+  },
+  "trend_orders": 13433,
   "stress_low": 13392.3824,
   "stress_high": 14598.1312,
   "weekly_mae": 61.4573978,

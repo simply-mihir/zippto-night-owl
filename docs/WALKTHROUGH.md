@@ -68,3 +68,10 @@ In **Ask the data**, ask “Which city had the lowest percentage of on-time day 
 Ask “What share of all night orders placed in week 12 were refunded in Bengaluru?” The answer is 56 out of 3,560, or 1.57%. The week defines the total. In contrast, “What share of all night orders since launch were refunded in Bengaluru during week 12?” uses 29,343 as the denominator.
 
 A week attached to a buyer cohort usually restricts the purchases. To qualify a customer by activity that week, say “buyers who placed at least two orders that week”. Median delivery time uses precomputed medians for individual launch weeks and the whole launch period. Whole-hour order shares use IST, including the start and excluding the end.
+
+## Verify the reference population
+
+- Ask “What percentage of all orders since launch came from Mumbai between 1 AM and 3 AM?” Check 4,303 / 173,726 = 2.48%. Moving Mumbai into the base gives 4,303 / 53,326 = 8.07%.
+- Ask “What proportion of all assigned users placed a night order in Bengaluru?” Check 3,089 / 42,000 = 7.35%. Starting with “In Bengaluru” fixes the assignment population to the city and gives 3,089 / 14,374 = 21.49%.
+- Ask “How many customers ordered at night in both weeks 15 and 16?” The 923 buyers are counted once each. The published table joins distinct buyer weeks before aggregating away the IDs.
+- Select Night, Mumbai, SMUM00 and W16 in the opening dashboard. The same 296 orders should appear in Streamlit. Clear the store filter to see 1,111 orders across Mumbai.

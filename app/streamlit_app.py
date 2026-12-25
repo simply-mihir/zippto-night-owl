@@ -4,6 +4,7 @@ import importlib
 import json
 import threading
 from pathlib import Path
+from dataclasses import replace
 
 import pandas as pd
 import streamlit as st
@@ -102,7 +103,7 @@ def metric_table(data: pd.DataFrame, label: str) -> None:
 
 def reset_filters():
     st.session_state.update(weeks=(m.LAUNCH_WEEK, m.LAST_WEEK), cities=[], bands=[], group=None,
-                            drill_city=None, drill_store=None, metric="margin_per_order", split="period")
+                            drill_city=None, drill_store=None, pinned_store=None, metric="margin_per_order", split="period")
 
 
 def dashboard() -> None:
@@ -118,7 +119,7 @@ def dashboard() -> None:
             if len(selection)==5 and selection[0] in m.CITIES:
                 state.drill_city = selection[0]
                 if selection[4] in m.stores(connection(), selection[0]):
-                    state.drill_store = selection[4]
+                    state.pinned_store = selection[4]
             state.update(state.saved_selection)
             state.imported = True
         for key, value in state.saved_selection.items():
@@ -136,6 +137,16 @@ def dashboard() -> None:
         st.session_state.saved_selection = dict(weeks=tuple(weeks), cities=list(cities), bands=list(bands), group=group)
     filters = m.Filters(tuple(cities) or m.CITIES, tuple(bands) or m.BANDS, tuple(weeks), group)
 
+    if len(cities)==1:
+        options = [None, *m.stores(connection(), cities[0])]
+        if st.session_state.get("pinned_store") not in options:
+            st.session_state.pinned_store = None
+        store = st.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
+        if store:
+            filters = replace(filters,store=store)
+            st.caption(f"{cities[0]} · {store} applies to every chart and the weekly export. Choose All stores to return to the city.")
+    else:
+        st.session_state.pinned_store = None
     total, cost_included = run(filters)
     if total.empty:
         st.info("No delivered orders match these filters. Night delivery only began in week 9.")
@@ -169,6 +180,8 @@ def dashboard() -> None:
                             format_func=lambda s: {"period": "Night and day"}.get(s, m.DIMENSIONS[s][0]) if s else "No split", key="split")
     scope = " · ".join([", ".join(cities) or "All cities", ", ".join(bands) or "All hours",
                         f"Weeks {weeks[0]}–{weeks[1]}", m.GROUPS.get(group,"Both arms")])
+    if filters.store:
+        scope += " · " + filters.store
     st.markdown(f"**{names[metric]} by week**")
     st.caption(scope)
     if split == "group" and metric.startswith("margin"):
@@ -189,6 +202,7 @@ def dashboard() -> None:
         export["Store costs included"] = cost_included
         export["Cities"] = ", ".join(filters.cities)
         export["Hour bands"] = ", ".join(filters.bands)
+        export["Store"] = filters.store or "All"
         export["Arm"] = group or "Both"
         st.download_button("Weekly CSV", export.to_csv(index=False).encode("utf-8-sig"),
                            file_name="zippto-weekly.csv", mime="text/csv")
@@ -199,18 +213,23 @@ def trend_data(filters: m.Filters, split: str | None) -> pd.DataFrame:
     if split is None:
         return run(filters, "week")[0]
     if split == "city":
-        options = {c: m.Filters((c,), filters.bands, filters.weeks, filters.group) for c in filters.cities}
+        options = {c: replace(filters,cities=(c,)) for c in filters.cities}
     elif split == "period":
         day = tuple(b for b in filters.bands if b != m.NIGHT_BAND)
         night = tuple(b for b in filters.bands if b == m.NIGHT_BAND)
-        options = {n: m.Filters(filters.cities, b, filters.weeks, filters.group) for n, b in (("Night", night), ("Day", day)) if b}
+        options = {n: replace(filters,bands=b) for n, b in (("Night", night), ("Day", day)) if b}
     else:
-        options = {m.GROUPS[g]: m.Filters(filters.cities, filters.bands, filters.weeks, g) for g in m.GROUPS if filters.group in (None, g)}
+        options = {m.GROUPS[g]: replace(filters,group=g) for g in m.GROUPS if filters.group in (None, g)}
     return pd.concat([run(f, "week")[0].assign(series=name) for name, f in options.items()], ignore_index=True)
 
 
 def drill_down(filters: m.Filters) -> None:
     st.subheader("Drill down")
+    if filters.store:
+        st.caption(f"{filters.store} · selected weeks and hour bands")
+        metric_table(run(filters,"week")[0],"Week")
+        metric_table(run(filters,"hour_band")[0],"Hour band")
+        return
     left, right, _ = st.columns([2, 2, 4])
     city = left.selectbox("City", [None, *filters.cities], format_func=lambda c: c or "All cities", key="drill_city")
     if city is None:
@@ -341,7 +360,10 @@ def forecast_view():
                f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
                f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
                "The stress range has no assigned probability.")
+    st.caption(f"Unchanged fees · the weekday trend projects {check['trend_orders']:,} orders. "
+               "Compare errors below before using a short trend for staffing.")
     with st.expander("Weekly network demand and forecast validation"):
+        st.dataframe(pd.DataFrame(list(check["weekly_errors"].items()), columns=["Benchmark","Weekly MAE (orders)"]).sort_values("Weekly MAE (orders)").round(1),hide_index=True)
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
         st.markdown((REPORT / "bonus.md").read_text().split("### Backtest")[-1].replace("tables/forecast_validation.csv", "https://github.com/simply-mihir/zippto-night-owl/blob/main/report/tables/forecast_validation.csv"))
     st.markdown(f"**{city} · nightly demand**")
@@ -436,10 +458,11 @@ def chat() -> None:
 - **Experiment group size** includes everyone assigned. Ask for *active buyers* to count purchasers.
 - **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
 - **Shares** use the population after “of”. Compare “What share of all night orders were refunded in Mumbai?” with “What share of night orders in Mumbai were refunded?” The first uses the network total and the second uses Mumbai.
-- **Delivery speed** distinguishes *under 10 minutes* from *within 10 minutes*. Only the latter includes deliveries at exactly 10 minutes.
+- **Delivery speed** distinguishes *under 10 minutes* from *within 10 minutes*. Only the latter includes deliveries at exactly 10 minutes. The same rule applies at 15 minutes.
 - **Clock times** support whole-hour order counts and shares with AM or PM at both ends. Median delivery time is available for one launch week or all eight together.
 - **Rankings** compare each city’s own rate. For a distribution ask “What share of all refunded orders came from each city?”.
 - **Buyers** can qualify in one period only, in both, or across all assigned users. Ask for *active* users to exclude non-buyers.
+- **Buyer history** supports first purchases since launch and two specific launch weeks. Try “How many night buyers placed orders in both weeks 9 and 16?” Use “all assigned users” for the full experiment denominator.
 - **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
 - **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities.
 """)

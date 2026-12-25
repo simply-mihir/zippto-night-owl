@@ -45,7 +45,7 @@ def export(con, target):
               sum(refund_amount) AS refund_amount, sum(is_on_time::INT) AS on_time_count,
               countif(refund_amount > 0) AS refunded_orders, countif(delivered_minutes <= 10) AS within_ten,
               countif(refund_amount > 0 AND NOT is_on_time) AS late_refunded,
-              countif(delivered_minutes < 10) AS under_ten, countif(delivered_minutes <= 15) AS within_fifteen, countif(discount > 0) AS discounted,
+              countif(delivered_minutes < 15) AS under_fifteen, countif(delivered_minutes < 10) AS under_ten, countif(delivered_minutes <= 15) AS within_fifteen, countif(discount > 0) AS discounted,
               sum(delivered_minutes) AS minutes, round(sum(margin_before_store),4) AS margin_before_store
               FROM fct_orders GROUP BY ALL ORDER BY ALL""",
         "store_nights": """SELECT city, store_id, (date_diff('day', DATE '2026-08-03', night_date) // 7 + 1) AS week_no,

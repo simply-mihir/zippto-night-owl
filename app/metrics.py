@@ -27,6 +27,7 @@ METRICS = {
     "joint_rate":"Share of orders late and refunded",
     "late_count":"Late orders", "late_rate":"Late delivery rate",
     "discounted_count":"Discounted orders", "discounted_rate":"Orders with a discount",
+    "strict15_count":"Orders under 15 minutes", "strict15_rate":"Under 15 minutes",
     "fifteen_count":"Orders within 15 minutes", "fifteen_rate":"Within 15 minutes",
     "discount_per_order":"Discount per order",
     "under_ten": "Orders under 10 minutes", "under_rate": "Under 10 minutes",
@@ -58,6 +59,7 @@ class Filters:
     weeks: tuple[int, int] = (LAUNCH_WEEK, LAST_WEEK)
     group: str | None = None
     store: str | None = None
+    before_store: bool = False
 
     def without_group(self) -> "Filters":
         return replace(self, group=None)
@@ -114,7 +116,7 @@ def query(con: duckdb.DuckDBPyConnection, f: Filters, by: str | None = None) -> 
     group is selected or compared, margin is reported before store cost and the result says so.
     """
     expression = DIMENSIONS[by][1] if by else "'All'"
-    cost_included = f.group is None and by != "group"
+    cost_included = not f.before_store and f.group is None and by != "group"
     where, values = _where(f)
     cost_where = _where(f, for_costs=True)[0]
     if not cost_included or NIGHT_BAND not in f.bands:
@@ -143,7 +145,7 @@ totals AS (SELECT dim, sum(n)::BIGINT AS orders, sum(gmv)::DOUBLE AS gmv, sum(gm
                   sum(delivery_fee)::DOUBLE AS fee_total, sum(late_refunded)::BIGINT AS joint_count,
                   sum(refund_amount)::DOUBLE AS refunds, sum(margin_before_store) AS margin,
                   sum(refunded_orders)::BIGINT AS refunded_orders, sum(on_time_count)::BIGINT AS on_time_count,
-                  sum(within_fifteen)::BIGINT AS fifteen_count, sum(discounted)::BIGINT AS discounted_count,
+                  sum(under_fifteen)::BIGINT AS strict15_count, sum(within_fifteen)::BIGINT AS fifteen_count, sum(discounted)::BIGINT AS discounted_count,
                   sum(under_ten)::BIGINT AS strict_count, 100.0 * sum(under_ten) / sum(n) AS under_rate,
                   sum(within_ten)::BIGINT AS ten_count, 100.0 * sum(within_ten) / sum(n) AS ten_rate,
                   100.0 * sum(on_time_count) / sum(n) AS on_time,
@@ -155,6 +157,7 @@ SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
        orders - on_time_count AS late_count, 100.0 - on_time AS late_rate,
+       strict15_count, 100.0 * strict15_count / orders AS strict15_rate,
        fifteen_count, 100.0 * fifteen_count / orders AS fifteen_rate,
        discounted_count, 100.0 * discounted_count / orders AS discounted_rate,
        discounts / orders AS discount_per_order,
@@ -215,7 +218,7 @@ def show(metric: str, value: float) -> str:
         return "-"
     if metric in ("fee_total", "discount_per_order", "discount_total", "gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
-    if metric in ("exact_rate", "joint_rate", "late_rate", "discounted_rate", "fifteen_rate", "repeat_share", "subsequent_share", "margin_pct", "ten_rate", "under_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
+    if metric in ("exact_rate", "joint_rate", "late_rate", "discounted_rate", "strict15_rate", "fifteen_rate", "repeat_share", "subsequent_share", "margin_pct", "ten_rate", "under_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"
     if metric == "orders_per_customer":
         return f"{value:.2f}"

@@ -85,6 +85,8 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 
 ### Backtest
 
+A separate benchmark fits seven weekday levels and one linear time slope per city using only earlier nights. Negative counts are clipped to zero. Its unchanged-policy projection is **13,433 orders**. Extrapolation can amplify a short-lived launch trend. Keep this as a sensitivity check and compare the models on fresh, disjoint targets before switching.
+
 **Planning check.** Repeating the latest week gives 14,152 orders over four weeks at unchanged terms. Use it as a staffing benchmark. Use the decay model for fee scenarios. The primary 28-night holdout had 14,280 orders, outside the model’s simulated 80% range of 13,688–14,208. Allow spare capacity. Neither method has enough independent validation to establish a winner.
 
 | Full holdout | Actual | Projected | Forecast minus actual | Nightly MAE | Nightly WAPE % | Total error % |
@@ -94,6 +96,7 @@ Assumes everyone pays Rs 25 and the closed stores' orders move to the open ones.
 | Average of all nights | 14,280 | 15,063 | 783.00 | 29.26 | 5.74 | 5.48 |
 | Control rate + decaying lift | 14,280 | 13,958 | -321.54 | 20.14 | 3.95 | 2.25 |
 | Equal seasonal and decay | 14,280 | 14,099 | -180.77 | 17.91 | 3.51 | 1.27 |
+| Weekday plus linear trend | 14,280 | 13,250 | -1,030 | 39.00 | 7.65 | 7.21 |
 
 [City and horizon diagnostics](tables/forecast_validation.csv) include signed total bias, nightly mean absolute error and weighted absolute percentage error.
 
@@ -122,6 +125,7 @@ Refitting through each cutoff from 14 to 49 nights gives 6 non-overlapping targe
 | Control rate + decaying lift | -49.06 | 74.67 |
 | Equal seasonal and decay | -5.53 | 61.46 |
 | Same night last week | 38.00 | 79.33 |
+| Weekday plus linear trend | -93.04 | 132.82 |
 
 ### One-week interval check
 
