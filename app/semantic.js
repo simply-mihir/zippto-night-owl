@@ -195,7 +195,9 @@ const NightOwl = (() => {
     s=s.replace(/\b(larger|bigger|higher|greater|smaller|lower|more|fewer) (?:for |in |among |during |at )?(control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram|week \d+) or (?:for |in |among |during |at )?(control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram|week \d+)\b/g,'$2 versus $3')
       .replace(/\b(?:which|what) (?:group|arm|city|period) (?:had|saw|recorded) (?:the )?(?:higher|larger|lower|smaller) (.+?) (control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram) or (control|treatment|night|day|bengaluru|hyderabad|mumbai|gurugram)\b/g,'$1 $2 versus $3');
     s=s.replace(/\bpercent of (night|day) gmv (?:was |is )?refunded\b/g,'$1 refundrate')
-      .replace(/\bpercent of ((?:night |day )?orders) that (?:were|are|arrived|had) (ontime|late|refunded|discounted|early)\b/g,'percent of $1 were $2')
+      // A relative clause qualifies the reference population if another
+      // outcome follows. Only lift it to the numerator for a terminal clause.
+      .replace(/\bpercent of ((?:night |day )?orders) that (?:were|are|arrived|had) (ontime|late|refunded|discounted|early)\b(?!.*\b(?:were|are|had|have|arrived|received|came|cost|took|got|did|missed|originated|occurred|happened|qualified)\b)/g,'percent of $1 were $2')
       .replace(/\b(?:were|are) there (?:more|fewer) (.*?) (?:for|in|among) (control|treatment) or (control|treatment)\b/g,'$1 $2 versus $3')
       .replace(/\b(different|distinct|unique) (night|day) buyers\b/g,'$2 buyers');
     const rankingQuestion=/\bwhich (?:group|city|week|period)\b/.test(s);
