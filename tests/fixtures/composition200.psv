@@ -1,0 +1,240 @@
+# Transfer family 1
+How many night transactions above ₹893 were recorded by the control group in Hyderabad in W10?|n ctrl hy w10 gt893
+How many night transactions above ₹677 were recorded by the treatment group in Gurugram in W9?|n free gu w9 gt677
+How many night transactions above ₹459 were recorded by the control group in Mumbai in W10?|n ctrl mu w10 gt459
+How many day transactions above ₹651 were recorded by the treatment group in Bengaluru in W14?|d free be w14 gt651
+How many night transactions above ₹373 were recorded by the treatment group in Mumbai in W14?|n free mu w14 gt373
+# Transfer family 2
+Count day checkouts that cost at most INR 277 in Bengaluru for the treatment arm in week 12.|d be free w12 le277
+Count night checkouts that cost at most INR 295 in Mumbai for the control arm in week 11.|n mu ctrl w11 le295
+Count night checkouts that cost at most INR 645 in Mumbai for the control arm in week 9.|n mu ctrl w9 le645
+Count day checkouts that cost at most INR 791 in Bengaluru for the control arm in week 15.|d be ctrl w15 le791
+Count night checkouts that cost at most INR 796 in Bengaluru for the treatment arm in week 10.|n be free w10 le796
+# Transfer family 3
+In Bengaluru during W13 what share of day orders were worth more than ₹570?|d be w13|%gt570
+In Gurugram during W15 what share of night orders were worth more than ₹812?|n gu w15|%gt812
+In Gurugram during W11 what share of night orders were worth more than ₹813?|n gu w11|%gt813
+In Bengaluru during W13 what share of night orders were worth more than ₹636?|n be w13|%gt636
+In Mumbai during W11 what share of night orders were worth more than ₹500?|n mu w11|%gt500
+# Transfer family 4
+For the control group in Bengaluru count night purchases priced below 697 rupees in W11.|n ctrl be w11 lt697
+For the control group in Hyderabad count night purchases priced below 696 rupees in W9.|n ctrl hy w9 lt696
+For the control group in Mumbai count night purchases priced below 424 rupees in W12.|n ctrl mu w12 lt424
+For the treatment group in Bengaluru count day purchases priced below 361 rupees in W11.|d free be w11 lt361
+For the treatment group in Hyderabad count day purchases priced below 421 rupees in W13.|d free hy w13 lt421
+# Transfer family 5
+Give the median night order amount for the treatment arm in Hyderabad for week 11.|n free hy w11|p50
+Give the median day order amount for the control arm in Hyderabad for week 14.|d ctrl hy w14|p50
+Give the median night order amount for the control arm in Hyderabad for week 9.|n ctrl hy w9|p50
+Give the median day order amount for the control arm in Hyderabad for week 10.|d ctrl hy w10|p50
+Give the median night order amount for the treatment arm in Bengaluru for week 13.|n free be w13|p50
+# Transfer family 6
+In week 9 for Hyderabad show P90 of night transaction values.|n hy w9|p90
+In week 11 for Mumbai show P90 of night transaction values.|n mu w11|p90
+In week 10 for Gurugram show P90 of night transaction values.|n gu w10|p90
+In week 11 for Hyderabad show P90 of day transaction values.|d hy w11|p90
+In week 9 for Hyderabad show P90 of day transaction values.|d hy w9|p90
+# Transfer family 7
+What was the 25th percentile of night basket values in the control group in Gurugram for week 13?|n ctrl gu w13|p25
+What was the 25th percentile of night basket values in the control group in Gurugram for week 11?|n ctrl gu w11|p25
+What was the 25th percentile of day basket values in the control group in Hyderabad for week 12?|d ctrl hy w12|p25
+What was the 25th percentile of day basket values in the treatment group in Hyderabad for week 9?|d free hy w9|p25
+What was the 25th percentile of day basket values in the treatment group in Mumbai for week 11?|d free mu w11|p25
+# Transfer family 8
+What was the upper quartile of day order amounts in Gurugram for W12?|d gu w12|p75
+What was the upper quartile of day order amounts in Bengaluru for W11?|d be w11|p75
+What was the upper quartile of day order amounts in Hyderabad for W10?|d hy w10|p75
+What was the upper quartile of night order amounts in Mumbai for W9?|n mu w9|p75
+What was the upper quartile of day order amounts in Bengaluru for W14?|d be w14|p75
+# Transfer family 9
+Compare night AOV for Hyderabad during W10 to day AOV for Mumbai in W14.|n hy w10|pair:d mu w14:avg(g)
+Compare day AOV for Gurugram during W11 to night AOV for Bengaluru in W14.|d gu w11|pair:n be w14:avg(g)
+Compare night AOV for Mumbai during W11 to day AOV for Hyderabad in W16.|n mu w11|pair:d hy w16:avg(g)
+Compare day AOV for Gurugram during W10 to night AOV for Hyderabad in W12.|d gu w10|pair:n hy w12:avg(g)
+Compare night AOV for Bengaluru during W12 to day AOV for Mumbai in W15.|n be w12|pair:d mu w15:avg(g)
+# Transfer family 10
+day orders in week 10 for Bengaluru vs night orders in Mumbai for week 14?|d be w10|pair:n mu w14:orders
+night orders in week 9 for Bengaluru vs day orders in Mumbai for week 13?|n be w9|pair:d mu w13:orders
+day orders in week 10 for Mumbai vs night orders in Gurugram for week 15?|d mu w10|pair:n gu w15:orders
+night orders in week 11 for Hyderabad vs day orders in Gurugram for week 12?|n hy w11|pair:d gu w12:orders
+day orders in week 9 for Mumbai vs night orders in Bengaluru for week 14?|d mu w9|pair:n be w14:orders
+# Transfer family 11
+What was the difference between Mumbai day orders in W10 and Gurugram day orders in W11?|d mu w10|gap:d gu w11:orders
+What was the difference between Gurugram day orders in W9 and Mumbai day orders in W11?|d gu w9|gap:d mu w11:orders
+What was the difference between Hyderabad day orders in W14 and Mumbai day orders in W15?|d hy w14|gap:d mu w15:orders
+What was the difference between Hyderabad day orders in W11 and Mumbai day orders in W12?|d hy w11|gap:d mu w12:orders
+What was the difference between Bengaluru night orders in W12 and Hyderabad night orders in W15?|n be w12|gap:n hy w15:orders
+# Transfer family 12
+Compare GMV from night orders in Hyderabad for W10 with Bengaluru for W14.|n hy w10|pair:n be w14:sum(g)
+Compare GMV from night orders in Hyderabad for W12 with Mumbai for W15.|n hy w12|pair:n mu w15:sum(g)
+Compare GMV from day orders in Gurugram for W9 with Bengaluru for W14.|d gu w9|pair:d be w14:sum(g)
+Compare GMV from night orders in Mumbai for W11 with Gurugram for W12.|n mu w11|pair:n gu w12:sum(g)
+Compare GMV from night orders in Hyderabad for W13 with Gurugram for W14.|n hy w13|pair:n gu w14:sum(g)
+# Transfer family 13
+In week 9, which city posted the smallest mean night basket for the control arm?|n ctrl w9|low:avg(g)
+In week 9, which city posted the smallest mean day basket for the treatment arm?|d free w9|low:avg(g)
+In week 9, which city posted the smallest mean day basket for the control arm?|d ctrl w9|low:avg(g)
+In week 11, which city posted the smallest mean day basket for the control arm?|d ctrl w11|low:avg(g)
+In week 14, which city posted the smallest mean night basket for the treatment arm?|n free w14|low:avg(g)
+# Transfer family 14
+Which city had the highest number of night orders worth more than ₹826 in W9?|n w9 gt826|high:orders
+Which city had the highest number of day orders worth more than ₹436 in W12?|d w12 gt436|high:orders
+Which city had the highest number of day orders worth more than ₹741 in W11?|d w11 gt741|high:orders
+Which city had the highest number of day orders worth more than ₹681 in W12?|d w12 gt681|high:orders
+Which city had the highest number of day orders worth more than ₹877 in W9?|d w9 gt877|high:orders
+# Transfer family 15
+Which city logged the lowest night median order value in W13 for the treatment group?|n w13 free|low:p50
+Which city logged the lowest day median order value in W10 for the treatment group?|d w10 free|low:p50
+Which city logged the lowest day median order value in W12 for the treatment group?|d w12 free|low:p50
+Which city logged the lowest day median order value in W11 for the control group?|d w11 ctrl|low:p50
+Which city logged the lowest night median order value in W12 for the control group?|n w12 ctrl|low:p50
+# Transfer family 16
+For W11, which city registered the largest number of late day purchases in the treatment arm?|d w11 free late|high:orders
+For W11, which city registered the largest number of late night purchases in the control arm?|n w11 ctrl late|high:orders
+For W12, which city registered the largest number of late night purchases in the control arm?|n w12 ctrl late|high:orders
+For W9, which city registered the largest number of late day purchases in the control arm?|d w9 ctrl late|high:orders
+For W12, which city registered the largest number of late day purchases in the treatment arm?|d w12 free late|high:orders
+# Transfer family 17
+How many night orders outside Mumbai were placed by shoppers in the control arm in W10?|n !mu ctrl w10
+How many day orders outside Hyderabad were placed by shoppers in the control arm in W9?|d !hy ctrl w9
+How many night orders outside Bengaluru were placed by shoppers in the control arm in W11?|n !be ctrl w11
+How many night orders outside Bengaluru were placed by shoppers in the treatment arm in W11?|n !be free w11
+How many day orders outside Bengaluru were placed by shoppers in the treatment arm in W11?|d !be free w11
+# Transfer family 18
+How many day deliveries came from treatment users in W11 outside Mumbai?|d !mu free w11
+How many night deliveries came from treatment users in W12 outside Gurugram?|n !gu free w12
+How many day deliveries came from treatment users in W9 outside Gurugram?|d !gu free w9
+How many day deliveries came from treatment users in W11 outside Hyderabad?|d !hy free w11
+How many night deliveries came from treatment users in W9 outside Gurugram?|n !gu free w9
+# Transfer family 19
+What percentage of all night orders in W10 came from Mumbai in the control group?|n w10|%mu ctrl
+What percentage of all day orders in W13 came from Gurugram in the control group?|d w13|%gu ctrl
+What percentage of all day orders in W12 came from Bengaluru in the treatment group?|d w12|%be free
+What percentage of all night orders in W10 came from Mumbai in the treatment group?|n w10|%mu free
+What percentage of all day orders in W9 came from Mumbai in the treatment group?|d w9|%mu free
+# Transfer family 20
+What fraction of day purchases in Gurugram from the control group were fully refunded in week 9?|d gu ctrl w9|%full
+What fraction of day purchases in Mumbai from the treatment group were fully refunded in week 10?|d mu free w10|%full
+What fraction of night purchases in Mumbai from the control group were fully refunded in week 9?|n mu ctrl w9|%full
+What fraction of night purchases in Hyderabad from the treatment group were fully refunded in week 10?|n hy free w10|%full
+What fraction of night purchases in Mumbai from the treatment group were fully refunded in week 11?|n mu free w11|%full
+# Transfer family 21
+In Gurugram during week 12 report the number of night orders delivered early with no discounts.|n gu early !disc w12
+In Hyderabad during week 10 report the number of day orders delivered early with no discounts.|d hy early !disc w10
+In Mumbai during week 12 report the number of night orders delivered early with no discounts.|n mu early !disc w12
+In Bengaluru during week 9 report the number of day orders delivered early with no discounts.|d be early !disc w9
+In Gurugram during week 9 report the number of day orders delivered early with no discounts.|d gu early !disc w9
+# Transfer family 22
+Of all day orders from Bengaluru during W9, what percent were either late or refunded?|d be w9|%union
+Of all day orders from Mumbai during W14, what percent were either late or refunded?|d mu w14|%union
+Of all night orders from Hyderabad during W9, what percent were either late or refunded?|n hy w9|%union
+Of all day orders from Bengaluru during W12, what percent were either late or refunded?|d be w12|%union
+Of all day orders from Gurugram during W12, what percent were either late or refunded?|d gu w12|%union
+# Transfer family 23
+In Mumbai how many night orders with discounts and refunds did the control arm record in week 14?|n mu ctrl w14 disc r
+In Gurugram how many day orders with discounts and refunds did the control arm record in week 9?|d gu ctrl w9 disc r
+In Gurugram how many night orders with discounts and refunds did the treatment arm record in week 13?|n gu free w13 disc r
+In Gurugram how many day orders with discounts and refunds did the control arm record in week 12?|d gu ctrl w12 disc r
+In Hyderabad how many night orders with discounts and refunds did the treatment arm record in week 10?|n hy free w10 disc r
+# Transfer family 24
+Count night orders with neither a markdown nor a refund in week 10 for Hyderabad.|n hy w10 !disc !r
+Count day orders with neither a markdown nor a refund in week 12 for Mumbai.|d mu w12 !disc !r
+Count night orders with neither a markdown nor a refund in week 12 for Hyderabad.|n hy w12 !disc !r
+Count night orders with neither a markdown nor a refund in week 9 for Hyderabad.|n hy w9 !disc !r
+Count day orders with neither a markdown nor a refund in week 14 for Bengaluru.|d be w14 !disc !r
+# Transfer family 25
+Among day purchases in Hyderabad that arrived on time in W11 what share had a price reduction?|d hy timely w11|%disc
+Among night purchases in Hyderabad that arrived on time in W13 what share had a price reduction?|n hy timely w13|%disc
+Among night purchases in Gurugram that arrived on time in W12 what share had a price reduction?|n gu timely w12|%disc
+Among day purchases in Gurugram that arrived on time in W10 what share had a price reduction?|d gu timely w10|%disc
+Among night purchases in Gurugram that arrived on time in W11 what share had a price reduction?|n gu timely w11|%disc
+# Transfer family 26
+How many distinct customers in Mumbai ordered at night in both W9 and W13?|mu n|both9:13
+How many distinct customers in Bengaluru ordered at night in both W12 and W15?|be n|both12:15
+How many distinct customers in Hyderabad ordered at night in both W11 and W16?|hy n|both11:16
+How many distinct customers in Mumbai ordered at day in both W9 and W10?|mu d|both9:10
+How many distinct customers in Bengaluru ordered at night in both W11 and W15?|be n|both11:15
+# Transfer family 27
+Count treatment buyers who placed a night order in Bengaluru during W11.|be n free w11|buyers
+Count control buyers who placed a night order in Mumbai during W10.|mu n ctrl w10|buyers
+Count treatment buyers who placed a night order in Hyderabad during W14.|hy n free w14|buyers
+Count control buyers who placed a day order in Bengaluru during W13.|be d ctrl w13|buyers
+Count treatment buyers who placed a night order in Mumbai during W12.|mu n free w12|buyers
+# Transfer family 28
+What is the repeat buyer rate for day purchases in Gurugram for the control group in W10?|gu ctrl d w10|repeatpct
+What is the repeat buyer rate for night purchases in Gurugram for the control group in W12?|gu ctrl n w12|repeatpct
+What is the repeat buyer rate for day purchases in Bengaluru for the treatment group in W10?|be free d w10|repeatpct
+What is the repeat buyer rate for day purchases in Bengaluru for the control group in W10?|be ctrl d w10|repeatpct
+What is the repeat buyer rate for night purchases in Mumbai for the treatment group in W10?|mu free n w10|repeatpct
+# Transfer family 29
+What was the number of night orders per active buyer in Mumbai in W9?|n mu w9|frequency
+What was the number of day orders per active buyer in Hyderabad in W13?|d hy w13|frequency
+What was the number of day orders per active buyer in Mumbai in W10?|d mu w10|frequency
+What was the number of day orders per active buyer in Bengaluru in W9?|d be w9|frequency
+What was the number of night orders per active buyer in Mumbai in W12?|n mu w12|frequency
+# Transfer family 30
+In Mumbai what was the night order count per assigned user for the control group during W10?|mu ctrl n w10|perassigned
+In Gurugram what was the night order count per assigned user for the treatment group during W10?|gu free n w10|perassigned
+In Hyderabad what was the night order count per assigned user for the treatment group during W10?|hy free n w10|perassigned
+In Mumbai what was the night order count per assigned user for the treatment group during W11?|mu free n w11|perassigned
+In Gurugram what was the day order count per assigned user for the control group during W12?|gu ctrl d w12|perassigned
+# Transfer family 31
+For week 9 in Hyderabad what was the GMV net of refunds for day purchases in the treatment group?|hy free d w9|sum(g-r)
+For week 10 in Hyderabad what was the GMV net of refunds for day purchases in the treatment group?|hy free d w10|sum(g-r)
+For week 10 in Mumbai what was the GMV net of refunds for night purchases in the control group?|mu ctrl n w10|sum(g-r)
+For week 11 in Gurugram what was the GMV net of refunds for day purchases in the control group?|gu ctrl d w11|sum(g-r)
+For week 10 in Mumbai what was the GMV net of refunds for day purchases in the treatment group?|mu free d w10|sum(g-r)
+# Transfer family 32
+How much was the net revenue on day orders in Mumbai for week 14?|mu d w14|sum(rev)
+How much was the net revenue on night orders in Hyderabad for week 11?|hy n w11|sum(rev)
+How much was the net revenue on day orders in Gurugram for week 13?|gu d w13|sum(rev)
+How much was the net revenue on night orders in Mumbai for week 12?|mu n w12|sum(rev)
+How much was the net revenue on night orders in Bengaluru for week 11?|be n w11|sum(rev)
+# Transfer family 33
+Show the refund rate of the control group at day in Gurugram for week 15.|gu ctrl d w15|100*sum(r)/sum(g)
+Show the refund rate of the treatment group at day in Mumbai for week 9.|mu free d w9|100*sum(r)/sum(g)
+Show the refund rate of the treatment group at day in Bengaluru for week 9.|be free d w9|100*sum(r)/sum(g)
+Show the refund rate of the control group at night in Bengaluru for week 11.|be ctrl n w11|100*sum(r)/sum(g)
+Show the refund rate of the control group at day in Mumbai for week 14.|mu ctrl d w14|100*sum(r)/sum(g)
+# Transfer family 34
+Calculate the average night ticket size for Gurugram in W9 in the treatment arm.|gu n free w9|avg(g)
+Calculate the average day ticket size for Gurugram in W12 in the control arm.|gu d ctrl w12|avg(g)
+Calculate the average night ticket size for Bengaluru in W15 in the treatment arm.|be n free w15|avg(g)
+Calculate the average day ticket size for Hyderabad in W9 in the treatment arm.|hy d free w9|avg(g)
+Calculate the average day ticket size for Mumbai in W10 in the treatment arm.|mu d free w10|avg(g)
+# Transfer family 35
+For week 11 how many day orders in Gurugram took strictly more than ten minutes for the control arm?|gu d ctrl w11 gt10
+For week 10 how many night orders in Mumbai took strictly more than ten minutes for the treatment arm?|mu n free w10 gt10
+For week 11 how many day orders in Hyderabad took strictly more than ten minutes for the control arm?|hy d ctrl w11 gt10
+For week 10 how many day orders in Gurugram took strictly more than ten minutes for the treatment arm?|gu d free w10 gt10
+For week 11 how many night orders in Hyderabad took strictly more than ten minutes for the treatment arm?|hy n free w11 gt10
+# Transfer family 36
+What proportion of night orders for the treatment arm in Hyderabad during W9 took under 15 minutes?|hy n free w9|%lt15
+What proportion of night orders for the control arm in Hyderabad during W14 took under 15 minutes?|hy n ctrl w14|%lt15
+What proportion of day orders for the treatment arm in Gurugram during W12 took under 15 minutes?|gu d free w12|%lt15
+What proportion of night orders for the control arm in Hyderabad during W9 took under 15 minutes?|hy n ctrl w9|%lt15
+What proportion of night orders for the control arm in Hyderabad during W12 took under 15 minutes?|hy n ctrl w12|%lt15
+# Transfer family 37
+Count night purchases in Hyderabad that were on time yet had a refund in W10.|hy n w10 timely r
+Count day purchases in Gurugram that were on time yet had a refund in W9.|gu d w9 timely r
+Count day purchases in Bengaluru that were on time yet had a refund in W14.|be d w14 timely r
+Count day purchases in Mumbai that were on time yet had a refund in W13.|mu d w13 timely r
+Count night purchases in Mumbai that were on time yet had a refund in W10.|mu n w10 timely r
+# Transfer family 38
+How many day orders were discounted or late but not both during W11 in Gurugram?|d gu w11 xor
+How many night orders were discounted or late but not both during W9 in Hyderabad?|n hy w9 xor
+How many day orders were discounted or late but not both during W13 in Mumbai?|d mu w13 xor
+How many night orders were discounted or late but not both during W12 in Hyderabad?|n hy w12 xor
+How many night orders were discounted or late but not both during W11 in Bengaluru?|n be w11 xor
+# Transfer family 39
+What share of all night orders that got a refund in W12 came from Mumbai?|n r w12|%mu
+What share of all day orders that got a refund in W9 came from Gurugram?|d r w9|%gu
+What share of all day orders that got a refund in W12 came from Mumbai?|d r w12|%mu
+What share of all night orders that got a refund in W10 came from Mumbai?|n r w10|%mu
+What share of all day orders that got a refund in W14 came from Gurugram?|d r w14|%gu
+# Transfer family 40
+Count night orders made in W11 in Bengaluru for the treatment arm that arrived exactly at the promised time.|n be free w11 exact
+Count night orders made in W15 in Mumbai for the treatment arm that arrived exactly at the promised time.|n mu free w15 exact
+Count day orders made in W9 in Bengaluru for the treatment arm that arrived exactly at the promised time.|d be free w9 exact
+Count night orders made in W11 in Mumbai for the control arm that arrived exactly at the promised time.|n mu ctrl w11 exact
+Count day orders made in W13 in Bengaluru for the treatment arm that arrived exactly at the promised time.|d be free w13 exact

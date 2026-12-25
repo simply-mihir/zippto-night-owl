@@ -71,6 +71,17 @@ def test_question_sets(con, monkeypatch):
             add(f"How many orders did buyers who shopped only at {period} place in {city}?",f"select count(*) {base} and {loc} and customer_id not in (select customer_id from fct_orders where is_post_launch and not ({b}))",'count')
 
     assert len(set(q for q, _ in cases)) == 144
+    # The opening page and Streamlit UI share this module. Keep testing
+    # the extended Python fallback separately below.
+    import shared_query
+    expected_by_question = dict(cases)
+    responses = shared_query.batch(list(expected_by_question))
+    def comparable(s):
+        return s.replace("*","").replace(" ","").replace(",","").replace(":","·").lower()
+    for (question, expected), response in zip(expected_by_question.items(), responses, strict=True):
+        assert response['ok'], (question, response)
+        for target in ([expected] if isinstance(expected, str) else expected):
+            assert comparable(target) in comparable(response['text']), (question, target, response)
     with m.connect() as native:
         for web, engine in [(True, browser_db.Connection()), (False, native)]:
             monkeypatch.setattr(m, "BROWSER", web)

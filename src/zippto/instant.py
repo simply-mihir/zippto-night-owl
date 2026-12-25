@@ -7,18 +7,61 @@ import json
 from pathlib import Path
 
 CITIES = ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
-CUTS = list(range(100, 1501, 50))
+QUANTILES = [10, 25, 50, 75, 90, 95, 99]
+
+
+def distributions(con, facts):
+    """Sparse integer-rupee histogram and non-additive, interpolated percentiles.
+
+    Each histogram code is a base-36 delta between occupied rupee bins,
+    followed by a count and (only if nonzero) an exact integer count.
+    No buyer keys, order identifiers or per-order paise are exported.
+    """
+    def encode(n):
+        alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
+        return (encode(n//36) if n >= 36 else "") + alphabet[n % 36]
+    bins = {}
+    for city, w, night, arm, value, n, exact in con.execute("""
+        SELECT city, week_no, is_night, experiment_group, floor(gmv)::int AS price,
+               count(*), countif(gmv=floor(gmv))
+        FROM fct_orders GROUP BY ALL ORDER BY ALL
+    """).fetchall():
+        key = CITIES.index(city), w, int(night), int(arm == "free_delivery")
+        bins.setdefault(key, []).append((value, n, exact))
+    hist = []
+    for row in facts:
+        previous, codes = 0, []
+        for value, n, exact in bins[tuple(row[:4])]:
+            codes.append(encode(value-previous) + ("."+encode(n) if n>1 or exact else "") +
+                         ("."+encode(exact) if exact else ""))
+            previous = value
+        hist.append(",".join(codes))
+
+    # Quantiles cannot be averaged across strata. Compute requested populations
+    # directly, for individual weeks and the full pre/post/all-history windows.
+    levels = [p/100 for p in QUANTILES]
+    values = con.execute(f"""
+        WITH scopes AS (
+          SELECT city, is_night, experiment_group, gmv::double AS price,
+                 unnest([week_no, if(week_no<9,17,18),19]) AS window_id FROM fct_orders
+        )
+        SELECT window_id,city,is_night,experiment_group,quantile_cont(price,{levels})
+        FROM scopes GROUP BY window_id,CUBE(city,is_night,experiment_group)
+        HAVING count(*)>=20 ORDER BY ALL
+    """).fetchall()
+    quantiles = {}
+    for win, c, b, a, qs in values:
+        k = (win, CITIES.index(c) if c else 4, 2 if b is None else int(b),
+             2 if not a else int(a=="free_delivery"))
+        quantiles["/".join(map(str,k))] = [round(v,5) for v in qs]
+    return dict(hist=hist, levels=QUANTILES, quantiles=quantiles)
 
 
 def publish(con, folder):
-    # GMV comparisons are exact at the grid points. Count equality separately
-    # from strict inequality, without publishing individual basket values.
-    thresholds = ", ".join(f"countif(gmv<{k}), countif(gmv={k})" for k in CUTS)
     rows = con.execute(f"""
         SELECT city, week_no, is_night, experiment_group,
                count(*), sum(gmv), sum(refund_amount), sum(discount),
-               sum(delivery_fee), sum(margin_before_store), sum(delivered_minutes),
-               {thresholds}
+               sum(delivery_fee), sum(margin_before_store), sum(delivered_minutes)
         FROM fct_orders GROUP BY ALL ORDER BY ALL
     """).fetchall()
     def key(city, week, night, arm):
@@ -53,11 +96,21 @@ def publish(con, folder):
                              FROM read_parquet('{(folder/"amounts.parquet").as_posix()}') ORDER BY ALL""").fetchall()
     assigned = con.execute("""SELECT city,experiment_group,count(*) FROM dim_customer
         JOIN dim_experiment USING(customer_id) GROUP BY ALL ORDER BY ALL""").fetchall()
-    data = dict(assigned=[[CITIES.index(c),int(g=="free_delivery"),n] for c,g,n in assigned],amounts=amounts, late=[[CITIES.index(c),int(a=="free_delivery"),int(n),w,v] for c,a,n,w,v in audiences],
+    mix = con.execute("""
+        WITH tagged AS (
+           SELECT *, bit_or(if(is_night,2,1)) OVER (PARTITION BY customer_id) AS cohort
+           FROM fct_orders WHERE is_post_launch
+        )
+        SELECT city,week_no,is_night,experiment_group,cohort,count(*),sum(gmv)
+        FROM tagged GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    assert min(row[-2] for row in mix)>=5
+    data = dict(medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
+                assigned=[[CITIES.index(c),int(g=="free_delivery"),n] for c,g,n in assigned],amounts=amounts, late=[[CITIES.index(c),int(a=="free_delivery"),int(n),w,v] for c,a,n,w,v in audiences],
                 hours=[[CITIES.index(c),int(a=="free_delivery"),w,h,v,*flags]
                        for (c,a,w,h,v),flags in zip(service["hours"],service["outcomes"],strict=True)],
-                cities=CITIES,cuts=CUTS,facts=facts,cells=cells,buyers=counts,
-                events=[row for row in active if row[4]],
+                cities=CITIES,**distributions(con, facts),facts=facts,cells=cells,buyers=counts,
+                events=active,
                 costs=[[CITIES.index(c),w,int(v)] for c,w,v in costs])
     (folder/"instant.json").write_text(json.dumps(data,separators=(",",":"))+"\n")
 

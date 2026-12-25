@@ -9,7 +9,7 @@ from field_eval import evaluate, BANK, ROOT, cases
 from zippto.release import instant_bundle
 
 ENGINE=ROOT/"app/semantic.js"
-BANKS=(BANK,BANK.with_name("transfer200.psv"))
+BANKS=(BANK,BANK.with_name("transfer200.psv"),BANK.with_name("blind200.psv"),BANK.with_name("composition200.psv"),BANK.with_name("sealed200.psv"),BANK.with_name("final200.psv"))
 
 
 @pytest.mark.parametrize('source',BANKS)
@@ -23,7 +23,7 @@ def test_unique_questions():
     before=[s.split('|')[0] for s in BANK.with_name("order_questions.psv").read_text().splitlines()]
     now=[q for f in BANKS for _,q,*_ in cases(f)]
     norm=lambda q:re.sub(r'[^a-z0-9]','',q.lower())
-    assert len(set(map(norm,now))-set(map(norm,before)))==400
+    assert len(set(map(norm,now))-set(map(norm,before)))==1200
 
 
 def instant(questions):
@@ -34,11 +34,11 @@ def instant(questions):
 
 def test_protect_unavailable_metrics():
     for reply in instant(['AOV in Delhi','What is the average age of night buyers?', 'Orders for week 25',
-                          'How many orders over ₹517 in week 10?', 'Night orders that were late or refunded and discounted',
+                          'How many orders over ₹517.31 in week 10?', 'Night orders that were late or refunded and discounted',
                           'How many deliveries at night took over 12 minutes?', 'Night orders in March',
                           'What was the weather?', 'How many orders took less than 15 minutes and cost above ₹500?',
                           'How many orders were refunded in Mumbai and late in Hyderabad?', 'How many orders before week 1?',
-                          'How many orders cost over ₹250.50?', 'How many users ordered only at night?',
+                          'How many orders cost over ₹250.50?', 'How many users ordered only at night on Fridays?',
                           'Orders between 8 AM and 10 AM at night', 'Number of test orders in Bengaluru']):
         assert not reply['ok'],reply
         assert reply['suggestion']
@@ -70,11 +70,15 @@ def test_instant_clauses(con):
 def test_embedded_program():
     page=(ROOT/'index.html').read_text()
     assert instant_bundle() in page
+    package=json.loads((ROOT/'browser-text.json').read_text())
+    assert 'app/data/instant.json' not in package
+    assert package['app/semantic.js']==ENGINE.read_text()
+    assert "files['app/data/instant.json']=JSON.stringify(instantData)" in page
     program=page.split('<script type="module">')[1].split('</script>')[0]
     subprocess.run(['node','--input-type=module','--check'],input=program,text=True,check=True)
     assert 'modulepreload' not in page and "el('open').onclick=launch" in program
     assert 'submitQuestion(question.value)' in program
-    assert 'import(' not in program.split('async function launch()')[0]
+    assert 'import(' not in program.split('async function launch(')[0]
     assert all(q in program for q in ['chat-ready','chat-reply'])
 
 

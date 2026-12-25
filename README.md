@@ -12,9 +12,13 @@ The delivery promises differ. Within a common ten minutes, night achieves 28.35%
 
 The four-week switchback pilot pairs 14 reduced nights with 14 full nights per city. At 50% transfer and current rider costs the trial projects a ₹98,031 loss, improving on full paid coverage by ₹1,24,980. Stop rules and costs are in the [trial analysis](report/decision.md).
 
+## Prospective forecast check
+
+For the next disjoint holdout, use the published commit and a CSV with one row per city per IST date from 23 November to 20 December 2026. Columns are `date_ist` (YYYY-MM-DD), `city`, `policy` (original_assignment), `open_stores` (4) and `delivered_night_orders` (non-negative integer, including zeros). Use the same cleaned night definition as the analysis. Run `PYTHONPATH=src python -m zippto.prospective actuals.csv`. The [scorer](src/zippto/prospective.py) rejects duplicates, missing nights and changed assumptions. The challenge contains no future outcomes.
+
 ## Verify the live submission
 
-Start with the six metrics and **Ask the data** on the opening page. Questions run locally without starting Python. To explore more, select **Open full Streamlit dashboard**, then enter with your filters once ready. In Streamlit, open **Audit** for the cleaning waterfall, data checks and AI corrections. **12 answers** pairs every figure with SQL. In **Ask the data**, type Q1 through Q12 for the corresponding published query or ask a complete question to calculate a filtered result.
+Start with the six metrics and **Ask the data** on the opening page. Questions run locally while Python prepares. Use **Enter Streamlit with current filters** once available. If preparation is deferred, select **Open full Streamlit dashboard**. In Streamlit, open **Audit** for the cleaning waterfall, data checks and AI corrections. **12 answers** pairs every figure with SQL. In **Ask the data**, type Q1 through Q12 for the corresponding published query or ask a complete question to calculate a filtered result.
 
 - Compare “What percentage of all fully refunded orders came from Mumbai?” (12 / 36) with “What percentage of refunded orders were fully refunded?” (36 / 5,677). Q9 measures a different quantity, refunded rupees divided by GMV.
 - Compare early orders (strictly before the promise) with orders exactly at the promised minute. The two counts sum to on-time orders.
@@ -36,7 +40,7 @@ Start with the six metrics and **Ask the data** on the opening page. Questions r
 
 ## Reproduce
 
-The public app uses aggregate Parquet files. It contains no order records, buyer keys or transaction timestamps. The smallest store × week × hour band × arm cell has seven orders. Exact distinct and repeat counts are precomputed for contiguous week windows and hour-band subsets, separately for stores and cities. Store labels are operational codes. The forecast uses daily city counts.
+The public app uses aggregate Parquet, JSON and compressed tables. Integer-rupee histogram cells and outcome counts can be small, including one. These aggregates do not provide a formal privacy guarantee. It contains no order records, buyer keys or transaction timestamps. The smallest store × week × hour band × arm cell has seven orders. Exact distinct and repeat counts are precomputed for contiguous week windows and hour-band subsets, separately for stores and cities. Store labels are operational codes. The forecast uses daily city counts.
 
 Run the dashboard directly with the instructions below. To rebuild the private warehouse and all outputs, use Python 3.12 and the original v1.1 archive from the competition brief. Run from the repo root.
 
@@ -68,7 +72,7 @@ PYTHONPATH=src .venv/bin/python -m zippto.report_pdf
 .venv/bin/python -m pytest
 ```
 
-Install Node.js 22 or later to replay the opening calculator tests. Browser visitors need no install. The import step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs pytest on every push, including aggregate parity, chat, forecast simulation and published PDF checks. The fast job skips tests needing the archive. A separate integration job downloads the challenge ZIP, checks its digest and reruns the analysis, independent checks and entire test suite on the runner. It publishes no raw files. The full suite requires the challenge archive ([workflow](.github/workflows/tests.yml)).
+Install Node.js 22 or later for local chat parity and calculator tests. Without Node, native Streamlit displays a warning and uses its Python fallback. Browser visitors need no install. The import step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs pytest on every push, including aggregate parity, chat, forecast simulation and published PDF checks. The fast job skips tests needing the archive. A separate integration job downloads the challenge ZIP, checks its digest and reruns the analysis, independent checks and entire test suite on the runner. It publishes no raw files. The full suite requires the challenge archive ([workflow](.github/workflows/tests.yml)).
 
 ## Check the chat
 
@@ -84,7 +88,7 @@ The app reads small files in `app/data`, so it does not need the raw download.
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 
-The full Streamlit dashboard and its chat use `app/metrics.py`. The extended chat uses a [locally fine-tuned BERT classifier](app/model/README.md) for wording and a constrained query planner for calculations. It needs no API key. Learned interpretations are visible. Experiment and forecast questions use saved tables. Ask one metric at a time and check the displayed scope. Follow a metric query with “by week” or “what about Mumbai?” to refine it. Dashboard filters apply to the Dashboard tab. The other tabs show independently scoped analyses.
+Both chat interfaces run the same [query planner](app/semantic.js). Streamlit uses [a worker bridge](app/shared_query.py) in the public site and Node.js locally. Additional Python analyses use `app/metrics.py`. The extended chat uses a [locally fine-tuned BERT classifier](app/model/README.md) for wording and a constrained query planner for calculations. It needs no API key. Learned interpretations are visible. Experiment and forecast questions use saved tables. Ask one metric at a time and check the displayed scope. Follow a metric query with “by week” or “what about Mumbai?” to refine it. Dashboard filters apply to the Dashboard tab. The other tabs show independently scoped analyses.
 
 ## Layout
 
@@ -101,7 +105,7 @@ The full Streamlit dashboard and its chat use `app/metrics.py`. The extended cha
 
 ## Browser deployment
 
-The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. Only opening the full workspace downloads the Python runtime. The page embeds a 72 KB aggregate table that powers six immediately filterable KPIs and a selectable eight-week comparison during startup. Both views export weekly CSVs directly in the browser. The charts use Streamlit’s built-in Vega-Lite renderer. Compressed tables download in parallel. A single text bundle replaces separate downloads for the Python modules and report tables. Individual assets remain available as a fallback. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser uses compressed aggregate CSVs and a pre-indexed NumPy lookup for distinct and repeat buyers. The original CSV remains available for verification. The initial view includes the experiment and forecasts without waiting for Python. The local server uses DuckDB. The test suite checks both engines against each other.
+The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. Once the main controls work, visible tabs prepare Python in the background unless the browser reports data saving or a slow connection. An explicit click also starts the workspace. Browser caching and CDN speed affect the delay. The page embeds a 72 KB aggregate table that powers six immediately filterable KPIs and a selectable eight-week comparison during startup. Both views export weekly CSVs directly in the browser. The charts use Streamlit’s built-in Vega-Lite renderer. Compressed tables download in parallel. A single text bundle replaces separate downloads for the Python modules and report tables. Individual assets remain available as a fallback. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser uses compressed aggregate CSVs and a pre-indexed NumPy lookup for distinct and repeat buyers. The original CSV remains available for verification. The initial view includes the experiment and forecasts without waiting for Python. The local server uses DuckDB. The test suite checks both engines against each other.
 
 The current release uses aggregates only. Earlier commits in this repository contain the original order-level dashboard extract.
 
@@ -117,7 +121,7 @@ Before publishing changed browser files, run `python -m zippto.release` and comm
 
 ### Checking chat answers
 
-The [opening calculator](app/semantic.js) compiles the metric, reference set, conditions, breakdown and comparison into a plan. Its counts, buyer intersections and sums are [exported from cleaned facts](src/zippto/instant.py). Include the city, group and period in the question. The extended Streamlit chat adds the trained model and follow-ups. The two implementations differ in coverage. [First attempts and replay results](docs/validation/README.md) document what was tested.
+The [opening calculator](app/semantic.js) compiles the metric, reference set, conditions, breakdown and comparison into a plan. Its counts, buyer intersections and sums are [exported from cleaned facts](src/zippto/instant.py). Include the city, group and period in the question. The extended Streamlit chat adds the trained model and follow-ups. Order counts accept whole-rupee cutoffs. Exact continuous order-value percentiles P10, P25, P50, P75, P90, P95 and P99 use at least 20 observations for an individual week, pre-launch, post-launch or the entire period. Pick one city or all four. Delivery medians have separate coverage. The Python extension handles additional questions when the shared planner declines. [First attempts and replay results](docs/validation/README.md) document what was tested.
 
 The [clause tests](tests/test_clause_plans.py) replay 120 audited questions in both engines against order-level SQL. This is regression coverage. The [AI log](docs/AI_LOG.md) reports first attempts separately. The same structured plan represents a reference set and its narrower selection. Use parentheses for mixed AND and OR, and “but not both” for exclusive OR. Delivery-time comparisons cover 10 and 15 minutes. The model needs an explicit timing cue before it can classify an order as on time.
 

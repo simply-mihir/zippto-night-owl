@@ -374,6 +374,10 @@ def forecast_view():
                "Compare errors below before using a short trend for staffing.")
     st.caption(f"Choosing a model from past errors missed by {check['selection_mae']:.1f} orders per week. "
                f"The fixed blend missed by {check['weekly_mae']:.1f}. Compare future four-week totals before changing the staffing rule.")
+    with st.expander("Next independent forecast check"):
+        st.write("Actuals pending for 23 November to 20 December. Keep the forecast fixed before the next refit. Compare all 112 city-nights under the original assignment and 16-store footprint.")
+        st.caption("Compare absolute misses for the blend, last week repeated and fee model. Score interval coverage for the fee model only. A different store plan changes the target.")
+        st.link_button("Validation method and input format", "https://github.com/simply-mihir/zippto-night-owl#prospective-forecast-check")
     with st.expander("Forecast errors by planning horizon"):
         st.dataframe(saved("forecast_horizons").round(2), hide_index=True)
         st.caption("Network orders. Selection uses completed earlier weeks only. Intervals belong to the fee model. Longer windows overlap. Lower scores are better.")
@@ -499,11 +503,12 @@ def audit_view() -> None:
 def chat() -> None:
     st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
-    st.caption("Hybrid search · A fine-tuned BERT classifier runs locally. The calculator uses published aggregates. No question leaves this browser in the public edition." if m.BROWSER else
+    st.caption("The opening page and this chat share a calculator. Local BERT and Python handle additional questions. No question leaves this browser in the public edition." if m.BROWSER else
                "Hybrid search · Local BERT phrase classification with deterministic calculations.")
-    if not language.MODEL.exists():
+    if not language.MODEL.exists() or not language.MODEL.stat().st_size:
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
     st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
+    st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
     with st.expander("How the chat interprets your question"):
         st.markdown("""
 - **Plain English** Try “What share of all night orders that missed their promised time came from Mumbai?” The classifier suggests a metric or service outcome. Rules validate it and bind each city, period and group. If the wording is unclear, use the displayed metric name.
@@ -533,7 +538,7 @@ def chat() -> None:
     if question := typed or picked or st.session_state.pop("startup_question",None):
         if typed and history and history[-1][1].understood:
             question = ask.follow_up(question, history[-1][0], history[-1][1])
-        history.append((question, ask.answer(connection(), question)))
+        history.append((question, ask.dashboard_answer(connection(), question)))
         del history[:-10]
     for i, (question, reply) in reversed(list(enumerate(history))):
         st.chat_message("user").text(question)

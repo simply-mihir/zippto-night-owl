@@ -91,7 +91,7 @@ def test_chat_answers(app_con, question, expected):
     "AOV in Delhi", "why is margin low", "orders in week 20", "orders in week 0", "weather forecast", "drop table orders", "", "???",
     "GMV and AOV by city", "orders and GMV by city", "night orders by city by week", "forecast for Pune",
     "margin excluding Mumbai", "orders not in Mumbai", "AOV under 500", "GMV in October",
-    "average orders by city", "total AOV", "GMV per customer", "orders per night in Mumbai", "how many refunds were there", "median order value",
+    "average orders by city", "total AOV", "GMV per customer", "orders per night in Mumbai", "how many refunds were there", "median order value in December",
     "is AOV higher", "percent of customers in Mumbai", "orders from new customers",
 ])
 def test_chat_refuses_what_it_cannot_answer(app_con, question):

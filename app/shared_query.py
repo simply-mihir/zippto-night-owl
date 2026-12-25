@@ -1,0 +1,49 @@
+"""Run the published planner in Pyodide's worker or a local Node runtime.
+
+Only the bundled module is executable. Data and questions are arguments, never
+interpolated into JavaScript source or shell commands.
+"""
+import json
+from functools import lru_cache
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+
+
+@lru_cache(maxsize=1)
+def worker():
+    from js import Function
+    source = (HERE / "semantic.js").read_text()
+    create = Function.new("payload", source + """
+      const data=JSON.parse(payload);
+      return question=>JSON.stringify(NightOwl.run(data,question));
+    """)
+    return create((HERE / "data/instant.json").read_text())
+
+
+def batch(questions):
+    if sys.platform == "emscripten":
+        evaluate = worker()
+        return [json.loads(evaluate(q)) for q in questions]
+    import subprocess
+    script = """
+      const api=require('./semantic.js'),data=require('./data/instant.json');
+      const prompts=JSON.parse(require('fs').readFileSync(0,'utf8'));
+      process.stdout.write(JSON.stringify(prompts.map(q=>api.run(data,q))));
+    """
+    output = subprocess.check_output(["node", "-e", script], input=json.dumps(questions),
+                                     text=True, cwd=HERE, timeout=12)
+    return json.loads(output)
+
+
+def query(question):
+    if not question.strip() or len(question)>360:
+        return None
+    try:
+        result = batch([question])[0]
+    except Exception as exc:
+        # Local Python-only installations may lack Node. Surface runtime
+        # failures in the UI instead of silently claiming a shared result.
+        return {"ok":False, "unavailable":type(exc).__name__}
+    return None if result.get("metric") == "report" else result

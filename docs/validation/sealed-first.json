@@ -1,0 +1,1978 @@
+[
+ {
+  "id": 1,
+  "topic": "Transfer family 1",
+  "question": "In W13 at night how many orders were made by people in the treatment arm outside Bengaluru?",
+  "expected": 1234.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,234"
+ },
+ {
+  "id": 2,
+  "topic": "Transfer family 1",
+  "question": "In W13 at night how many orders were made by people in the control arm outside Mumbai?",
+  "expected": 1184.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,184"
+ },
+ {
+  "id": 3,
+  "topic": "Transfer family 1",
+  "question": "In W9 at night how many orders were made by people in the treatment arm outside Hyderabad?",
+  "expected": 1895.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,895"
+ },
+ {
+  "id": 4,
+  "topic": "Transfer family 1",
+  "question": "In W9 at night how many orders were made by people in the treatment arm outside Gurugram?",
+  "expected": 1896.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,896"
+ },
+ {
+  "id": 5,
+  "topic": "Transfer family 1",
+  "question": "In W11 at day how many orders were made by people in the treatment arm outside Gurugram?",
+  "expected": 7484.0,
+  "check": null,
+  "status": "correct",
+  "response": "7,484"
+ },
+ {
+  "id": 6,
+  "topic": "Transfer family 1",
+  "question": "In W10 at night how many orders were made by people in the treatment arm outside Bengaluru?",
+  "expected": 1394.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,394"
+ },
+ {
+  "id": 7,
+  "topic": "Transfer family 1",
+  "question": "In W10 at day how many orders were made by people in the treatment arm outside Gurugram?",
+  "expected": 7523.0,
+  "check": null,
+  "status": "correct",
+  "response": "7,523"
+ },
+ {
+  "id": 8,
+  "topic": "Transfer family 1",
+  "question": "In W11 at day how many orders were made by people in the treatment arm outside Mumbai?",
+  "expected": 6299.0,
+  "check": null,
+  "status": "correct",
+  "response": "6,299"
+ },
+ {
+  "id": 9,
+  "topic": "Transfer family 2",
+  "question": "How many unique treatment customers ordered at day in week 13 in Bengaluru?",
+  "expected": 2348.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,348"
+ },
+ {
+  "id": 10,
+  "topic": "Transfer family 2",
+  "question": "How many unique control customers ordered at day in week 10 in Mumbai?",
+  "expected": 2067.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,067"
+ },
+ {
+  "id": 11,
+  "topic": "Transfer family 2",
+  "question": "How many unique control customers ordered at night in week 12 in Gurugram?",
+  "expected": 267.0,
+  "check": null,
+  "status": "correct",
+  "response": "267"
+ },
+ {
+  "id": 12,
+  "topic": "Transfer family 2",
+  "question": "How many unique control customers ordered at day in week 9 in Hyderabad?",
+  "expected": 1173.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,173"
+ },
+ {
+  "id": 13,
+  "topic": "Transfer family 2",
+  "question": "How many unique control customers ordered at day in week 14 in Bengaluru?",
+  "expected": 2291.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,291"
+ },
+ {
+  "id": 14,
+  "topic": "Transfer family 2",
+  "question": "How many unique treatment customers ordered at night in week 11 in Bengaluru?",
+  "expected": 570.0,
+  "check": null,
+  "status": "correct",
+  "response": "570"
+ },
+ {
+  "id": 15,
+  "topic": "Transfer family 2",
+  "question": "How many unique treatment customers ordered at day in week 11 in Bengaluru?",
+  "expected": 2328.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,328"
+ },
+ {
+  "id": 16,
+  "topic": "Transfer family 2",
+  "question": "How many unique control customers ordered at night in week 13 in Hyderabad?",
+  "expected": 257.0,
+  "check": null,
+  "status": "correct",
+  "response": "257"
+ },
+ {
+  "id": 17,
+  "topic": "Transfer family 3",
+  "question": "In Hyderabad how many night orders per active buyer did we have for week 9?",
+  "expected": 1.258123,
+  "check": null,
+  "status": "correct",
+  "response": "1.26"
+ },
+ {
+  "id": 18,
+  "topic": "Transfer family 3",
+  "question": "In Mumbai how many night orders per active buyer did we have for week 11?",
+  "expected": 1.231522,
+  "check": null,
+  "status": "correct",
+  "response": "1.23"
+ },
+ {
+  "id": 19,
+  "topic": "Transfer family 3",
+  "question": "In Gurugram how many day orders per active buyer did we have for week 11?",
+  "expected": 1.333605,
+  "check": null,
+  "status": "correct",
+  "response": "1.33"
+ },
+ {
+  "id": 20,
+  "topic": "Transfer family 3",
+  "question": "In Hyderabad how many night orders per active buyer did we have for week 10?",
+  "expected": 1.19963,
+  "check": null,
+  "status": "correct",
+  "response": "1.20"
+ },
+ {
+  "id": 21,
+  "topic": "Transfer family 3",
+  "question": "In Gurugram how many night orders per active buyer did we have for week 12?",
+  "expected": 1.198905,
+  "check": null,
+  "status": "correct",
+  "response": "1.20"
+ },
+ {
+  "id": 22,
+  "topic": "Transfer family 3",
+  "question": "In Bengaluru how many day orders per active buyer did we have for week 10?",
+  "expected": 1.333479,
+  "check": null,
+  "status": "correct",
+  "response": "1.33"
+ },
+ {
+  "id": 23,
+  "topic": "Transfer family 3",
+  "question": "In Gurugram how many day orders per active buyer did we have for week 12?",
+  "expected": 1.314333,
+  "check": null,
+  "status": "correct",
+  "response": "1.31"
+ },
+ {
+  "id": 24,
+  "topic": "Transfer family 3",
+  "question": "In Mumbai how many night orders per active buyer did we have for week 14?",
+  "expected": 1.181913,
+  "check": null,
+  "status": "correct",
+  "response": "1.18"
+ },
+ {
+  "id": 25,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean day transaction value in W10 for treatment buyers?",
+  "expected": 582.876206,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · ₹582.88"
+ },
+ {
+  "id": 26,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean day transaction value in W14 for treatment buyers?",
+  "expected": 573.747456,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · ₹573.75"
+ },
+ {
+  "id": 27,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean night transaction value in W9 for treatment buyers?",
+  "expected": 479.932875,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · ₹479.93"
+ },
+ {
+  "id": 28,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean day transaction value in W13 for treatment buyers?",
+  "expected": 585.229066,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · ₹585.23"
+ },
+ {
+  "id": 29,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean night transaction value in W11 for treatment buyers?",
+  "expected": 480.991416,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · ₹480.99"
+ },
+ {
+  "id": 30,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean night transaction value in W15 for control buyers?",
+  "expected": 484.955559,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · ₹484.96"
+ },
+ {
+  "id": 31,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean day transaction value in W15 for control buyers?",
+  "expected": 591.768668,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · ₹591.77"
+ },
+ {
+  "id": 32,
+  "topic": "Transfer family 4",
+  "question": "Which city had the greatest mean day transaction value in W12 for control buyers?",
+  "expected": 575.722159,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · ₹575.72"
+ },
+ {
+  "id": 33,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the day order value for Mumbai during W12 in the control group.",
+  "expected": 1091.59,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,091.59"
+ },
+ {
+  "id": 34,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the day order value for Bengaluru during W9 in the treatment group.",
+  "expected": 1094.726,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,094.73"
+ },
+ {
+  "id": 35,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the day order value for Gurugram during W9 in the control group.",
+  "expected": 1122.339,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,122.34"
+ },
+ {
+  "id": 36,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the day order value for Hyderabad during W12 in the treatment group.",
+  "expected": 1049.834,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,049.83"
+ },
+ {
+  "id": 37,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the day order value for Bengaluru during W13 in the treatment group.",
+  "expected": 1119.245,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,119.25"
+ },
+ {
+  "id": 38,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the day order value for Bengaluru during W10 in the control group.",
+  "expected": 1077.315,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,077.32"
+ },
+ {
+  "id": 39,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the night order value for Bengaluru during W9 in the treatment group.",
+  "expected": 907.485,
+  "check": null,
+  "status": "correct",
+  "response": "₹907.49"
+ },
+ {
+  "id": 40,
+  "topic": "Transfer family 5",
+  "question": "Show P95 of the night order value for Mumbai during W10 in the control group.",
+  "expected": 904.68,
+  "check": null,
+  "status": "correct",
+  "response": "₹904.68"
+ },
+ {
+  "id": 41,
+  "topic": "Transfer family 6",
+  "question": "For the treatment group in W12, what is the median night basket size in Gurugram?",
+  "expected": 413.815,
+  "check": null,
+  "status": "correct",
+  "response": "₹413.82"
+ },
+ {
+  "id": 42,
+  "topic": "Transfer family 6",
+  "question": "For the treatment group in W13, what is the median day basket size in Gurugram?",
+  "expected": 525.395,
+  "check": null,
+  "status": "correct",
+  "response": "₹525.40"
+ },
+ {
+  "id": 43,
+  "topic": "Transfer family 6",
+  "question": "For the treatment group in W9, what is the median night basket size in Mumbai?",
+  "expected": 423.44,
+  "check": null,
+  "status": "correct",
+  "response": "₹423.44"
+ },
+ {
+  "id": 44,
+  "topic": "Transfer family 6",
+  "question": "For the treatment group in W9, what is the median day basket size in Gurugram?",
+  "expected": 521.265,
+  "check": null,
+  "status": "correct",
+  "response": "₹521.27"
+ },
+ {
+  "id": 45,
+  "topic": "Transfer family 6",
+  "question": "For the control group in W10, what is the median night basket size in Gurugram?",
+  "expected": 444.72,
+  "check": null,
+  "status": "correct",
+  "response": "₹444.72"
+ },
+ {
+  "id": 46,
+  "topic": "Transfer family 6",
+  "question": "For the control group in W11, what is the median night basket size in Mumbai?",
+  "expected": 426.7,
+  "check": null,
+  "status": "correct",
+  "response": "₹426.70"
+ },
+ {
+  "id": 47,
+  "topic": "Transfer family 6",
+  "question": "For the control group in W10, what is the median day basket size in Hyderabad?",
+  "expected": 518.66,
+  "check": null,
+  "status": "correct",
+  "response": "₹518.66"
+ },
+ {
+  "id": 48,
+  "topic": "Transfer family 6",
+  "question": "For the treatment group in W11, what is the median night basket size in Gurugram?",
+  "expected": 428.505,
+  "check": null,
+  "status": "correct",
+  "response": "₹428.51"
+ },
+ {
+  "id": 49,
+  "topic": "Transfer family 7",
+  "question": "What percentage of night purchases in Hyderabad were worth at most INR 754 for week 12?",
+  "expected": 90.953947,
+  "check": [
+   553,
+   608
+  ],
+  "status": "correct",
+  "response": "90.95% (553 / 608)"
+ },
+ {
+  "id": 50,
+  "topic": "Transfer family 7",
+  "question": "What percentage of day purchases in Bengaluru were worth at most INR 861 for week 10?",
+  "expected": 86.469622,
+  "check": [
+   5266,
+   6090
+  ],
+  "status": "correct",
+  "response": "86.47% (5,266 / 6,090)"
+ },
+ {
+  "id": 51,
+  "topic": "Transfer family 7",
+  "question": "What percentage of day purchases in Gurugram were worth at most INR 773 for week 15?",
+  "expected": 79.962371,
+  "check": [
+   2550,
+   3189
+  ],
+  "status": "correct",
+  "response": "79.96% (2,550 / 3,189)"
+ },
+ {
+  "id": 52,
+  "topic": "Transfer family 7",
+  "question": "What percentage of night purchases in Mumbai were worth at most INR 917 for week 10?",
+  "expected": 95.744681,
+  "check": [
+   1080,
+   1128
+  ],
+  "status": "correct",
+  "response": "95.74% (1,080 / 1,128)"
+ },
+ {
+  "id": 53,
+  "topic": "Transfer family 7",
+  "question": "What percentage of night purchases in Hyderabad were worth at most INR 679 for week 9?",
+  "expected": 85.79627,
+  "check": [
+   598,
+   697
+  ],
+  "status": "correct",
+  "response": "85.80% (598 / 697)"
+ },
+ {
+  "id": 54,
+  "topic": "Transfer family 7",
+  "question": "What percentage of night purchases in Hyderabad were worth at most INR 909 for week 11?",
+  "expected": 96.646341,
+  "check": [
+   634,
+   656
+  ],
+  "status": "correct",
+  "response": "96.65% (634 / 656)"
+ },
+ {
+  "id": 55,
+  "topic": "Transfer family 7",
+  "question": "What percentage of night purchases in Hyderabad were worth at most INR 787 for week 9?",
+  "expected": 92.682927,
+  "check": [
+   646,
+   697
+  ],
+  "status": "correct",
+  "response": "92.68% (646 / 697)"
+ },
+ {
+  "id": 56,
+  "topic": "Transfer family 7",
+  "question": "What percentage of night purchases in Gurugram were worth at most INR 593 for week 12?",
+  "expected": 78.69102,
+  "check": [
+   517,
+   657
+  ],
+  "status": "correct",
+  "response": "78.69% (517 / 657)"
+ },
+ {
+  "id": 57,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹936 at night across Gurugram in W10 by the treatment group.",
+  "expected": 19.0,
+  "check": null,
+  "status": "correct",
+  "response": "19"
+ },
+ {
+  "id": 58,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹296 at day across Bengaluru in W9 by the control group.",
+  "expected": 2657.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,657"
+ },
+ {
+  "id": 59,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹349 at night across Bengaluru in W12 by the treatment group.",
+  "expected": 459.0,
+  "check": null,
+  "status": "correct",
+  "response": "459"
+ },
+ {
+  "id": 60,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹795 at day across Hyderabad in W13 by the treatment group.",
+  "expected": 268.0,
+  "check": null,
+  "status": "correct",
+  "response": "268"
+ },
+ {
+  "id": 61,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹697 at night across Hyderabad in W9 by the control group.",
+  "expected": 32.0,
+  "check": null,
+  "status": "correct",
+  "response": "32"
+ },
+ {
+  "id": 62,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹526 at day across Gurugram in W13 by the treatment group.",
+  "expected": 798.0,
+  "check": null,
+  "status": "correct",
+  "response": "798"
+ },
+ {
+  "id": 63,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹528 at day across Hyderabad in W12 by the control group.",
+  "expected": 773.0,
+  "check": null,
+  "status": "correct",
+  "response": "773"
+ },
+ {
+  "id": 64,
+  "topic": "Transfer family 8",
+  "question": "Count purchases of more than ₹340 at night across Hyderabad in W10 by the control group.",
+  "expected": 211.0,
+  "check": null,
+  "status": "correct",
+  "response": "211"
+ },
+ {
+  "id": 65,
+  "topic": "Transfer family 9",
+  "question": "Compare Bengaluru night GMV after refunds for W9 vs Mumbai day net GMV during W13.",
+  "expected": 650961.57,
+  "check": [
+   650961.57,
+   3073289.16
+  ],
+  "status": "correct",
+  "response": "Bengaluru · night · week 9 · ₹6,50,961.57"
+ },
+ {
+  "id": 66,
+  "topic": "Transfer family 9",
+  "question": "Compare Hyderabad day GMV after refunds for W10 vs Gurugram night net GMV during W16.",
+  "expected": 1843668.24,
+  "check": [
+   1843668.24,
+   283241.78
+  ],
+  "status": "correct",
+  "response": "Hyderabad · day · week 10 · ₹18,43,668.24"
+ },
+ {
+  "id": 67,
+  "topic": "Transfer family 9",
+  "question": "Compare Mumbai day GMV after refunds for W10 vs Hyderabad night net GMV during W13.",
+  "expected": 3136463.8,
+  "check": [
+   3136463.8,
+   295543.79
+  ],
+  "status": "correct",
+  "response": "Mumbai · day · week 10 · ₹31,36,463.80"
+ },
+ {
+  "id": 68,
+  "topic": "Transfer family 9",
+  "question": "Compare Gurugram day GMV after refunds for W9 vs Mumbai night net GMV during W11.",
+  "expected": 1833671.37,
+  "check": [
+   1833671.37,
+   515437.79
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 9 · ₹18,33,671.37"
+ },
+ {
+  "id": 69,
+  "topic": "Transfer family 9",
+  "question": "Compare Gurugram day GMV after refunds for W11 vs Mumbai night net GMV during W14.",
+  "expected": 1841960.05,
+  "check": [
+   1841960.05,
+   532641.41
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 11 · ₹18,41,960.05"
+ },
+ {
+  "id": 70,
+  "topic": "Transfer family 9",
+  "question": "Compare Gurugram day GMV after refunds for W12 vs Mumbai night net GMV during W14.",
+  "expected": 1797154.7,
+  "check": [
+   1797154.7,
+   532641.41
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 12 · ₹17,97,154.70"
+ },
+ {
+  "id": 71,
+  "topic": "Transfer family 9",
+  "question": "Compare Bengaluru night GMV after refunds for W11 vs Gurugram day net GMV during W13.",
+  "expected": 612165.52,
+  "check": [
+   612165.52,
+   1805656.99
+  ],
+  "status": "correct",
+  "response": "Bengaluru · night · week 11 · ₹6,12,165.52"
+ },
+ {
+  "id": 72,
+  "topic": "Transfer family 9",
+  "question": "Compare Hyderabad night GMV after refunds for W13 vs Gurugram day net GMV during W16.",
+  "expected": 295543.79,
+  "check": [
+   295543.79,
+   1828065.21
+  ],
+  "status": "correct",
+  "response": "Hyderabad · night · week 13 · ₹2,95,543.79"
+ },
+ {
+  "id": 73,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between night AOV in Hyderabad for W12 and day AOV in Gurugram for W13?",
+  "expected": -95.783066,
+  "check": [
+   473.6678125,
+   569.4508786091276
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹-95.78"
+ },
+ {
+  "id": 74,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between day AOV in Mumbai for W12 and night AOV in Hyderabad for W14?",
+  "expected": 93.469579,
+  "check": [
+   580.5385773605344,
+   487.0689984101749
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹93.47"
+ },
+ {
+  "id": 75,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between night AOV in Gurugram for W14 and day AOV in Hyderabad for W15?",
+  "expected": -115.148908,
+  "check": [
+   465.3188226299694,
+   580.4677305863709
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹-115.15"
+ },
+ {
+  "id": 76,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between night AOV in Gurugram for W12 and day AOV in Bengaluru for W13?",
+  "expected": -121.394256,
+  "check": [
+   457.71200913242006,
+   579.1062651001158
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹-121.39"
+ },
+ {
+  "id": 77,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between day AOV in Bengaluru for W11 and night AOV in Hyderabad for W14?",
+  "expected": 89.860263,
+  "check": [
+   576.9292614671303,
+   487.0689984101749
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹89.86"
+ },
+ {
+  "id": 78,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between day AOV in Gurugram for W10 and night AOV in Mumbai for W15?",
+  "expected": 100.177423,
+  "check": [
+   578.1799497960465,
+   478.00252707581234
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹100.18"
+ },
+ {
+  "id": 79,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between day AOV in Mumbai for W10 and night AOV in Bengaluru for W13?",
+  "expected": 107.185416,
+  "check": [
+   571.0611724754244,
+   463.875756097561
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹107.19"
+ },
+ {
+  "id": 80,
+  "topic": "Transfer family 10",
+  "question": "What was the difference between night AOV in Bengaluru for W11 and day AOV in Mumbai for W13?",
+  "expected": -94.006808,
+  "check": [
+   478.25263677811546,
+   572.2594444444445
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹-94.01"
+ },
+ {
+  "id": 81,
+  "topic": "Transfer family 11",
+  "question": "What was the number of day purchases per assigned user in W10 in Bengaluru for the treatment group?",
+  "expected": 0.428808,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 82,
+  "topic": "Transfer family 11",
+  "question": "What was the number of night purchases per assigned user in W10 in Bengaluru for the treatment group?",
+  "expected": 0.099655,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 83,
+  "topic": "Transfer family 11",
+  "question": "What was the number of day purchases per assigned user in W9 in Hyderabad for the treatment group?",
+  "expected": 0.431715,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 84,
+  "topic": "Transfer family 11",
+  "question": "What was the number of night purchases per assigned user in W11 in Mumbai for the treatment group?",
+  "expected": 0.095193,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 85,
+  "topic": "Transfer family 11",
+  "question": "What was the number of day purchases per assigned user in W9 in Bengaluru for the treatment group?",
+  "expected": 0.427016,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 86,
+  "topic": "Transfer family 11",
+  "question": "What was the number of day purchases per assigned user in W10 in Bengaluru for the control group?",
+  "expected": 0.418458,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 87,
+  "topic": "Transfer family 11",
+  "question": "What was the number of day purchases per assigned user in W11 in Bengaluru for the control group?",
+  "expected": 0.418739,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 88,
+  "topic": "Transfer family 11",
+  "question": "What was the number of day purchases per assigned user in W11 in Hyderabad for the treatment group?",
+  "expected": 0.422592,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 89,
+  "topic": "Transfer family 12",
+  "question": "Count day purchases from Mumbai made by the treatment arm that were either late or refunded during W14.",
+  "expected": 950.0,
+  "check": null,
+  "status": "correct",
+  "response": "950"
+ },
+ {
+  "id": 90,
+  "topic": "Transfer family 12",
+  "question": "Count night purchases from Bengaluru made by the control arm that were either late or refunded during W9.",
+  "expected": 154.0,
+  "check": null,
+  "status": "correct",
+  "response": "154"
+ },
+ {
+  "id": 91,
+  "topic": "Transfer family 12",
+  "question": "Count night purchases from Mumbai made by the control arm that were either late or refunded during W13.",
+  "expected": 118.0,
+  "check": null,
+  "status": "correct",
+  "response": "118"
+ },
+ {
+  "id": 92,
+  "topic": "Transfer family 12",
+  "question": "Count day purchases from Mumbai made by the control arm that were either late or refunded during W9.",
+  "expected": 961.0,
+  "check": null,
+  "status": "correct",
+  "response": "961"
+ },
+ {
+  "id": 93,
+  "topic": "Transfer family 12",
+  "question": "Count night purchases from Bengaluru made by the treatment arm that were either late or refunded during W13.",
+  "expected": 138.0,
+  "check": null,
+  "status": "correct",
+  "response": "138"
+ },
+ {
+  "id": 94,
+  "topic": "Transfer family 12",
+  "question": "Count night purchases from Bengaluru made by the control arm that were either late or refunded during W10.",
+  "expected": 129.0,
+  "check": null,
+  "status": "correct",
+  "response": "129"
+ },
+ {
+  "id": 95,
+  "topic": "Transfer family 12",
+  "question": "Count day purchases from Gurugram made by the treatment arm that were either late or refunded during W12.",
+  "expected": 571.0,
+  "check": null,
+  "status": "correct",
+  "response": "571"
+ },
+ {
+  "id": 96,
+  "topic": "Transfer family 12",
+  "question": "Count night purchases from Mumbai made by the treatment arm that were either late or refunded during W11.",
+  "expected": 144.0,
+  "check": null,
+  "status": "correct",
+  "response": "144"
+ },
+ {
+  "id": 97,
+  "topic": "Transfer family 13",
+  "question": "How many night purchases with no price reduction were on time for the treatment arm in Bengaluru in W12?",
+  "expected": 433.0,
+  "check": null,
+  "status": "correct",
+  "response": "433"
+ },
+ {
+  "id": 98,
+  "topic": "Transfer family 13",
+  "question": "How many day purchases with no price reduction were on time for the treatment arm in Hyderabad in W10?",
+  "expected": 873.0,
+  "check": null,
+  "status": "correct",
+  "response": "873"
+ },
+ {
+  "id": 99,
+  "topic": "Transfer family 13",
+  "question": "How many night purchases with no price reduction were on time for the treatment arm in Hyderabad in W15?",
+  "expected": 198.0,
+  "check": null,
+  "status": "correct",
+  "response": "198"
+ },
+ {
+  "id": 100,
+  "topic": "Transfer family 13",
+  "question": "How many day purchases with no price reduction were on time for the treatment arm in Gurugram in W9?",
+  "expected": 892.0,
+  "check": null,
+  "status": "correct",
+  "response": "892"
+ },
+ {
+  "id": 101,
+  "topic": "Transfer family 13",
+  "question": "How many night purchases with no price reduction were on time for the control arm in Hyderabad in W12?",
+  "expected": 191.0,
+  "check": null,
+  "status": "correct",
+  "response": "191"
+ },
+ {
+  "id": 102,
+  "topic": "Transfer family 13",
+  "question": "How many day purchases with no price reduction were on time for the treatment arm in Bengaluru in W12?",
+  "expected": 1694.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,694"
+ },
+ {
+  "id": 103,
+  "topic": "Transfer family 13",
+  "question": "How many night purchases with no price reduction were on time for the treatment arm in Hyderabad in W11?",
+  "expected": 216.0,
+  "check": null,
+  "status": "correct",
+  "response": "216"
+ },
+ {
+  "id": 104,
+  "topic": "Transfer family 13",
+  "question": "How many night purchases with no price reduction were on time for the control arm in Mumbai in W14?",
+  "expected": 334.0,
+  "check": null,
+  "status": "correct",
+  "response": "334"
+ },
+ {
+  "id": 105,
+  "topic": "Transfer family 14",
+  "question": "Among day deliveries in W14 which share of all orders came from Mumbai?",
+  "expected": 30.919205,
+  "check": [
+   5614,
+   18157
+  ],
+  "status": "correct",
+  "response": "30.92% (5,614 / 18,157)"
+ },
+ {
+  "id": 106,
+  "topic": "Transfer family 14",
+  "question": "Among day deliveries in W12 which share of all orders came from Gurugram?",
+  "expected": 17.583025,
+  "check": [
+   3182,
+   18097
+  ],
+  "status": "correct",
+  "response": "17.58% (3,182 / 18,097)"
+ },
+ {
+  "id": 107,
+  "topic": "Transfer family 14",
+  "question": "Among night deliveries in W13 which share of all orders came from Gurugram?",
+  "expected": 17.8632,
+  "check": [
+   632,
+   3538
+  ],
+  "status": "correct",
+  "response": "17.86% (632 / 3,538)"
+ },
+ {
+  "id": 108,
+  "topic": "Transfer family 14",
+  "question": "Among day deliveries in W13 which share of all orders came from Mumbai?",
+  "expected": 30.597182,
+  "check": [
+   5472,
+   17884
+  ],
+  "status": "correct",
+  "response": "30.60% (5,472 / 17,884)"
+ },
+ {
+  "id": 109,
+  "topic": "Transfer family 14",
+  "question": "Among night deliveries in W14 which share of all orders came from Hyderabad?",
+  "expected": 17.294473,
+  "check": [
+   629,
+   3637
+  ],
+  "status": "correct",
+  "response": "17.29% (629 / 3,637)"
+ },
+ {
+  "id": 110,
+  "topic": "Transfer family 14",
+  "question": "Among night deliveries in W12 which share of all orders came from Bengaluru?",
+  "expected": 34.297753,
+  "check": [
+   1221,
+   3560
+  ],
+  "status": "correct",
+  "response": "34.30% (1,221 / 3,560)"
+ },
+ {
+  "id": 111,
+  "topic": "Transfer family 14",
+  "question": "Among night deliveries in W10 which share of all orders came from Hyderabad?",
+  "expected": 17.233139,
+  "check": [
+   649,
+   3766
+  ],
+  "status": "correct",
+  "response": "17.23% (649 / 3,766)"
+ },
+ {
+  "id": 112,
+  "topic": "Transfer family 14",
+  "question": "Among day deliveries in W10 which share of all orders came from Hyderabad?",
+  "expected": 18.028992,
+  "check": [
+   3271,
+   18143
+  ],
+  "status": "correct",
+  "response": "18.03% (3,271 / 18,143)"
+ },
+ {
+  "id": 113,
+  "topic": "Transfer family 15",
+  "question": "What share of day orders for the treatment arm in W12 came from Gurugram?",
+  "expected": 17.40035,
+  "check": [
+   1589,
+   9132
+  ],
+  "status": "correct",
+  "response": "17.40% (1,589 / 9,132)"
+ },
+ {
+  "id": 114,
+  "topic": "Transfer family 15",
+  "question": "What share of day orders for the control arm in W13 came from Mumbai?",
+  "expected": 30.183309,
+  "check": [
+   2651,
+   8783
+  ],
+  "status": "correct",
+  "response": "30.18% (2,651 / 8,783)"
+ },
+ {
+  "id": 115,
+  "topic": "Transfer family 15",
+  "question": "What share of night orders for the control arm in W12 came from Hyderabad?",
+  "expected": 17.251816,
+  "check": [
+   285,
+   1652
+  ],
+  "status": "correct",
+  "response": "17.25% (285 / 1,652)"
+ },
+ {
+  "id": 116,
+  "topic": "Transfer family 15",
+  "question": "What share of night orders for the treatment arm in W13 came from Gurugram?",
+  "expected": 19.269995,
+  "check": [
+   359,
+   1863
+  ],
+  "status": "correct",
+  "response": "19.27% (359 / 1,863)"
+ },
+ {
+  "id": 117,
+  "topic": "Transfer family 15",
+  "question": "What share of night orders for the treatment arm in W12 came from Gurugram?",
+  "expected": 17.924528,
+  "check": [
+   342,
+   1908
+  ],
+  "status": "correct",
+  "response": "17.92% (342 / 1,908)"
+ },
+ {
+  "id": 118,
+  "topic": "Transfer family 15",
+  "question": "What share of day orders for the treatment arm in W11 came from Bengaluru?",
+  "expected": 33.420765,
+  "check": [
+   3058,
+   9150
+  ],
+  "status": "correct",
+  "response": "33.42% (3,058 / 9,150)"
+ },
+ {
+  "id": 119,
+  "topic": "Transfer family 15",
+  "question": "What share of day orders for the treatment arm in W11 came from Hyderabad?",
+  "expected": 17.213115,
+  "check": [
+   1575,
+   9150
+  ],
+  "status": "correct",
+  "response": "17.21% (1,575 / 9,150)"
+ },
+ {
+  "id": 120,
+  "topic": "Transfer family 15",
+  "question": "What share of night orders for the control arm in W9 came from Hyderabad?",
+  "expected": 18.384569,
+  "check": [
+   305,
+   1659
+  ],
+  "status": "correct",
+  "response": "18.38% (305 / 1,659)"
+ },
+ {
+  "id": 121,
+  "topic": "Transfer family 16",
+  "question": "Of all late night purchases in W9, what fraction originated from Gurugram for the control arm?",
+  "expected": 5.665349,
+  "check": [
+   43,
+   759
+  ],
+  "status": "correct",
+  "response": "5.67% (43 / 759)"
+ },
+ {
+  "id": 122,
+  "topic": "Transfer family 16",
+  "question": "Of all late day purchases in W11, what fraction originated from Hyderabad for the treatment arm?",
+  "expected": 8.724172,
+  "check": [
+   532,
+   6098
+  ],
+  "status": "correct",
+  "response": "8.72% (532 / 6,098)"
+ },
+ {
+  "id": 123,
+  "topic": "Transfer family 16",
+  "question": "Of all late day purchases in W12, what fraction originated from Mumbai for the treatment arm?",
+  "expected": 14.792216,
+  "check": [
+   897,
+   6064
+  ],
+  "status": "correct",
+  "response": "14.79% (897 / 6,064)"
+ },
+ {
+  "id": 124,
+  "topic": "Transfer family 16",
+  "question": "Of all late day purchases in W10, what fraction originated from Hyderabad for the treatment arm?",
+  "expected": 9.081886,
+  "check": [
+   549,
+   6045
+  ],
+  "status": "correct",
+  "response": "9.08% (549 / 6,045)"
+ },
+ {
+  "id": 125,
+  "topic": "Transfer family 16",
+  "question": "Of all late night purchases in W12, what fraction originated from Gurugram for the control arm?",
+  "expected": 9.469154,
+  "check": [
+   66,
+   697
+  ],
+  "status": "correct",
+  "response": "9.47% (66 / 697)"
+ },
+ {
+  "id": 126,
+  "topic": "Transfer family 16",
+  "question": "Of all late day purchases in W10, what fraction originated from Gurugram for the control arm?",
+  "expected": 8.933002,
+  "check": [
+   540,
+   6045
+  ],
+  "status": "correct",
+  "response": "8.93% (540 / 6,045)"
+ },
+ {
+  "id": 127,
+  "topic": "Transfer family 16",
+  "question": "Of all late day purchases in W10, what fraction originated from Bengaluru for the treatment arm?",
+  "expected": 16.989247,
+  "check": [
+   1027,
+   6045
+  ],
+  "status": "correct",
+  "response": "16.99% (1,027 / 6,045)"
+ },
+ {
+  "id": 128,
+  "topic": "Transfer family 16",
+  "question": "Of all late day purchases in W13, what fraction originated from Hyderabad for the control arm?",
+  "expected": 8.494533,
+  "check": [
+   505,
+   5945
+  ],
+  "status": "correct",
+  "response": "8.49% (505 / 5,945)"
+ },
+ {
+  "id": 129,
+  "topic": "Transfer family 17",
+  "question": "For Bengaluru during W11, count the control group's night orders without any refund.",
+  "expected": 588.0,
+  "check": null,
+  "status": "correct",
+  "response": "588"
+ },
+ {
+  "id": 130,
+  "topic": "Transfer family 17",
+  "question": "For Bengaluru during W11, count the treatment group's night orders without any refund.",
+  "expected": 672.0,
+  "check": null,
+  "status": "correct",
+  "response": "672"
+ },
+ {
+  "id": 131,
+  "topic": "Transfer family 17",
+  "question": "For Gurugram during W9, count the control group's night orders without any refund.",
+  "expected": 236.0,
+  "check": null,
+  "status": "correct",
+  "response": "236"
+ },
+ {
+  "id": 132,
+  "topic": "Transfer family 17",
+  "question": "For Bengaluru during W14, count the control group's night orders without any refund.",
+  "expected": 546.0,
+  "check": null,
+  "status": "correct",
+  "response": "546"
+ },
+ {
+  "id": 133,
+  "topic": "Transfer family 17",
+  "question": "For Bengaluru during W10, count the control group's day orders without any refund.",
+  "expected": 2899.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,899"
+ },
+ {
+  "id": 134,
+  "topic": "Transfer family 17",
+  "question": "For Bengaluru during W11, count the control group's day orders without any refund.",
+  "expected": 2898.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,898"
+ },
+ {
+  "id": 135,
+  "topic": "Transfer family 17",
+  "question": "For Hyderabad during W14, count the treatment group's day orders without any refund.",
+  "expected": 1479.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,479"
+ },
+ {
+  "id": 136,
+  "topic": "Transfer family 17",
+  "question": "For Gurugram during W11, count the control group's day orders without any refund.",
+  "expected": 1553.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,553"
+ },
+ {
+  "id": 137,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Hyderabad received a full refund in W15 in the treatment arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 138,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Bengaluru received a full refund in W10 in the treatment arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 139,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Hyderabad received a full refund in W12 in the control arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 140,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Mumbai received a full refund in W13 in the control arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 141,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Hyderabad received a full refund in W10 in the treatment arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 142,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Gurugram received a full refund in W9 in the treatment arm?",
+  "expected": 1.0,
+  "check": null,
+  "status": "correct",
+  "response": "1"
+ },
+ {
+  "id": 143,
+  "topic": "Transfer family 18",
+  "question": "How many night purchases in Hyderabad received a full refund in W11 in the treatment arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 144,
+  "topic": "Transfer family 18",
+  "question": "How many day purchases in Gurugram received a full refund in W10 in the treatment arm?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 145,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most day orders delivered after the deadline for W12 for the treatment group?",
+  "expected": 1087.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 1,087"
+ },
+ {
+  "id": 146,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most day orders delivered after the deadline for W14 for the treatment group?",
+  "expected": 1079.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 1,079"
+ },
+ {
+  "id": 147,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most night orders delivered after the deadline for W13 for the control group?",
+  "expected": 116.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 116"
+ },
+ {
+  "id": 148,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most day orders delivered after the deadline for W10 for the control group?",
+  "expected": 951.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 951"
+ },
+ {
+  "id": 149,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most day orders delivered after the deadline for W11 for the treatment group?",
+  "expected": 1035.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 1,035"
+ },
+ {
+  "id": 150,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most day orders delivered after the deadline for W13 for the treatment group?",
+  "expected": 1058.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 1,058"
+ },
+ {
+  "id": 151,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most day orders delivered after the deadline for W9 for the control group?",
+  "expected": 1029.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 1,029"
+ },
+ {
+  "id": 152,
+  "topic": "Transfer family 19",
+  "question": "Which city recorded the most night orders delivered after the deadline for W11 for the control group?",
+  "expected": 124.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 124"
+ },
+ {
+  "id": 153,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for day customers in Bengaluru in the treatment group from week 11 through week 13.",
+  "expected": 54.56152,
+  "check": null,
+  "status": "correct",
+  "response": "54.56% (2,470 / 4,527)"
+ },
+ {
+  "id": 154,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for night customers in Gurugram in the treatment group from week 11 through week 13.",
+  "expected": 52.10084,
+  "check": null,
+  "status": "correct",
+  "response": "52.10% (310 / 595)"
+ },
+ {
+  "id": 155,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for day customers in Hyderabad in the treatment group from week 13 through week 14.",
+  "expected": 40.463362,
+  "check": null,
+  "status": "correct",
+  "response": "40.46% (751 / 1,856)"
+ },
+ {
+  "id": 156,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for day customers in Hyderabad in the treatment group from week 9 through week 13.",
+  "expected": 67.713787,
+  "check": null,
+  "status": "correct",
+  "response": "67.71% (1,940 / 2,865)"
+ },
+ {
+  "id": 157,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for night customers in Hyderabad in the treatment group from week 11 through week 14.",
+  "expected": 59.055118,
+  "check": null,
+  "status": "correct",
+  "response": "59.06% (375 / 635)"
+ },
+ {
+  "id": 158,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for day customers in Hyderabad in the treatment group from week 12 through week 14.",
+  "expected": 53.101628,
+  "check": null,
+  "status": "correct",
+  "response": "53.10% (1,207 / 2,273)"
+ },
+ {
+  "id": 159,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for day customers in Mumbai in the treatment group from week 13 through week 16.",
+  "expected": 62.588028,
+  "check": null,
+  "status": "correct",
+  "response": "62.59% (2,844 / 4,544)"
+ },
+ {
+  "id": 160,
+  "topic": "Transfer family 20",
+  "question": "Report repeat rate for night customers in Hyderabad in the treatment group from week 14 through week 15.",
+  "expected": 35.091743,
+  "check": null,
+  "status": "correct",
+  "response": "35.09% (153 / 436)"
+ },
+ {
+  "id": 161,
+  "topic": "Transfer family 21",
+  "question": "How many day transactions in Gurugram were made in week 9 by the treatment group with a delivery time under 15 minutes?",
+  "expected": 1524.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,524"
+ },
+ {
+  "id": 162,
+  "topic": "Transfer family 21",
+  "question": "How many day transactions in Mumbai were made in week 14 by the control group with a delivery time under 15 minutes?",
+  "expected": 2608.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,608"
+ },
+ {
+  "id": 163,
+  "topic": "Transfer family 21",
+  "question": "How many night transactions in Bengaluru were made in week 12 by the control group with a delivery time under 15 minutes?",
+  "expected": 409.0,
+  "check": null,
+  "status": "correct",
+  "response": "409"
+ },
+ {
+  "id": 164,
+  "topic": "Transfer family 21",
+  "question": "How many day transactions in Bengaluru were made in week 12 by the control group with a delivery time under 15 minutes?",
+  "expected": 2820.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,820"
+ },
+ {
+  "id": 165,
+  "topic": "Transfer family 21",
+  "question": "How many night transactions in Mumbai were made in week 13 by the treatment group with a delivery time under 15 minutes?",
+  "expected": 423.0,
+  "check": null,
+  "status": "correct",
+  "response": "423"
+ },
+ {
+  "id": 166,
+  "topic": "Transfer family 21",
+  "question": "How many night transactions in Mumbai were made in week 10 by the control group with a delivery time under 15 minutes?",
+  "expected": 336.0,
+  "check": null,
+  "status": "correct",
+  "response": "336"
+ },
+ {
+  "id": 167,
+  "topic": "Transfer family 21",
+  "question": "How many night transactions in Gurugram were made in week 10 by the control group with a delivery time under 15 minutes?",
+  "expected": 210.0,
+  "check": null,
+  "status": "correct",
+  "response": "210"
+ },
+ {
+  "id": 168,
+  "topic": "Transfer family 21",
+  "question": "How many night transactions in Gurugram were made in week 9 by the control group with a delivery time under 15 minutes?",
+  "expected": 179.0,
+  "check": null,
+  "status": "correct",
+  "response": "179"
+ },
+ {
+  "id": 169,
+  "topic": "Transfer family 22",
+  "question": "Calculate night delivery fees collected in Bengaluru in week 10 for the treatment arm.",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹0.00"
+ },
+ {
+  "id": 170,
+  "topic": "Transfer family 22",
+  "question": "Calculate day delivery fees collected in Gurugram in week 10 for the control arm.",
+  "expected": 24240.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹24,240.00"
+ },
+ {
+  "id": 171,
+  "topic": "Transfer family 22",
+  "question": "Calculate night delivery fees collected in Gurugram in week 11 for the treatment arm.",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹0.00"
+ },
+ {
+  "id": 172,
+  "topic": "Transfer family 22",
+  "question": "Calculate day delivery fees collected in Bengaluru in week 11 for the control arm.",
+  "expected": 44715.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹44,715.00"
+ },
+ {
+  "id": 173,
+  "topic": "Transfer family 22",
+  "question": "Calculate day delivery fees collected in Hyderabad in week 11 for the treatment arm.",
+  "expected": 23625.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹23,625.00"
+ },
+ {
+  "id": 174,
+  "topic": "Transfer family 22",
+  "question": "Calculate day delivery fees collected in Mumbai in week 12 for the control arm.",
+  "expected": 40965.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹40,965.00"
+ },
+ {
+  "id": 175,
+  "topic": "Transfer family 22",
+  "question": "Calculate night delivery fees collected in Mumbai in week 10 for the control arm.",
+  "expected": 12025.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹12,025.00"
+ },
+ {
+  "id": 176,
+  "topic": "Transfer family 22",
+  "question": "Calculate day delivery fees collected in Hyderabad in week 10 for the treatment arm.",
+  "expected": 24120.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹24,120.00"
+ },
+ {
+  "id": 177,
+  "topic": "Transfer family 23",
+  "question": "For the control arm in W11, what was average delivery time for day orders in Gurugram?",
+  "expected": 9.027431,
+  "check": null,
+  "status": "correct",
+  "response": "9.03"
+ },
+ {
+  "id": 178,
+  "topic": "Transfer family 23",
+  "question": "For the treatment arm in W9, what was average delivery time for day orders in Bengaluru?",
+  "expected": 9.17592,
+  "check": null,
+  "status": "correct",
+  "response": "9.18"
+ },
+ {
+  "id": 179,
+  "topic": "Transfer family 23",
+  "question": "For the control arm in W14, what was average delivery time for day orders in Hyderabad?",
+  "expected": 9.145342,
+  "check": null,
+  "status": "correct",
+  "response": "9.15"
+ },
+ {
+  "id": 180,
+  "topic": "Transfer family 23",
+  "question": "For the treatment arm in W11, what was average delivery time for night orders in Gurugram?",
+  "expected": 12.444751,
+  "check": null,
+  "status": "correct",
+  "response": "12.44"
+ },
+ {
+  "id": 181,
+  "topic": "Transfer family 23",
+  "question": "For the treatment arm in W9, what was average delivery time for day orders in Mumbai?",
+  "expected": 9.130736,
+  "check": null,
+  "status": "correct",
+  "response": "9.13"
+ },
+ {
+  "id": 182,
+  "topic": "Transfer family 23",
+  "question": "For the treatment arm in W9, what was average delivery time for night orders in Gurugram?",
+  "expected": 12.421995,
+  "check": null,
+  "status": "correct",
+  "response": "12.42"
+ },
+ {
+  "id": 183,
+  "topic": "Transfer family 23",
+  "question": "For the control arm in W11, what was average delivery time for night orders in Mumbai?",
+  "expected": 12.495238,
+  "check": null,
+  "status": "correct",
+  "response": "12.50"
+ },
+ {
+  "id": 184,
+  "topic": "Transfer family 23",
+  "question": "For the treatment arm in W11, what was average delivery time for day orders in Gurugram?",
+  "expected": 9.372149,
+  "check": null,
+  "status": "correct",
+  "response": "9.37"
+ },
+ {
+  "id": 185,
+  "topic": "Transfer family 24",
+  "question": "How many night buyers in Hyderabad placed orders in both week 10 and week 16?",
+  "expected": 162.0,
+  "check": null,
+  "status": "correct",
+  "response": "162"
+ },
+ {
+  "id": 186,
+  "topic": "Transfer family 24",
+  "question": "How many night buyers in Gurugram placed orders in both week 9 and week 12?",
+  "expected": 185.0,
+  "check": null,
+  "status": "correct",
+  "response": "185"
+ },
+ {
+  "id": 187,
+  "topic": "Transfer family 24",
+  "question": "How many day buyers in Gurugram placed orders in both week 9 and week 16?",
+  "expected": 985.0,
+  "check": null,
+  "status": "correct",
+  "response": "985"
+ },
+ {
+  "id": 188,
+  "topic": "Transfer family 24",
+  "question": "How many day buyers in Gurugram placed orders in both week 9 and week 10?",
+  "expected": 1019.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,019"
+ },
+ {
+  "id": 189,
+  "topic": "Transfer family 24",
+  "question": "How many day buyers in Mumbai placed orders in both week 11 and week 15?",
+  "expected": 1767.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,767"
+ },
+ {
+  "id": 190,
+  "topic": "Transfer family 24",
+  "question": "How many day buyers in Hyderabad placed orders in both week 12 and week 15?",
+  "expected": 979.0,
+  "check": null,
+  "status": "correct",
+  "response": "979"
+ },
+ {
+  "id": 191,
+  "topic": "Transfer family 24",
+  "question": "How many day buyers in Gurugram placed orders in both week 12 and week 16?",
+  "expected": 1001.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,001"
+ },
+ {
+  "id": 192,
+  "topic": "Transfer family 24",
+  "question": "How many night buyers in Mumbai placed orders in both week 11 and week 16?",
+  "expected": 304.0,
+  "check": null,
+  "status": "correct",
+  "response": "304"
+ },
+ {
+  "id": 193,
+  "topic": "Transfer family 25",
+  "question": "During week 15 in Gurugram how many night orders were placed by users in the treatment group and arrived early?",
+  "expected": 259.0,
+  "check": null,
+  "status": "correct",
+  "response": "259"
+ },
+ {
+  "id": 194,
+  "topic": "Transfer family 25",
+  "question": "During week 13 in Mumbai how many night orders were placed by users in the control group and arrived early?",
+  "expected": 357.0,
+  "check": null,
+  "status": "correct",
+  "response": "357"
+ },
+ {
+  "id": 195,
+  "topic": "Transfer family 25",
+  "question": "During week 12 in Bengaluru how many day orders were placed by users in the treatment group and arrived early?",
+  "expected": 1731.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,731"
+ },
+ {
+  "id": 196,
+  "topic": "Transfer family 25",
+  "question": "During week 12 in Mumbai how many night orders were placed by users in the control group and arrived early?",
+  "expected": 364.0,
+  "check": null,
+  "status": "correct",
+  "response": "364"
+ },
+ {
+  "id": 197,
+  "topic": "Transfer family 25",
+  "question": "During week 12 in Bengaluru how many night orders were placed by users in the control group and arrived early?",
+  "expected": 409.0,
+  "check": null,
+  "status": "correct",
+  "response": "409"
+ },
+ {
+  "id": 198,
+  "topic": "Transfer family 25",
+  "question": "During week 14 in Gurugram how many night orders were placed by users in the treatment group and arrived early?",
+  "expected": 229.0,
+  "check": null,
+  "status": "correct",
+  "response": "229"
+ },
+ {
+  "id": 199,
+  "topic": "Transfer family 25",
+  "question": "During week 10 in Hyderabad how many night orders were placed by users in the treatment group and arrived early?",
+  "expected": 258.0,
+  "check": null,
+  "status": "correct",
+  "response": "258"
+ },
+ {
+  "id": 200,
+  "topic": "Transfer family 25",
+  "question": "During week 9 in Bengaluru how many night orders were placed by users in the treatment group and arrived early?",
+  "expected": 565.0,
+  "check": null,
+  "status": "correct",
+  "response": "565"
+ }
+]

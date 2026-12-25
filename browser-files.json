@@ -1,5 +1,7 @@
 [
   "app/ask.py",
+  "app/shared_query.py",
+  "app/semantic.js",
   "app/conditions.py",
   "app/data/outcomes.csv.bin",
   "app/data/amounts.csv.bin",

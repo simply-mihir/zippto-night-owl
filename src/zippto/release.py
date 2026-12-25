@@ -21,7 +21,7 @@ def version(read):
 def bundle(read):
     """Fetch small UTF-8 modules and report inputs in one request."""
     files = {path: read(path).decode() for path in json.loads(read("browser-files.json"))
-             if not path.endswith(".bin")}
+             if not path.endswith(".bin") and path != "app/data/instant.json"}
     return json.dumps(files, ensure_ascii=False, indent=1) + "\n"
 
 

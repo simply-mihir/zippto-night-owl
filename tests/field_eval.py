@@ -48,6 +48,14 @@ def prepare(con, tags, metric):
         return float(con.execute(sql).fetchone()[0])
     def agg(expr):
         return scalar('select '+expr+' from qa where '+where)
+    if metric.startswith(('pair:', 'gap:')):
+        kind, right, measure = metric.split(':')
+        l, r = [prepare(con, side, measure)[0] for side in (tags, right)]
+        return (l-r if kind=='gap' else l), [l,r]
+    if metric=='orders':
+        return agg("count(*)"),None
+    if re.fullmatch('p[0-9]+',metric):
+        return agg(f'quantile_cont(g::double,{int(metric[1:])/100})'),None
     if metric.startswith('%'):
         expr=' and '.join('('+predicate(t)+')' for t in metric[1:].split())
         pair=con.execute(f'select countif({expr}),count(*) from qa where {where}').fetchone()
@@ -58,14 +66,18 @@ def prepare(con, tags, metric):
     if metric in ('repeat','repeatpct','repeatvolume','subsequent'):
         expr=dict(repeat='countif(k>1)',repeatpct='100*avg((k>1)::int)',repeatvolume='sum(if(k>1,k,0))',subsequent='sum(k-1)')[metric]
         return scalar(f'select {expr} from (select customer_id,count(*) k from qa where {where} group by 1)'),None
-    if metric in ('assigned','perassigned'):
+    if metric in ('assigned','perassigned','conversion'):
         filt=' and '.join(predicate(t) for t in parts if t in (*CITIES,'free','ctrl'))
         total=scalar(f"""select count(*) from (select city,experiment_group='control' ctrl
             from dim_customer join dim_experiment using(customer_id)) where {filt}""")
+        if metric=='conversion':
+            return 100*agg('count(distinct customer_id)')/total,None
         return (total if metric=='assigned' else agg('count(*)')/total),None
     if metric in ('total','unit'):
         # Independently charge all 4 enabled stores per city and all 7 nights per week.
         total=agg("sum(cm)")-2300*4*7*agg("count(distinct (city,w))")
+        if metric=='conversion':
+            return 100*agg('count(distinct customer_id)')/total,None
         return (total if metric=='total' else total/agg('count(*)')),None
     if ':' in metric.replace('::',''):
         rank,expr=metric.split(':',1)
@@ -94,7 +106,7 @@ def evaluate(con, engine, source=BANK):
     runner="""const m=require(process.argv[1]),db=require('./app/data/instant.json');
     for(const q of JSON.parse(require('fs').readFileSync(0,'utf8')))
       console.log(JSON.stringify(m.run(db,q)));"""
-    results=subprocess.check_output(['node','-e',runner,str(engine)],cwd=ROOT,text=True,
+    results=subprocess.check_output(['node','-e',runner,str(engine.resolve())],cwd=ROOT,text=True,
              input=json.dumps([r[1] for r in bank])).splitlines()
     for i,((kind,q,tags,metric),line) in enumerate(zip(bank,results,strict=True),1):
         a=json.loads(line)
@@ -106,6 +118,8 @@ def evaluate(con, engine, source=BANK):
                 correct &= a['rows'][0]['label'] in extra
             if metric.startswith('%'):
                 correct &= a['rows'][0]['ratio']==extra
+            if metric.startswith(('pair:', 'gap:')):
+                correct &= len(a['rows'])==2 and all(abs(x-r['value'])<.00001 for x,r in zip(extra,a['rows']))
             status='correct' if correct else 'wrong'
         yield dict(id=i,topic=kind,question=q,expected=round(target,6),check=extra,
                    status=status,response=a['text'].splitlines()[0])

@@ -16,6 +16,7 @@ import metrics as m
 import interpret as ip
 import language
 import conditions
+import shared_query
 
 TABLES = Path(__file__).resolve().parents[1] / "report" / "tables"
 EXAMPLES = ("What share of all night orders that missed their promised time came from Mumbai?", "What was the mean basket amount for day orders in Mumbai?", "What share of all night orders were refunded in Mumbai?", "What share of night orders in Mumbai were refunded?",
@@ -887,27 +888,7 @@ def _business_terms(question):
 
 
 def _numeric_plan(con, text):
-    """Bind one GMV threshold or two city operands, keeping their context intact."""
-    price = re.search(r"\b(?:cost |priced |worth |with (?:a )?(?:gmv|order value) )?(more than|above|greater than|over|less than|below|under|at least|at most|exactly) (?:₹|rs\.? ?|inr )\s*(\d+)\b(?![.,]\d)",text)
-    if price and re.search(r"\b(?:how many|number of|count of)\b",text) and "orders" in text and not re.search(r"\b(?:fee|charge|discount|refund|users?|buyers?|customers?)\b", text):
-        filters = _condition_scope(text[:price.start()]+" "+text[price.end():])
-        cube = json.loads((m.DATA/"instant.json").read_text())
-        value = int(price[2])
-        if value not in cube["cuts"]:
-            raise ValueError("Use a GMV cutoff from ₹100 to ₹1,500 in ₹50 steps.")
-        j = 11+2*cube["cuts"].index(value)
-        n = below = equal = 0
-        for row in cube["facts"]:
-            c,w,b,g = row[:4]
-            if (cube["cities"][c] in filters.cities and filters.weeks[0]<=w<=filters.weeks[1]
-                and m.BANDS[0 if b else 1] in filters.bands and filters.group in (None,("control","free_delivery")[g])):
-                n += row[4]
-                below += row[j]
-                equal += row[j+1]
-        op = price[1]
-        result = {"exactly":equal,"at least":n-below,"at most":below+equal}.get(op,
-            below if op in ("under","below","less than") else n-below-equal)
-        return Answer(f"**{int(result):,}** · GMV {op} ₹{value} · {conditions.describe(filters)}")
+    """Handle a legacy order-count comparison for extended Python queries."""
     if re.search(r"\b(?:outnumber(?:ed)?|exceeded?|more orders? .* than)\b",text) and "orders" in text:
         operands = re.findall(r"\b("+"|".join(CITY_WORDS.values())+r")\b",text)
         if len(operands)!=2 or len(re.findall(r"\bweeks?\b",text))>1:
@@ -928,7 +909,39 @@ def _numeric_plan(con, text):
     return None
 
 
-def answer(con, question: str) -> Answer:
+def common_result(result):
+    """Render the same numeric results, denominator and population in both UIs."""
+    return Answer(result['text'].replace('\n','  \n')+'\n\n'+result['detail'])
+
+
+def dashboard_answer(con, question: str) -> Answer:
+    result = shared_query.query(question)
+    if result and result['ok']:
+        return common_result(result)
+    if result and 'unavailable' in result:
+        fallback = answer(con, question, shared=False)
+        return replace(fallback, text='Shared calculator unavailable ('+result['unavailable']+'). Using Python only.\n\n'+fallback.text)
+    # A failed price or quantile binding must not turn into an ordinary count
+    # or an average. Python handles additional cohort, store and report queries.
+    if result and _distribution(question):
+        return Answer(result['text'],understood=False)
+    extended=answer(con, question, shared=False)
+    if result and not extended.understood:
+        return Answer(result['text']+'\n\n'+extended.text,understood=False)
+    return extended
+
+
+def _distribution(question):
+    if re.search(r"\b(?:minutes?|delivery (?:time|duration)|delivery fees?)\b",question,re.I):
+        return False
+    return re.search(r"₹|\b(?:median|quartile|percentile|p\d+|inr|rupees|rs\.?)\b",question,re.I)
+
+
+def answer(con, question: str, *, shared=True) -> Answer:
+    if shared and _distribution(question):
+        result=shared_query.query(question)
+        if result and result['ok']:
+            return common_result(result)
     if question=="ambiguous followup":
         return _refuse("The previous question had multiple matching filters. Please specify which one to replace.")
     if not question.strip():

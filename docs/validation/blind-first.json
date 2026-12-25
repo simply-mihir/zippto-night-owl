@@ -1,0 +1,1965 @@
+[
+ {
+  "id": 1,
+  "topic": "Distribution",
+  "question": "Give me the 95th percentile of night order values in Bombay during week 13.",
+  "expected": 880.9145,
+  "check": null,
+  "status": "correct",
+  "response": "₹880.91"
+ },
+ {
+  "id": 2,
+  "topic": "Distribution",
+  "question": "Median overnight ticket size across Mumbai for W11?",
+  "expected": 426.58,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “ticket”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 3,
+  "topic": "Distribution",
+  "question": "At night in Bengaluru, where was the median basket value for the control group in W16?",
+  "expected": 427.125,
+  "check": null,
+  "status": "correct",
+  "response": "₹427.13"
+ },
+ {
+  "id": 4,
+  "topic": "Distribution",
+  "question": "Report the upper quartile of daytime checkout values for Hyderabad, week 12.",
+  "expected": 694.0025,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “checkout”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 5,
+  "topic": "Distribution",
+  "question": "Show Gurugram's P10 basket size for night purchases during week 9.",
+  "expected": 237.532,
+  "check": null,
+  "status": "correct",
+  "response": "₹237.53"
+ },
+ {
+  "id": 6,
+  "topic": "Distribution",
+  "question": "What was the P90 order amount in the treatment arm in Mumbai at night in week 14?",
+  "expected": 757.125,
+  "check": null,
+  "status": "correct",
+  "response": "₹757.13"
+ },
+ {
+  "id": 7,
+  "topic": "Distribution",
+  "question": "Lower quartile of order values in week 13 for the control arm in Bangalore?",
+  "expected": 365.35,
+  "check": null,
+  "status": "correct",
+  "response": "₹365.35"
+ },
+ {
+  "id": 8,
+  "topic": "Distribution",
+  "question": "Daytime order value at the 75th percentile for the entire period in Gurgaon?",
+  "expected": 709.89,
+  "check": null,
+  "status": "correct",
+  "response": "₹709.89"
+ },
+ {
+  "id": 9,
+  "topic": "Distribution",
+  "question": "Tell me the median night transaction amount in week 10 across all four cities.",
+  "expected": 434.745,
+  "check": null,
+  "status": "correct",
+  "response": "₹434.75"
+ },
+ {
+  "id": 10,
+  "topic": "Distribution",
+  "question": "Calculate P99 of the order values in Hyderabad after launch.",
+  "expected": 1458.7401,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,458.74"
+ },
+ {
+  "id": 11,
+  "topic": "Distribution",
+  "question": "In week 16 give me the 50th percentile of the basket value at night in Mumbai.",
+  "expected": 420.24,
+  "check": null,
+  "status": "correct",
+  "response": "₹420.24"
+ },
+ {
+  "id": 12,
+  "topic": "Distribution",
+  "question": "P25 order value including both day and night orders in Gurugram since launch.",
+  "expected": 371.26,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “including”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 13,
+  "topic": "Distribution",
+  "question": "What was the median amount spent per order for Bengaluru in week 11?",
+  "expected": 504.19,
+  "check": null,
+  "status": "declined",
+  "response": "Use “margin per order” or “average order value”."
+ },
+ {
+  "id": 14,
+  "topic": "Distribution",
+  "question": "Find the median of order values before launch for Hyderabad.",
+  "expected": 517.15,
+  "check": null,
+  "status": "correct",
+  "response": "₹517.15"
+ },
+ {
+  "id": 15,
+  "topic": "Distribution",
+  "question": "In W10 across all four cities, P90 of night basket values please.",
+  "expected": 782.36,
+  "check": null,
+  "status": "correct",
+  "response": "₹782.36"
+ },
+ {
+  "id": 16,
+  "topic": "Distribution",
+  "question": "P95 of order value for daytime orders made by the treatment arm in week 12?",
+  "expected": 1100.833,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,100.83"
+ },
+ {
+  "id": 17,
+  "topic": "Distribution",
+  "question": "Mumbai day order amounts at the 90th percentile in W15?",
+  "expected": 939.7,
+  "check": null,
+  "status": "correct",
+  "response": "₹939.70"
+ },
+ {
+  "id": 18,
+  "topic": "Distribution",
+  "question": "How much was the median order in week 14 for the paid group at night?",
+  "expected": 432.97,
+  "check": null,
+  "status": "correct",
+  "response": "₹432.97"
+ },
+ {
+  "id": 19,
+  "topic": "Distribution",
+  "question": "Median ticket value of daytime purchases in Bangalore during week 9.",
+  "expected": 514.22,
+  "check": null,
+  "status": "correct",
+  "response": "₹514.22"
+ },
+ {
+  "id": 20,
+  "topic": "Distribution",
+  "question": "Show me the 10th percentile of gross order values at night in W13 for Gurugram.",
+  "expected": 239.629,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “gross”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 21,
+  "topic": "Price comparisons",
+  "question": "How many daytime purchases in Hyderabad were worth ₹412 or more during W9?",
+  "expected": 2265.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,265"
+ },
+ {
+  "id": 22,
+  "topic": "Price comparisons",
+  "question": "Count the Mumbai night orders priced above ₹583 in W11.",
+  "expected": 275.0,
+  "check": null,
+  "status": "correct",
+  "response": "275"
+ },
+ {
+  "id": 23,
+  "topic": "Price comparisons",
+  "question": "During week 14 how many orders in Bengaluru cost no more than ₹749?",
+  "expected": 5962.0,
+  "check": null,
+  "status": "correct",
+  "response": "5,962"
+ },
+ {
+  "id": 24,
+  "topic": "Price comparisons",
+  "question": "How many Gurugram tickets at night were below INR 421 for week 10?",
+  "expected": 319.0,
+  "check": null,
+  "status": "declined",
+  "response": "Specify what to count, for example “How many orders were late?”"
+ },
+ {
+  "id": 25,
+  "topic": "Price comparisons",
+  "question": "In the control group count orders worth at most ₹312 in week 15.",
+  "expected": 1511.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,511"
+ },
+ {
+  "id": 26,
+  "topic": "Price comparisons",
+  "question": "At night how many purchases in W13 cost exactly ₹350?",
+  "expected": 1.0,
+  "check": null,
+  "status": "correct",
+  "response": "1"
+ },
+ {
+  "id": 27,
+  "topic": "Price comparisons",
+  "question": "Count day orders in W11 for the treatment group valued at over ₹837.",
+  "expected": 1346.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,346"
+ },
+ {
+  "id": 28,
+  "topic": "Price comparisons",
+  "question": "How many transactions were priced at least Rs. 612 during week 12 in Mumbai?",
+  "expected": 2250.0,
+  "check": null,
+  "status": "declined",
+  "response": "Which dimension should be ranked? Try “Which city had the lowest AOV at night?”"
+ },
+ {
+  "id": 29,
+  "topic": "Price comparisons",
+  "question": "For week 10 give the count of Hyderabad night orders at or above ₹665.",
+  "expected": 129.0,
+  "check": null,
+  "status": "declined",
+  "response": "Name an outcome after each operator."
+ },
+ {
+  "id": 30,
+  "topic": "Price comparisons",
+  "question": "In W12 how many Bengaluru daytime baskets were worth less than ₹238?",
+  "expected": 250.0,
+  "check": null,
+  "status": "correct",
+  "response": "250"
+ },
+ {
+  "id": 31,
+  "topic": "Price comparisons",
+  "question": "Count night orders in week 16 in Gurugram with GMV exceeding ₹477.",
+  "expected": 242.0,
+  "check": null,
+  "status": "correct",
+  "response": "242"
+ },
+ {
+  "id": 32,
+  "topic": "Price comparisons",
+  "question": "Of the night orders in Mumbai in week 9, how many cost under ₹319?",
+  "expected": 334.0,
+  "check": null,
+  "status": "correct",
+  "response": "334"
+ },
+ {
+  "id": 33,
+  "topic": "Price comparisons",
+  "question": "Orders worth more than ₹1,615 in Hyderabad in W14?",
+  "expected": 24.0,
+  "check": null,
+  "status": "correct",
+  "response": "24"
+ },
+ {
+  "id": 34,
+  "topic": "Price comparisons",
+  "question": "Count all the night deliveries in Bangalore for W12 worth ₹505 or less.",
+  "expected": 766.0,
+  "check": null,
+  "status": "correct",
+  "response": "766"
+ },
+ {
+  "id": 35,
+  "topic": "Price comparisons",
+  "question": "In week 15 how many daytime checkouts had an order value of at least Rs 989 in Mumbai?",
+  "expected": 455.0,
+  "check": null,
+  "status": "correct",
+  "response": "455"
+ },
+ {
+  "id": 36,
+  "topic": "Price comparisons",
+  "question": "Number of day orders above ₹573 in week 10 for the free delivery group?",
+  "expected": 3822.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,822"
+ },
+ {
+  "id": 37,
+  "topic": "Price comparisons",
+  "question": "Give me the number of purchases costing ₹614 or above in W16 across Bengaluru.",
+  "expected": 2363.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,363"
+ },
+ {
+  "id": 38,
+  "topic": "Price comparisons",
+  "question": "What percentage of Mumbai night orders in W14 were worth at least ₹623?",
+  "expected": 20.05277,
+  "check": [
+   228,
+   1137
+  ],
+  "status": "correct",
+  "response": "20.05% (228 / 1,137)"
+ },
+ {
+  "id": 39,
+  "topic": "Price comparisons",
+  "question": "How many orders were worth under 480 rupees in W10 in Gurgaon?",
+  "expected": 1772.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,772"
+ },
+ {
+  "id": 40,
+  "topic": "Price comparisons",
+  "question": "Night orders in W15 worth a maximum of ₹275 in Hyderabad?",
+  "expected": 117.0,
+  "check": null,
+  "status": "correct",
+  "response": "117"
+ },
+ {
+  "id": 41,
+  "topic": "Paired scopes",
+  "question": "Compare Mumbai average basket in W11 with Hyderabad average basket in W13.",
+  "expected": 555.010632,
+  "check": [
+   555.0106323877069,
+   559.2427458798511
+  ],
+  "status": "correct",
+  "response": "Mumbai · week 11 · ₹555.01"
+ },
+ {
+  "id": 42,
+  "topic": "Paired scopes",
+  "question": "Night GMV in Bangalore W16 versus night GMV in Gurugram W9?",
+  "expected": 591800.73,
+  "check": [
+   591800.73,
+   298935.01
+  ],
+  "status": "correct",
+  "response": "Bengaluru · night · week 16 · ₹5,91,800.73"
+ },
+ {
+  "id": 43,
+  "topic": "Paired scopes",
+  "question": "Compare night order count in Hyderabad in W10 to day order count in Mumbai in W12.",
+  "expected": 649.0,
+  "check": [
+   649.0,
+   5539.0
+  ],
+  "status": "correct",
+  "response": "Hyderabad · night · week 10 · 649"
+ },
+ {
+  "id": 44,
+  "topic": "Paired scopes",
+  "question": "Compare daytime AOV for W15 in Gurugram against Mumbai in week 9.",
+  "expected": 588.040963,
+  "check": [
+   588.040962684227,
+   580.5923572340814
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 15 · ₹588.04"
+ },
+ {
+  "id": 45,
+  "topic": "Paired scopes",
+  "question": "Bengaluru overnight orders week 10 vs Hyderabad overnight orders week 16.",
+  "expected": 1302.0,
+  "check": [
+   1302.0,
+   585.0
+  ],
+  "status": "correct",
+  "response": "Bengaluru · night · week 10 · 1,302"
+ },
+ {
+  "id": 46,
+  "topic": "Paired scopes",
+  "question": "Median order value in Mumbai W9 versus median order value in Bengaluru W10?",
+  "expected": 498.69,
+  "check": [
+   498.69,
+   511.695
+  ],
+  "status": "correct",
+  "response": "Mumbai · week 9 · ₹498.69"
+ },
+ {
+  "id": 47,
+  "topic": "Paired scopes",
+  "question": "Compare the control arm in week 11 with the treatment arm in W15 for night orders.",
+  "expected": 1779.0,
+  "check": [
+   1779.0,
+   1856.0
+  ],
+  "status": "correct",
+  "response": "night · week 11 · control · 1,779"
+ },
+ {
+  "id": 48,
+  "topic": "Paired scopes",
+  "question": "Compare night GMV for Hyderabad week 14 and daytime GMV for Bangalore week 13.",
+  "expected": 306366.4,
+  "check": [
+   306366.4,
+   3499539.16
+  ],
+  "status": "correct",
+  "response": "Hyderabad · night · week 14 · ₹3,06,366.40"
+ },
+ {
+  "id": 49,
+  "topic": "Paired scopes",
+  "question": "Compare net GMV in Gurugram W12 with net GMV in Mumbai W16.",
+  "expected": 2087755.24,
+  "check": [
+   2087755.24,
+   3617559.3
+  ],
+  "status": "correct",
+  "response": "Gurugram · week 12 · ₹20,87,755.24"
+ },
+ {
+  "id": 50,
+  "topic": "Paired scopes",
+  "question": "Compare AOV in W10 for daytime orders with AOV in week 9 for night orders.",
+  "expected": 574.972552,
+  "check": [
+   574.9725524995866,
+   468.9431981753675
+  ],
+  "status": "correct",
+  "response": "day · week 10 · ₹574.97"
+ },
+ {
+  "id": 51,
+  "topic": "Paired scopes",
+  "question": "Night buyers in Mumbai W9 vs night buyers in Bengaluru W15?",
+  "expected": 993.0,
+  "check": [
+   993.0,
+   960.0
+  ],
+  "status": "correct",
+  "response": "Mumbai · night · week 9 · 993"
+ },
+ {
+  "id": 52,
+  "topic": "Paired scopes",
+  "question": "Compare W12 daytime orders in Hyderabad with W14 night orders in Gurugram.",
+  "expected": 3214.0,
+  "check": [
+   3214.0,
+   654.0
+  ],
+  "status": "correct",
+  "response": "Hyderabad · day · week 12 · 3,214"
+ },
+ {
+  "id": 53,
+  "topic": "Paired scopes",
+  "question": "Night AOV in the control group in week 16 compared to night AOV for the treatment group in W11?",
+  "expected": 478.505656,
+  "check": [
+   478.5056558773424,
+   472.8082753479125
+  ],
+  "status": "correct",
+  "response": "night · week 16 · control · ₹478.51"
+ },
+ {
+  "id": 54,
+  "topic": "Paired scopes",
+  "question": "Compare P75 basket value in Bengaluru in W14 with P75 basket value in Hyderabad in W9.",
+  "expected": 686.265,
+  "check": [
+   686.265,
+   688.995
+  ],
+  "status": "correct",
+  "response": "Bengaluru · week 14 · ₹686.27"
+ },
+ {
+  "id": 55,
+  "topic": "Paired scopes",
+  "question": "Compare night orders in Mumbai for W10 versus Bengaluru for W13.",
+  "expected": 1128.0,
+  "check": [
+   1128.0,
+   1230.0
+  ],
+  "status": "correct",
+  "response": "Mumbai · night · week 10 · 1,128"
+ },
+ {
+  "id": 56,
+  "topic": "Paired scopes",
+  "question": "Week 13 control orders in Mumbai against week 15 treatment orders in Gurugram?",
+  "expected": 3142.0,
+  "check": [
+   3142.0,
+   1970.0
+  ],
+  "status": "correct",
+  "response": "Mumbai · week 13 · control · 3,142"
+ },
+ {
+  "id": 57,
+  "topic": "Paired scopes",
+  "question": "Compare Hyderabad daytime average ticket in W9 to Mumbai night average ticket in W11.",
+  "expected": 583.020566,
+  "check": [
+   583.0205658018131,
+   469.05057369814654
+  ],
+  "status": "correct",
+  "response": "Hyderabad · day · week 9 · ₹583.02"
+ },
+ {
+  "id": 58,
+  "topic": "Paired scopes",
+  "question": "What was the difference between Bengaluru night GMV in W14 and Mumbai night GMV in W15?",
+  "expected": 50107.48,
+  "check": [
+   579734.28,
+   529626.8
+  ],
+  "status": "correct",
+  "response": "First minus second = ₹50,107.48"
+ },
+ {
+  "id": 59,
+  "topic": "Paired scopes",
+  "question": "Difference between the treatment group in W16 and control group in W14 in daytime orders?",
+  "expected": -47.0,
+  "check": [
+   8986.0,
+   9033.0
+  ],
+  "status": "correct",
+  "response": "First minus second = -47"
+ },
+ {
+  "id": 60,
+  "topic": "Paired scopes",
+  "question": "Compare day orders in week 11 in Gurgaon versus week 10 in Bombay.",
+  "expected": 3270.0,
+  "check": [
+   3270.0,
+   5595.0
+  ],
+  "status": "correct",
+  "response": "Gurugram · day · week 11 · 3,270"
+ },
+ {
+  "id": 61,
+  "topic": "Ranking",
+  "question": "Which city had the lightest average night basket in W11?",
+  "expected": 469.050574,
+  "check": [
+   "Mumbai"
+  ],
+  "status": "declined",
+  "response": "Could not place “lightest”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 62,
+  "topic": "Ranking",
+  "question": "Which city had the highest median night order value in W14?",
+  "expected": 440.89,
+  "check": [
+   "Hyderabad"
+  ],
+  "status": "correct",
+  "response": "Hyderabad · ₹440.89"
+ },
+ {
+  "id": 63,
+  "topic": "Ranking",
+  "question": "Rank cities by net GMV, highest first, for day orders in W13.",
+  "expected": 3437527.54,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "declined",
+  "response": "Could not place “first”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 64,
+  "topic": "Ranking",
+  "question": "Which city posted the lowest P90 order value at night during week 12?",
+  "expected": 731.644,
+  "check": [
+   "Hyderabad"
+  ],
+  "status": "declined",
+  "response": "Could not place “posted”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 65,
+  "topic": "Ranking",
+  "question": "What city registered the largest average basket for daytime orders in week 16?",
+  "expected": 581.551173,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "declined",
+  "response": "Could not place “registered”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 66,
+  "topic": "Ranking",
+  "question": "Which city recorded the fewest purchases worth over ₹735 at night in W10?",
+  "expected": 83.0,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · 83"
+ },
+ {
+  "id": 67,
+  "topic": "Ranking",
+  "question": "Which city had the highest count of control orders in W15 at night?",
+  "expected": 568.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 568"
+ },
+ {
+  "id": 68,
+  "topic": "Ranking",
+  "question": "In W9 which city had the most fully refunded day orders?",
+  "expected": 3.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · 3"
+ },
+ {
+  "id": 69,
+  "topic": "Ranking",
+  "question": "Which city saw the lowest night order count for treatment users in week 14?",
+  "expected": 322.0,
+  "check": [
+   "Hyderabad"
+  ],
+  "status": "declined",
+  "response": "Could not place “saw”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 70,
+  "topic": "Ranking",
+  "question": "Which city had the largest day GMV after refunds during W12?",
+  "expected": 3463930.22,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · ₹34,63,930.22"
+ },
+ {
+  "id": 71,
+  "topic": "Ranking",
+  "question": "For week 13 list the cities by night AOV from lowest to highest.",
+  "expected": 463.875756,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "declined",
+  "response": "Rank at least two groups. Remove the single-group filter."
+ },
+ {
+  "id": 72,
+  "topic": "Ranking",
+  "question": "Which city had the smallest mean ticket size in W15 during the day?",
+  "expected": 573.676087,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "correct",
+  "response": "Bengaluru · ₹573.68"
+ },
+ {
+  "id": 73,
+  "topic": "Ranking",
+  "question": "In week 11 which city reported the largest number of late night deliveries?",
+  "expected": 255.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "declined",
+  "response": "Could not place “reported”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 74,
+  "topic": "Ranking",
+  "question": "Which city recorded the lowest number of discounted daytime orders in W9?",
+  "expected": 562.0,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · 562"
+ },
+ {
+  "id": 75,
+  "topic": "Ranking",
+  "question": "What city had the most distinct buyers at night for the control group in W11?",
+  "expected": 510.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "declined",
+  "response": "Rank at least two groups. Remove the single-group filter."
+ },
+ {
+  "id": 76,
+  "topic": "Ranking",
+  "question": "Which city recorded the largest night refund amount for W15?",
+  "expected": 14277.38,
+  "check": [
+   "Mumbai"
+  ],
+  "status": "correct",
+  "response": "Mumbai · ₹14,277.38"
+ },
+ {
+  "id": 77,
+  "topic": "Ranking",
+  "question": "In which city were daytime orders worth at least ₹618 most numerous during week 10?",
+  "expected": 2126.0,
+  "check": [
+   "Bengaluru"
+  ],
+  "status": "declined",
+  "response": "Could not place “numerous”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 78,
+  "topic": "Ranking",
+  "question": "Which city was the lowest by overnight GMV in W12 for treatment users?",
+  "expected": 150330.48,
+  "check": [
+   "Hyderabad"
+  ],
+  "status": "correct",
+  "response": "Hyderabad · ₹1,50,330.48"
+ },
+ {
+  "id": 79,
+  "topic": "Ranking",
+  "question": "Where was the average night basket smallest by city during week 16?",
+  "expected": 467.718514,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "correct",
+  "response": "Gurugram · ₹467.72"
+ },
+ {
+  "id": 80,
+  "topic": "Ranking",
+  "question": "Which city had the highest share of late night orders in W14 among its night orders?",
+  "expected": 21.253823,
+  "check": [
+   "Gurugram"
+  ],
+  "status": "declined",
+  "response": "Specify one dimension for comparison."
+ },
+ {
+  "id": 81,
+  "topic": "Buyer populations",
+  "question": "How many distinct night shoppers in Hyderabad purchased in W10 and again in W12?",
+  "expected": 164.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “purchased”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 82,
+  "topic": "Buyer populations",
+  "question": "Count customers who ordered on nights in both weeks 11 and 16 in Bengaluru.",
+  "expected": 343.0,
+  "check": null,
+  "status": "correct",
+  "response": "343"
+ },
+ {
+  "id": 83,
+  "topic": "Buyer populations",
+  "question": "How many users purchased at night in weeks 12 and 15 in Mumbai, both weeks?",
+  "expected": 294.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “purchased”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 84,
+  "topic": "Buyer populations",
+  "question": "How many daytime buyers ordered in both W9 and W13 for the control arm?",
+  "expected": 2768.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,768"
+ },
+ {
+  "id": 85,
+  "topic": "Buyer populations",
+  "question": "Count unique users who made overnight purchases in Gurugram in W15.",
+  "expected": 534.0,
+  "check": null,
+  "status": "correct",
+  "response": "534"
+ },
+ {
+  "id": 86,
+  "topic": "Buyer populations",
+  "question": "How many different shoppers placed a day order in W10 in Bombay?",
+  "expected": 4146.0,
+  "check": null,
+  "status": "correct",
+  "response": "4,146"
+ },
+ {
+  "id": 87,
+  "topic": "Buyer populations",
+  "question": "What was the night repeat rate during weeks 10 through 13 in Bangalore?",
+  "expected": 58.229814,
+  "check": null,
+  "status": "correct",
+  "response": "58.23% (1,500 / 2,576)"
+ },
+ {
+  "id": 88,
+  "topic": "Buyer populations",
+  "question": "Count repeat night buyers across W11 to W14 in Gurugram.",
+  "expected": 784.0,
+  "check": null,
+  "status": "correct",
+  "response": "784"
+ },
+ {
+  "id": 89,
+  "topic": "Buyer populations",
+  "question": "In Hyderabad what was the number of night purchases after the first during weeks 9 to 13?",
+  "expected": 1824.0,
+  "check": null,
+  "status": "declined",
+  "response": "Specify the dataset weeks, from 1 to 16."
+ },
+ {
+  "id": 90,
+  "topic": "Buyer populations",
+  "question": "Night orders per buyer for W9 through W11 in Mumbai?",
+  "expected": 1.724121,
+  "check": null,
+  "status": "correct",
+  "response": "1.72"
+ },
+ {
+  "id": 91,
+  "topic": "Buyer populations",
+  "question": "Across the control arm how many distinct users ordered at night in W14?",
+  "expected": 1440.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,440"
+ },
+ {
+  "id": 92,
+  "topic": "Buyer populations",
+  "question": "How many control users were assigned in Gurugram?",
+  "expected": 3798.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,798"
+ },
+ {
+  "id": 93,
+  "topic": "Buyer populations",
+  "question": "Show night orders per assigned user in Bengaluru in the treatment group for W15.",
+  "expected": 0.083529,
+  "check": null,
+  "status": "correct",
+  "response": "0.0835 (606 / 7,255)"
+ },
+ {
+  "id": 94,
+  "topic": "Buyer populations",
+  "question": "What percentage of night buyers were repeat buyers in Mumbai in weeks 13 to 16?",
+  "expected": 58.359202,
+  "check": null,
+  "status": "declined",
+  "response": "Ask for one metric at a time. Use “refund rate” for refunded GMV divided by GMV."
+ },
+ {
+  "id": 95,
+  "topic": "Buyer populations",
+  "question": "Count returning buyers at night in Bengaluru in weeks 11 through 15.",
+  "expected": 1822.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “returning”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 96,
+  "topic": "Buyer populations",
+  "question": "During week 13 in Gurgaon how many distinct customers ordered in the daytime?",
+  "expected": 2406.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,406"
+ },
+ {
+  "id": 97,
+  "topic": "Buyer populations",
+  "question": "Report night orders from repeat buyers during weeks 12 to 15 in Mumbai.",
+  "expected": 3427.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,427"
+ },
+ {
+  "id": 98,
+  "topic": "Buyer populations",
+  "question": "How many users were assigned to free delivery in Hyderabad?",
+  "expected": 3727.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,727"
+ },
+ {
+  "id": 99,
+  "topic": "Buyer populations",
+  "question": "In W12 what was the order frequency per active buyer at night in Bengaluru?",
+  "expected": 1.201772,
+  "check": null,
+  "status": "declined",
+  "response": "Ask for one metric at a time. Use “refund rate” for refunded GMV divided by GMV."
+ },
+ {
+  "id": 100,
+  "topic": "Buyer populations",
+  "question": "How many customers ordered in both week 10 and week 16 at night in Gurgaon?",
+  "expected": 174.0,
+  "check": null,
+  "status": "correct",
+  "response": "174"
+ },
+ {
+  "id": 101,
+  "topic": "Conditions",
+  "question": "Count week 9 night purchases in Gurgaon with both a refund and a discount.",
+  "expected": 3.0,
+  "check": null,
+  "status": "correct",
+  "response": "3"
+ },
+ {
+  "id": 102,
+  "topic": "Conditions",
+  "question": "How many daytime orders in Hyderabad during W16 were on time but had no discount?",
+  "expected": 1714.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,714"
+ },
+ {
+  "id": 103,
+  "topic": "Conditions",
+  "question": "In Mumbai, week 14, count night orders that were either late or refunded.",
+  "expected": 258.0,
+  "check": null,
+  "status": "correct",
+  "response": "258"
+ },
+ {
+  "id": 104,
+  "topic": "Conditions",
+  "question": "Count overnight purchases that arrived early and were partially refunded in W11.",
+  "expected": 110.0,
+  "check": null,
+  "status": "correct",
+  "response": "110"
+ },
+ {
+  "id": 105,
+  "topic": "Conditions",
+  "question": "How many night orders in week 10 in Bengaluru got a full refund yet arrived on time?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 106,
+  "topic": "Conditions",
+  "question": "In week 12 how many day orders were neither discounted nor refunded in Hyderabad?",
+  "expected": 2527.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,527"
+ },
+ {
+  "id": 107,
+  "topic": "Conditions",
+  "question": "Count W13 Mumbai orders that missed the deadline despite a discount.",
+  "expected": 368.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “despite”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 108,
+  "topic": "Conditions",
+  "question": "How many control group orders in W9 at night had a refund or a markdown?",
+  "expected": 357.0,
+  "check": null,
+  "status": "correct",
+  "response": "357"
+ },
+ {
+  "id": 109,
+  "topic": "Conditions",
+  "question": "Count daytime deliveries in W10 in Gurugram that arrived exactly on the promised minute.",
+  "expected": 334.0,
+  "check": null,
+  "status": "correct",
+  "response": "334"
+ },
+ {
+  "id": 110,
+  "topic": "Conditions",
+  "question": "How many orders at night in W14 reached the customer ahead of schedule in Bengaluru?",
+  "expected": 860.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “reached”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 111,
+  "topic": "Conditions",
+  "question": "At night during W11 how many Mumbai orders came late and had no refund?",
+  "expected": 210.0,
+  "check": null,
+  "status": "correct",
+  "response": "210"
+ },
+ {
+  "id": 112,
+  "topic": "Conditions",
+  "question": "How many refunded day orders were not fully refunded in Hyderabad in W15?",
+  "expected": 100.0,
+  "check": null,
+  "status": "correct",
+  "response": "100"
+ },
+ {
+  "id": 113,
+  "topic": "Conditions",
+  "question": "For the treatment arm, count orders placed overnight in week 12 on which no fee was charged.",
+  "expected": 1908.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,908"
+ },
+ {
+  "id": 114,
+  "topic": "Conditions",
+  "question": "How many Bengaluru orders in week 16 were late or discounted but not both?",
+  "expected": 2744.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,744"
+ },
+ {
+  "id": 115,
+  "topic": "Conditions",
+  "question": "Count night purchases that were late and had either a markdown or a refund in W9.",
+  "expected": 150.0,
+  "check": null,
+  "status": "correct",
+  "response": "150"
+ },
+ {
+  "id": 116,
+  "topic": "Conditions",
+  "question": "How many orders in Gurugram were refunded but not late during week 14 at night?",
+  "expected": 31.0,
+  "check": null,
+  "status": "correct",
+  "response": "31"
+ },
+ {
+  "id": 117,
+  "topic": "Conditions",
+  "question": "Count Mumbai orders without a discount that arrived after their deadline during W15.",
+  "expected": 1796.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,796"
+ },
+ {
+  "id": 118,
+  "topic": "Conditions",
+  "question": "In W12 how many night orders in Hyderabad arrived on schedule and were fully refunded?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 119,
+  "topic": "Conditions",
+  "question": "How many treatment purchases in Bangalore in week 14 got a partial refund at night?",
+  "expected": 26.0,
+  "check": null,
+  "status": "correct",
+  "response": "26"
+ },
+ {
+  "id": 120,
+  "topic": "Conditions",
+  "question": "Count all night orders with a discount and no reimbursement in week 10 for the control group.",
+  "expected": 288.0,
+  "check": null,
+  "status": "correct",
+  "response": "288"
+ },
+ {
+  "id": 121,
+  "topic": "Conditional denominators",
+  "question": "What fraction of W12 night orders in Mumbai were delivered ahead of schedule?",
+  "expected": 72.253259,
+  "check": [
+   776,
+   1074
+  ],
+  "status": "correct",
+  "response": "72.25% (776 / 1,074)"
+ },
+ {
+  "id": 122,
+  "topic": "Conditional denominators",
+  "question": "For Hyderabad day deliveries in W9, what share got a partial refund?",
+  "expected": 3.282276,
+  "check": [
+   105,
+   3199
+  ],
+  "status": "correct",
+  "response": "3.28% (105 / 3,199)"
+ },
+ {
+  "id": 123,
+  "topic": "Conditional denominators",
+  "question": "Of all W16 discounted night orders, what percentage came from Bangalore?",
+  "expected": 35.691824,
+  "check": [
+   227,
+   636
+  ],
+  "status": "correct",
+  "response": "35.69% (227 / 636)"
+ },
+ {
+  "id": 124,
+  "topic": "Conditional denominators",
+  "question": "What proportion of night orders from Gurugram for W15 got money back?",
+  "expected": 4.229607,
+  "check": [
+   28,
+   662
+  ],
+  "status": "correct",
+  "response": "4.23% (28 / 662)"
+ },
+ {
+  "id": 125,
+  "topic": "Conditional denominators",
+  "question": "Among late orders in W14 what fraction were night orders?",
+  "expected": 10.553736,
+  "check": [
+   709,
+   6718
+  ],
+  "status": "correct",
+  "response": "10.55% (709 / 6,718)"
+ },
+ {
+  "id": 126,
+  "topic": "Conditional denominators",
+  "question": "What percent of W11 control orders at night had a markdown in Hyderabad?",
+  "expected": 21.405751,
+  "check": [
+   67,
+   313
+  ],
+  "status": "correct",
+  "response": "21.41% (67 / 313)"
+ },
+ {
+  "id": 127,
+  "topic": "Conditional denominators",
+  "question": "Out of all day deliveries with discounts in W10 what percentage were refunded?",
+  "expected": 2.829028,
+  "check": [
+   92,
+   3252
+  ],
+  "status": "correct",
+  "response": "2.83% (92 / 3,252)"
+ },
+ {
+  "id": 128,
+  "topic": "Conditional denominators",
+  "question": "Which share of Bengaluru night orders in W13 had both a discount and a refund?",
+  "expected": 0.894309,
+  "check": [
+   11,
+   1230
+  ],
+  "status": "correct",
+  "response": "0.89% (11 / 1,230)"
+ },
+ {
+  "id": 129,
+  "topic": "Conditional denominators",
+  "question": "Of refunded night orders in week 9 in Gurugram what share were on time?",
+  "expected": 80.769231,
+  "check": [
+   21,
+   26
+  ],
+  "status": "correct",
+  "response": "80.77% (21 / 26)"
+ },
+ {
+  "id": 130,
+  "topic": "Conditional denominators",
+  "question": "Among night orders in W16 that received no refund, what fraction came from Mumbai and Hyderabad combined?",
+  "expected": 47.896919,
+  "check": [
+   1617,
+   3376
+  ],
+  "status": "correct",
+  "response": "47.90% (1,617 / 3,376)"
+ },
+ {
+  "id": 131,
+  "topic": "Conditional denominators",
+  "question": "What share of late daytime purchases in week 12 came from the treatment group?",
+  "expected": 49.752639,
+  "check": [
+   3017,
+   6064
+  ],
+  "status": "correct",
+  "response": "49.75% (3,017 / 6,064)"
+ },
+ {
+  "id": 132,
+  "topic": "Conditional denominators",
+  "question": "What percentage of orders at night during W15 were worth below ₹485 in Mumbai?",
+  "expected": 60.830325,
+  "check": [
+   674,
+   1108
+  ],
+  "status": "correct",
+  "response": "60.83% (674 / 1,108)"
+ },
+ {
+  "id": 133,
+  "topic": "Conditional denominators",
+  "question": "Of all Mumbai orders in W11, what proportion were placed at night?",
+  "expected": 16.740544,
+  "check": [
+   1133,
+   6768
+  ],
+  "status": "correct",
+  "response": "16.74% (1,133 / 6,768)"
+ },
+ {
+  "id": 134,
+  "topic": "Conditional denominators",
+  "question": "In W14 what share of Bengaluru night orders had neither a refund nor a markdown?",
+  "expected": 79.868529,
+  "check": [
+   972,
+   1217
+  ],
+  "status": "correct",
+  "response": "79.87% (972 / 1,217)"
+ },
+ {
+  "id": 135,
+  "topic": "Conditional denominators",
+  "question": "For W13 what percent of control night purchases came from Gurugram?",
+  "expected": 16.298507,
+  "check": [
+   273,
+   1675
+  ],
+  "status": "correct",
+  "response": "16.30% (273 / 1,675)"
+ },
+ {
+  "id": 136,
+  "topic": "Conditional denominators",
+  "question": "Out of night orders placed in Mumbai in W9 what fraction arrived late or had a refund?",
+  "expected": 24.262295,
+  "check": [
+   296,
+   1220
+  ],
+  "status": "correct",
+  "response": "24.26% (296 / 1,220)"
+ },
+ {
+  "id": 137,
+  "topic": "Conditional denominators",
+  "question": "What proportion of all week 11 night orders came from outside Mumbai?",
+  "expected": 70.113427,
+  "check": [
+   2658,
+   3791
+  ],
+  "status": "correct",
+  "response": "70.11% (2,658 / 3,791)"
+ },
+ {
+  "id": 138,
+  "topic": "Conditional denominators",
+  "question": "Of orders delivered on time in W10 at night what share had a discount?",
+  "expected": 18.115461,
+  "check": [
+   546,
+   3014
+  ],
+  "status": "correct",
+  "response": "18.12% (546 / 3,014)"
+ },
+ {
+  "id": 139,
+  "topic": "Conditional denominators",
+  "question": "What percentage of all partially refunded purchases in week 15 were from Bengaluru?",
+  "expected": 35.177305,
+  "check": [
+   248,
+   705
+  ],
+  "status": "correct",
+  "response": "35.18% (248 / 705)"
+ },
+ {
+  "id": 140,
+  "topic": "Conditional denominators",
+  "question": "What fraction of W12 daytime deliveries in Hyderabad arrived exactly at their promised time?",
+  "expected": 11.698818,
+  "check": [
+   376,
+   3214
+  ],
+  "status": "correct",
+  "response": "11.70% (376 / 3,214)"
+ },
+ {
+  "id": 141,
+  "topic": "Economics",
+  "question": "Calculate night contribution per order in Mumbai through week 11.",
+  "expected": -9.517838,
+  "check": null,
+  "status": "correct",
+  "response": "₹-9.52"
+ },
+ {
+  "id": 142,
+  "topic": "Economics",
+  "question": "Total night contribution margin across the last three weeks in Bengaluru?",
+  "expected": -14262.2926,
+  "check": null,
+  "status": "correct",
+  "response": "₹-14,262.29"
+ },
+ {
+  "id": 143,
+  "topic": "Economics",
+  "question": "What was day GMV less refunds for Gurugram during W12?",
+  "expected": 1797154.7,
+  "check": null,
+  "status": "correct",
+  "response": "₹17,97,154.70"
+ },
+ {
+  "id": 144,
+  "topic": "Economics",
+  "question": "Show total delivery fees collected for Mumbai daytime orders in W10.",
+  "expected": 83925.0,
+  "check": null,
+  "status": "correct",
+  "response": "₹83,925.00"
+ },
+ {
+  "id": 145,
+  "topic": "Economics",
+  "question": "How much GMV did the treatment group generate during week 13 at night in Hyderabad?",
+  "expected": 149823.79,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “generate”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 146,
+  "topic": "Economics",
+  "question": "Give me the amount refunded for night purchases in Mumbai in W14.",
+  "expected": 14718.94,
+  "check": null,
+  "status": "correct",
+  "response": "₹14,718.94"
+ },
+ {
+  "id": 147,
+  "topic": "Economics",
+  "question": "What was the total discount amount in week 11 during the day in Gurgaon?",
+  "expected": 38962.14,
+  "check": null,
+  "status": "correct",
+  "response": "₹38,962.14"
+ },
+ {
+  "id": 148,
+  "topic": "Economics",
+  "question": "For week 16 what was the net revenue from day orders in Bangalore?",
+  "expected": 833097.88,
+  "check": null,
+  "status": "correct",
+  "response": "₹8,33,097.88"
+ },
+ {
+  "id": 149,
+  "topic": "Economics",
+  "question": "What was average night contribution per order in week 14 for Hyderabad?",
+  "expected": -50.274018,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “average”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 150,
+  "topic": "Economics",
+  "question": "Report the net GMV of all W15 night purchases outside Gurugram.",
+  "expected": 1336927.4,
+  "check": null,
+  "status": "correct",
+  "response": "₹13,36,927.40"
+ },
+ {
+  "id": 151,
+  "topic": "Economics",
+  "question": "Across W9 to W11 calculate the refund rate in Mumbai during the day.",
+  "expected": 1.838664,
+  "check": null,
+  "status": "correct",
+  "response": "1.84%"
+ },
+ {
+  "id": 152,
+  "topic": "Economics",
+  "question": "What was the treatment group's mean basket at night across all cities in W11?",
+  "expected": 472.808275,
+  "check": null,
+  "status": "correct",
+  "response": "₹472.81"
+ },
+ {
+  "id": 153,
+  "topic": "Economics",
+  "question": "Total margin at night in W16 for Gurugram, please.",
+  "expected": -34863.8242,
+  "check": null,
+  "status": "correct",
+  "response": "₹-34,863.82"
+ },
+ {
+  "id": 154,
+  "topic": "Economics",
+  "question": "Calculate the average purchase amount for W10 daytime orders in the control arm.",
+  "expected": 574.146101,
+  "check": null,
+  "status": "correct",
+  "response": "₹574.15"
+ },
+ {
+  "id": 155,
+  "topic": "Economics",
+  "question": "Nighttime net sales for Hyderabad in week 14 for the control arm?",
+  "expected": 143624.94,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,43,624.94"
+ },
+ {
+  "id": 156,
+  "topic": "Economics",
+  "question": "For Bengaluru how much did we collect in delivery fees at night in week 12?",
+  "expected": 13825.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “collect”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 157,
+  "topic": "Economics",
+  "question": "Weekly GMV for W9 in Bombay for the free delivery arm at night?",
+  "expected": 337772.31,
+  "check": null,
+  "status": "correct",
+  "response": "₹3,37,772.31"
+ },
+ {
+  "id": 158,
+  "topic": "Economics",
+  "question": "How much was night GMV net of refunds for control users during week 15?",
+  "expected": 784432.93,
+  "check": null,
+  "status": "correct",
+  "response": "₹7,84,432.93"
+ },
+ {
+  "id": 159,
+  "topic": "Economics",
+  "question": "Give total discounts on Hyderabad daytime orders placed in week 16.",
+  "expected": 40335.21,
+  "check": null,
+  "status": "correct",
+  "response": "₹40,335.21"
+ },
+ {
+  "id": 160,
+  "topic": "Economics",
+  "question": "Show the refund rate at night across the first four weeks after launch in Bengaluru.",
+  "expected": 2.964412,
+  "check": null,
+  "status": "correct",
+  "response": "2.96%"
+ },
+ {
+  "id": 161,
+  "topic": "Time windows",
+  "question": "During week 12 how many Hyderabad orders were placed from 1 AM to 3 AM?",
+  "expected": 290.0,
+  "check": null,
+  "status": "correct",
+  "response": "290"
+ },
+ {
+  "id": 162,
+  "topic": "Time windows",
+  "question": "Count Bengaluru purchases between 12 AM and 2 AM for W11 in the control group.",
+  "expected": 448.0,
+  "check": null,
+  "status": "correct",
+  "response": "448"
+ },
+ {
+  "id": 163,
+  "topic": "Time windows",
+  "question": "How many late orders came from Mumbai between 2 AM and 4 AM in W15?",
+  "expected": 65.0,
+  "check": null,
+  "status": "correct",
+  "response": "65"
+ },
+ {
+  "id": 164,
+  "topic": "Time windows",
+  "question": "How many daytime deliveries took over ten minutes in week 9 in Gurgaon?",
+  "expected": 1095.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,095"
+ },
+ {
+  "id": 165,
+  "topic": "Time windows",
+  "question": "In week 10 count treatment orders taking at most 15 minutes at night.",
+  "expected": 1679.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,679"
+ },
+ {
+  "id": 166,
+  "topic": "Time windows",
+  "question": "In W14 count orders delivered in exactly ten minutes in the daytime in Bengaluru.",
+  "expected": 677.0,
+  "check": null,
+  "status": "correct",
+  "response": "677"
+ },
+ {
+  "id": 167,
+  "topic": "Time windows",
+  "question": "How many late overnight deliveries did we make in Mumbai during the last two weeks?",
+  "expected": 427.0,
+  "check": null,
+  "status": "correct",
+  "response": "427"
+ },
+ {
+  "id": 168,
+  "topic": "Time windows",
+  "question": "Count overnight deliveries in Hyderabad since week 13 in the treatment group.",
+  "expected": 1236.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,236"
+ },
+ {
+  "id": 169,
+  "topic": "Time windows",
+  "question": "How many day orders were completed prior to launch in Gurugram?",
+  "expected": 25763.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “prior”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 170,
+  "topic": "Time windows",
+  "question": "What was mean delivery time in Bengaluru during the day in W13?",
+  "expected": 9.109714,
+  "check": null,
+  "status": "correct",
+  "response": "9.11"
+ },
+ {
+  "id": 171,
+  "topic": "Time windows",
+  "question": "Report the number of purchases between 6 PM and 9 PM in Gurugram for W16.",
+  "expected": 854.0,
+  "check": null,
+  "status": "correct",
+  "response": "854"
+ },
+ {
+  "id": 172,
+  "topic": "Time windows",
+  "question": "How many control night orders took 15 minutes or less in week 9 in Mumbai?",
+  "expected": 384.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “15”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 173,
+  "topic": "Time windows",
+  "question": "How many purchases were delivered at night across the first 3 launch weeks in Hyderabad?",
+  "expected": 2002.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “first”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 174,
+  "topic": "Time windows",
+  "question": "Count day orders in Bengaluru in week 10 that took fewer than 10 minutes.",
+  "expected": 3431.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,431"
+ },
+ {
+  "id": 175,
+  "topic": "Time windows",
+  "question": "What was the average delivery duration of overnight orders in Mumbai during week 13?",
+  "expected": 12.335217,
+  "check": null,
+  "status": "correct",
+  "response": "12.34"
+ },
+ {
+  "id": 176,
+  "topic": "Time windows",
+  "question": "How many orders came from Bengaluru before week 12 at night?",
+  "expected": 4005.0,
+  "check": null,
+  "status": "correct",
+  "response": "4,005"
+ },
+ {
+  "id": 177,
+  "topic": "Time windows",
+  "question": "How many deliveries took exactly 15 minutes at night during W16 in Gurgaon?",
+  "expected": 54.0,
+  "check": null,
+  "status": "correct",
+  "response": "54"
+ },
+ {
+  "id": 178,
+  "topic": "Time windows",
+  "question": "Count orders placed at night from week 10 through week 12 in Mumbai.",
+  "expected": 3335.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,335"
+ },
+ {
+  "id": 179,
+  "topic": "Time windows",
+  "question": "How many daytime orders in Hyderabad were delivered in under fifteen minutes in W14?",
+  "expected": 2960.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,960"
+ },
+ {
+  "id": 180,
+  "topic": "Time windows",
+  "question": "In W15 how many orders were placed between 11 AM and 1 PM in Mumbai?",
+  "expected": 661.0,
+  "check": null,
+  "status": "correct",
+  "response": "661"
+ },
+ {
+  "id": 181,
+  "topic": "Assignment and exclusions",
+  "question": "Count the treatment group's night orders outside Bengaluru in week 13.",
+  "expected": 1234.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,234"
+ },
+ {
+  "id": 182,
+  "topic": "Assignment and exclusions",
+  "question": "How many purchases from control buyers were placed overnight in Gurugram during W12?",
+  "expected": 315.0,
+  "check": null,
+  "status": "correct",
+  "response": "315"
+ },
+ {
+  "id": 183,
+  "topic": "Assignment and exclusions",
+  "question": "Count Hyderabad night orders in week 15 that paid a ₹25 delivery fee.",
+  "expected": 311.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “paid”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 184,
+  "topic": "Assignment and exclusions",
+  "question": "How many purchases were made at night in W11 outside Gurgaon by people in the treatment arm?",
+  "expected": 1650.0,
+  "check": null,
+  "status": "wrong",
+  "response": "1,330"
+ },
+ {
+  "id": 185,
+  "topic": "Assignment and exclusions",
+  "question": "How many daytime deliveries in Mumbai had no delivery fee for week 14?",
+  "expected": 0.0,
+  "check": null,
+  "status": "correct",
+  "response": "0"
+ },
+ {
+  "id": 186,
+  "topic": "Assignment and exclusions",
+  "question": "Report GMV from the paid group in Gurugram for night orders in W11.",
+  "expected": 154657.31,
+  "check": null,
+  "status": "correct",
+  "response": "₹1,54,657.31"
+ },
+ {
+  "id": 187,
+  "topic": "Assignment and exclusions",
+  "question": "At night in week 16 how many orders were made outside Hyderabad by the control arm?",
+  "expected": 1474.0,
+  "check": null,
+  "status": "correct",
+  "response": "1,474"
+ },
+ {
+  "id": 188,
+  "topic": "Assignment and exclusions",
+  "question": "For Mumbai week 13 count purchases in the free delivery cohort during daytime.",
+  "expected": 2821.0,
+  "check": null,
+  "status": "correct",
+  "response": "2,821"
+ },
+ {
+  "id": 189,
+  "topic": "Assignment and exclusions",
+  "question": "In Bengaluru in W10 how many night orders had the fee waived?",
+  "expected": 723.0,
+  "check": null,
+  "status": "correct",
+  "response": "723"
+ },
+ {
+  "id": 190,
+  "topic": "Assignment and exclusions",
+  "question": "Give the average order value in the treatment group excluding Mumbai at night for week 12.",
+  "expected": 472.776654,
+  "check": null,
+  "status": "correct",
+  "response": "₹472.78"
+ },
+ {
+  "id": 191,
+  "topic": "Assignment and exclusions",
+  "question": "How many buyers were assigned to the control arm across all cities?",
+  "expected": 20902.0,
+  "check": null,
+  "status": "correct",
+  "response": "20,902"
+ },
+ {
+  "id": 192,
+  "topic": "Assignment and exclusions",
+  "question": "Count all the purchases in W16 for the treatment group except those from Mumbai.",
+  "expected": 7385.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “outside”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 193,
+  "topic": "Assignment and exclusions",
+  "question": "In W9 how many daytime deliveries from Hyderabad were charged a delivery fee?",
+  "expected": 3199.0,
+  "check": null,
+  "status": "correct",
+  "response": "3,199"
+ },
+ {
+  "id": 194,
+  "topic": "Assignment and exclusions",
+  "question": "How many night orders in Mumbai prior to W13 came from control users?",
+  "expected": 2000.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “prior”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 195,
+  "topic": "Assignment and exclusions",
+  "question": "For the free delivery arm in W15 how many orders came from Mumbai and Hyderabad combined?",
+  "expected": 5300.0,
+  "check": null,
+  "status": "correct",
+  "response": "5,300"
+ },
+ {
+  "id": 196,
+  "topic": "Assignment and exclusions",
+  "question": "Calculate the number of day deliveries in week 10 in all cities other than Gurugram for the control arm.",
+  "expected": 7433.0,
+  "check": null,
+  "status": "correct",
+  "response": "7,433"
+ },
+ {
+  "id": 197,
+  "topic": "Assignment and exclusions",
+  "question": "Count orders in Bengaluru for the treatment group in W9 that paid ₹15 in delivery fees.",
+  "expected": 3098.0,
+  "check": null,
+  "status": "declined",
+  "response": "Could not place “paid”. Try one measure and include city, period and week."
+ },
+ {
+  "id": 198,
+  "topic": "Assignment and exclusions",
+  "question": "What was the average night basket in Gurugram for control buyers in W16?",
+  "expected": 476.851221,
+  "check": null,
+  "status": "correct",
+  "response": "₹476.85"
+ },
+ {
+  "id": 199,
+  "topic": "Assignment and exclusions",
+  "question": "How many refunded purchases came from the free delivery group outside Mumbai during week 14?",
+  "expected": 255.0,
+  "check": null,
+  "status": "correct",
+  "response": "255"
+ },
+ {
+  "id": 200,
+  "topic": "Assignment and exclusions",
+  "question": "In W12 count deliveries that incurred a delivery fee at night in Gurgaon for the control arm.",
+  "expected": 315.0,
+  "check": null,
+  "status": "correct",
+  "response": "315"
+ }
+]

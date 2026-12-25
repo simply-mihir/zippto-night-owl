@@ -3,9 +3,9 @@
 ## First minute
 
 1. Open the [public page](https://simply-mihir.github.io/zippto-night-owl/). Select Mumbai, week 12, Control and Day. Look for 2,731 orders and ₹575.16 AOV. Expand the store comparison.
-2. In **Ask the data**, ask “How many orders in Hyderabad at night in week 13 cost more than ₹600?” Check for 147. A GMV cutoff can be any ₹50 step between ₹100 and ₹1,500. The export separates equality at each cutoff.
+2. In **Ask the data**, ask “How many orders in Hyderabad at night in week 13 cost more than ₹600?” Check for 147. Try “Count night orders in Mumbai worth at least ₹525 in week 10”. Expect 362. Exact equality is counted separately from amounts above an integer.
 3. Ask “What share of all night orders that were late or refunded came from Hyderabad?” The answer is 1,177 of 6,880 (17.11%). Orders matching both conditions count once. Expand **How to check an answer** to inspect startup and calculation times.
-4. Use **Open full Streamlit dashboard** for deeper analysis. Keep using the initial view until it offers to transfer your filters. The remaining walkthrough refers to Streamlit. Its local classifier, follow-ups and SQL are separate from the browser calculator.
+4. When Streamlit is ready, enter with your filters. If automatic preparation is deferred, select **Open full Streamlit dashboard**. Ask both interfaces for the Gurugram week 15 median night order value (₹429.10). Both use the same calculator. Streamlit adds follow-ups, model assistance and the 12 published SQL queries.
 
 
 ## Which cleaning decision changed the answer most?
@@ -86,7 +86,7 @@ A week attached to a buyer cohort usually restricts the purchases. To qualify a 
 
 ## Demonstrate the hybrid chat
 
-1. Ask “What share of all night orders that missed their promised time came from Mumbai?” Verify the local BERT mapping to late and the displayed 1,729 / 5,777 = 29.93%.
+1. Ask “What share of all night orders that missed their promised time came from Mumbai?” Check the displayed late-order scope and 1,729 / 5,777 = 29.93%.
 2. Ask “What share of night orders in Mumbai were late?” Check the same 1,729 orders against 8,973 = 19.27%. The phrase after “of” specifies the base.
 3. Ask “What fraction of orders were refunded in Hyderabad between 12 AM and 2 AM?” Review 141 / 3,609 within those hours and 141 / 30,642 across the full period.
 4. Explain the limit. A model score describes wording only. The SQL or aggregate lookup determines the number. First purchases cover the observed launch window, and a repeat order can happen on the same date.

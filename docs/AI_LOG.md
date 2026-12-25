@@ -152,3 +152,11 @@ A live audit found only five correct answers in twelve questions, with seven dec
 The first new calculator treated “control users” as a request for a distinct buyer count. In one example this returned 256 buyers for a request about 305 night orders in Hyderabad. The fix separates the governing measure from the experiment qualifier. The [validation notes](validation/README.md) include the first attempts, SQL comparison method and limitations for both 200-question sets. The current passing replays are regression evidence.
 
 Codex also compared models at weekly cutoffs using only settled inner results. The fixed blend missed by 234 orders on average over the three overlapping 28-night targets, compared with 574 for the weekly selection rule. These few windows cannot prove future accuracy.
+
+## Shared calculator and independent checks
+
+The next live audit found eight correct answers and four declines in twelve new questions. Both interfaces declined the average basket ranking, a comparison across two different cities and weeks, a median and a ₹525 cutoff. Codex replaced the fixed-price grid with aggregate integer bins plus equality counts, exported supported percentiles directly from orders and moved both interfaces to the same query planner. The fine-tuned classifier remains an extension for additional wording.
+
+On the first new 200-question set the planner wrongly counted distinct people in a request for orders made by the treatment arm. The expected 1,650 came from SQL on delivered orders. The returned 1,330 was the number of distinct buyers. The fix separates the noun being counted from the experiment qualifier. Three later checks on new combinations also revealed declines involving assignment and frequency modifiers. See the [first attempts](validation/README.md). Replays are regression checks and cannot be described as unseen.
+
+Codex also added an independent future forecast scorer. The tests supply synthetic counts to verify the scorer only. All actual validation estimates still come from the original 56 launch nights.

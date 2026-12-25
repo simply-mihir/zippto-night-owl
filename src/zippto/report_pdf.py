@@ -349,14 +349,14 @@ def dashboard(d) -> list:
     return [KeepTogether([
         p("5. Dashboard", "h1"),
         p(f'<a href="{LIVE}" color="{BLUE}">{LIVE}</a>'),
-        p("The opening page calculates answers and all six KPIs in the browser. Open Streamlit for charts, custom ranges and follow-ups. It downloads Python on demand. Each question has its own scope."),
+        p("The opening page calculates answers and all six KPIs in the browser. Open Streamlit for charts, custom ranges and follow-ups. Python prepares in the background on fast connections. Each question has its own scope."),
         *grid(["View", "Try this", "Expected result"], [
             ("Dashboard","Night only, launch weeks",f"{n.orders:,.0f} orders and {rs(d.gap['Night margin per order'])} each"),
             ("Margin","Compare one ten-minute target",f"{n.ten_pct:.2f}% night vs {day.ten_pct:.2f}% day"),
             ("Decision","Half transfer, baseline rider cost",f"Four-week trial loss of {rs(-pilot.contribution)}"),
             ("Experiment","Check the assignment shuffles",f"Volume p {pvalues.iloc[0]:.4f}, margin p {pvalues.iloc[1]:.4f}"),
             ("Daytime","Freeze early buyers, compare later weeks",f"{d.s['day_orders_forward']['diff']:+.3f} day orders per user"),
-            ("Forecast","Compare unchanged fees and staffing",f"{d.t['forecast_network'].orders.iloc[0]:,.0f} vs {d.s['forecast_check']['seasonal']:,} orders"),
+            ("Forecast","Fee model and staffing blend",f"{d.t['forecast_network'].orders.iloc[0]:,.0f} vs {d.s['forecast_check']['ensemble']:,.0f} orders"),
             ("Ask the data","What share of refunded orders were at night?",f"{n.refunded:,.0f} of {d.service.refunded.sum():,} or {n.refunded/d.service.refunded.sum():.2%}"),
             ("Audit","Check the UTC correction","See missed and false nights separately"),
             ("12 answers","Find Q12 and its SQL",f"{d.orders.lift:.2%} lift per assigned user")
@@ -369,7 +369,7 @@ def ai(d) -> list:
     return [
         p("6. AI judgment", "h1"),
         p(f"The same {night.refunded:,.0f} refunded orders represent {night.incidence:.2f}% of night orders and {night.refunded/refunds:.2%} of refunded orders. The chat confused those bases. Tests now check both."),
-        p("<b>Where AI helped.</b> Claude Code drafted the analysis, SQL, dashboard, tests and report. Codex audited costs and fine-tuned BERT on 3,012 synthetic examples for Streamlit. The opening page uses a separate browser calculator with published aggregates."),
+        p("<b>Where AI helped.</b> Claude Code drafted the analysis, SQL, dashboard, tests and report. Codex audited costs and fine-tuned BERT on 3,012 synthetic examples for Streamlit. Both chats share a calculator. Streamlit adds model-assisted interpretation."),
         p("How it was checked", "h2"),
         *bullets("The 12 answers were recomputed in plain Python from the raw files, with none of the project's code (tests/verify_answers.py). Every figure matched.",
                  "The row counts must reconcile at every cleaning step, or the tests fail.",
@@ -378,7 +378,7 @@ def ai(d) -> list:
         p("Where it was wrong", "h2"),
         p("<b>Store coverage.</b> AI initially assumed four night stores per city and recommended pausing Hyderabad and Gurugram. This projected about Rs 69,000 over eight weeks before refunds. The user challenged the choice set. Comparing one to four stores per city "
           f"gave the current plan, worth {rs(d.plan.value_half_kept)} to {rs(d.plan.value)} on the same basis."),
-        p("<b>Chat validation.</b> The browser calculator first answered 163 of 200 new prompts correctly, declined 34 and counted buyers instead of orders three times. After separating the measure from the experiment filter, a second set of 200 generated prompts returned 188 correct answers and 12 declines. Both sets now pass on replay. New phrasing may still fail."),
+        p("<b>Chat validation.</b> On 200 fresh questions, 163 were correct, 36 declined and one counted buyers instead of orders. Three subsequent 200-question sets based on new patterns scored 190, 192 and 190 correct, with only declines otherwise. SQL checks now pass on replay. These are internal tests with correlated variants."),
         *bullets("<b>A silent forecast bug:</b> a data-selection slip gave every fee scenario the free-delivery margin, so Bengaluru showed a loss of Rs 77,000 when it should have shown a gain of Rs 33,000. It raised no error. It was caught because it contradicted the margin analysis.",
                  "<b>Chat answers:</b> of 40 new questions, at least 3 were answered wrongly. \"What percent of orders are at night?\" returned 29,343. Those questions are now tests."),
         p("<b>What remains uncertain.</b> Independent implementations can still share a mistaken interpretation. That is why section 3 states the alternative readings.", None),
@@ -414,7 +414,7 @@ def bonus(d, con) -> list:
         p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one explicitly modelling fee decay. "
           f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The 80% range covered {check['covered']} of {check['origins']} overlapping 28-night windows. The primary holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was {errors['Control rate + decaying lift']:.2f}% versus {errors['Same night last week']:.2f}% repeating the last week. Margins exclude refunds."),
         p(f"The staffing blend averages {check['seasonal']:,} seasonal orders and the fitted decay estimate of {check['decay_point']:,.2f}. The policy estimate averages simulated paths. Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
-        p(f"Across six disjoint weeks, mean absolute misses were {check['weekly_mae']:.0f} orders for the blend and {check['weekly_errors']['Weekday plus linear trend']:.0f} for a weekday trend. Repeating the blend’s worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee. The four-week interval score averaged {check['score80']:.1f} orders. Picking models using prior errors missed by {check['selection_mae']:.0f} orders per week. Weekly 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} target weeks."),
+        p(f"Across six disjoint weeks, mean absolute misses were {check['weekly_mae']:.0f} orders for the blend and {check['weekly_errors']['Weekday plus linear trend']:.0f} for a weekday trend. Repeating the blend’s worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee. The four-week interval score averaged {check['score80']:.1f} orders. Picking models using prior errors missed by {check['selection_mae']:.0f} orders per week. Next independent check covers 23 November to 20 December. Actuals are pending."),
         p("Ask the data", "h2"),
         p(f"Four-week forecasts selected using earlier weekly errors missed by {d.t['forecast_horizons'].selected_mae.iloc[-1]:.0f} orders on average. The fixed blend missed by {d.t['forecast_horizons'].blend_mae.iloc[-1]:.0f}. All three targets overlap."),
         p(f"Check the scope and denominator. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Use Streamlit for SQL and follow-ups."),

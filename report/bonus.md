@@ -123,6 +123,10 @@ A separate benchmark fits seven weekday levels and one linear time slope per cit
 
 The equal-weight seasonal and decay benchmark projects 13,995 orders at unchanged fees. It averages the direct fitted decay prediction (13,838.51) and the seasonal repeat (14,152). The separate policy forecast (13,847.47) averages simulated paths with refitting and demand noise. Its interval applies only to that policy model. All model comparisons are retrospective. Use the blend as a working volume estimate under unchanged fees and retain headroom for higher demand.
 
+### Next independent four-week check
+
+The file ends on 22 November. At the original assignment and four open night stores per city, freeze the current forecasts for 23 November through 20 December 2026. Score these 28 nights once, before any refit. The prospective check requires all 112 city-nights including zeros. It reports signed and absolute errors for the staffing blend, seasonal baseline and fee model, plus coverage and interval score for the fee model. A changed policy or footprint requires a different forecast. No actuals for this target are available.
+
 ### Four-week sensitivity to the training cutoff
 
 Each row predicts the next 28 nights using only prior orders. The last row is the primary holdout. The earlier windows overlap it and each other. The simulated 80% policy range covered 2 of 3 windows. This cannot establish calibration. Miss counts orders beyond the nearer interval endpoint, with zero inside. The mean 80% interval score was **908.5 orders**. Each score adds the interval width to ten times the miss. Lower is better, so widening an interval has a cost.
