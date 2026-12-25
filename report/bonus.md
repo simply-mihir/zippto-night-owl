@@ -127,6 +127,21 @@ Refitting through each cutoff from 14 to 49 nights gives 6 non-overlapping targe
 | Same night last week | 38.00 | 79.33 |
 | Weekday plus linear trend | -93.04 | 132.82 |
 
+### Can we pick a weekly winner using only the past?
+
+Repeat the last week for the first two forecasts. After that, choose the lowest mean absolute error on completed weeks only, breaking ties alphabetically. The replay missed by **79.0 orders per week** versus **61.5** for the fixed blend. This is retrospective. Model design used the eight weeks and only six weekly targets are available.
+
+| Week | Prior nights | Chosen before target | Prediction | Actual | Absolute error |
+| --- | --- | --- | --- | --- | --- |
+| 11 | 14 | Same night last week | 3,766 | 3,791 | 25.00 |
+| 12 | 21 | Same night last week | 3,791 | 3,560 | 231.00 |
+| 13 | 28 | Control rate + decaying lift | 3,544 | 3,538 | 6.39 |
+| 14 | 35 | Control rate + decaying lift | 3,499 | 3,637 | 137.82 |
+| 15 | 42 | Control rate + decaying lift | 3,503 | 3,567 | 64.25 |
+| 16 | 49 | Equal seasonal and decay | 3,529 | 3,538 | 9.29 |
+
+For the next unchanged-fee cycle, freeze the equal blend for staffing and retain the decay model for fee scenarios. Log both alongside the seasonal baseline. Compare absolute errors on four new non-overlapping 28-night totals before switching the staffing rule. Report mean interval score and misses separately. A fee or footprint change starts a separate comparison. This future evaluation has no observed results yet.
+
 ### One-week interval check
 
 Using only the nights available at each cutoff, the fee model covered **5 of 6** disjoint target weeks. The mean 80% interval score was 268.8 orders. These checks concern the next seven nights. They cannot establish four-week coverage. The training periods overlap.

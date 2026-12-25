@@ -129,6 +129,7 @@
   "score80": 908.5,
   "covered": 2,
   "origins": 3,
+  "selection_mae": 78.96,
   "weekly_covered": 5,
   "weekly_score": 268.75,
   "weekly_errors": {

@@ -350,6 +350,14 @@ Refitting through each cutoff from 14 to 49 nights gives {fc["check"]["weeks_tes
 
 {table(fc["weekly"].groupby("model", as_index=False)[["error","absolute_error"]].mean(), {"model":"Model","error":"Mean signed weekly error","absolute_error":"Weekly MAE"})}
 
+### Can we pick a weekly winner using only the past?
+
+Repeat the last week for the first two forecasts. After that, choose the lowest mean absolute error on completed weeks only, breaking ties alphabetically. The replay missed by **{fc["check"]["selection_mae"]:.1f} orders per week** versus **{fc["check"]["weekly_mae"]:.1f}** for the fixed blend. This is retrospective. Model design used the eight weeks and only six weekly targets are available.
+
+{table(fc["selection"], {"week":"Week","training":"Prior nights","selected":"Chosen before target","forecast":"Prediction","actual":"Actual","absolute_error":"Absolute error"})}
+
+For the next unchanged-fee cycle, freeze the equal blend for staffing and retain the decay model for fee scenarios. Log both alongside the seasonal baseline. Compare absolute errors on four new non-overlapping 28-night totals before switching the staffing rule. Report mean interval score and misses separately. A fee or footprint change starts a separate comparison. This future evaluation has no observed results yet.
+
 ### One-week interval check
 
 Using only the nights available at each cutoff, the fee model covered **{fc["check"]["weekly_covered"]} of {fc["check"]["weeks_tested"]}** disjoint target weeks. The mean 80% interval score was {fc["check"]["weekly_score"]:.1f} orders. These checks concern the next seven nights. They cannot establish four-week coverage. The training periods overlap.

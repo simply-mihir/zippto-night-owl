@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/quick.json?release=94822c5fcf911cab" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/quick.json?release=2539c9aadb525228" as="fetch" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
@@ -56,7 +56,7 @@ body{margin:0}
 </details>
 <details id="preview"><summary>Explore chat examples and the four-week forecast</summary>
 <aside>These examples use the scope in each question. Type your own question in Ask the data when Streamlit opens.</aside>
-<div id="examples"><details><summary>What share of all night orders were refunded in Mumbai?</summary><p>1.50% (440 / 29,343)</p></details><details><summary>What share of night orders in Mumbai were refunded?</summary><p>4.90%</p></details><details><summary>How many day orders did night buyers place?</summary><p>30,842 · Orders for night buyers · all cities · both arms · day · order weeks 9–16 · buyers qualified over weeks 9–16. Source: day_orders_segments.csv.</p></details><details><summary>Forecast night orders for the next 4 weeks</summary><p>At the current fee mix, expect 13,847 orders across four cities (80% range 13,650–14,046). Night orders forecast for 23 November to 20 December 2026, with 80% ranges. Margin is after store cost with all 16 night stores open, and before refunds.</p></details></div>
+<div id="examples"><details><summary>What share of all night orders that missed their promised time came from Mumbai?</summary><p>29.93% (1,729 / 5,777)</p></details><details><summary>What was the mean basket amount for day orders in Mumbai?</summary><p>₹575.08</p></details><details><summary>How many day orders did night buyers place?</summary><p>30,842 · Orders for night buyers · all cities · both arms · day · order weeks 9–16 · buyers qualified over weeks 9–16. Source: day_orders_segments.csv.</p></details><details><summary>Forecast night orders for the next 4 weeks</summary><p>At the current fee mix, expect 13,847 orders across four cities (80% range 13,650–14,046). Night orders forecast for 23 November to 20 December 2026, with 80% ranges. Margin is after store cost with all 16 night stores open, and before refunds.</p></details></div>
 </details>
 <p id="loading">All six metrics, filters and drill-downs work here. Streamlit is loading for custom ranges, chat and scenario analysis.</p>
 <progress></progress><button hidden id="open">Open full dashboard with these filters</button>
@@ -64,7 +64,7 @@ body{margin:0}
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=94822c5fcf911cab';
+const asset=path=>'./'+path+'?release=2539c9aadb525228';
 const el=id=>document.getElementById(id);
 for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
 const selects=[...el('filters').querySelectorAll('select')];
@@ -170,12 +170,16 @@ const observer=new MutationObserver(()=>{
 });
 observer.observe(root,{subtree:true,childList:true});
 try {
- const [{mount},paths,texts]=await Promise.all([
+ const model = 'app/model/intent.bin';
+ const [{mount},paths,texts,weights]=await Promise.all([
    import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js'),
    fetch(asset('browser-files.json')).then(r=>r.json()),
-   fetch(asset('browser-text.json')).then(r=>r.json()).catch(()=>({}))
+   fetch(asset('browser-text.json')).then(r=>r.json()).catch(()=>({})),
+   fetch(asset(model),{signal:AbortSignal.timeout(20000)}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)
  ]);
- const files=Object.fromEntries(paths.map(path=>[path,texts[path]??{url:asset(path)}]));
+ // A missing classifier should leave KPI views and deterministic questions usable.
+ const files=Object.fromEntries(paths.filter(path=>path!==model).map(path=>[path,texts[path]??{url:asset(path)}]));
+ if(weights) files[model]=new Uint8Array(weights);
  setTimeout(()=>{
    if(el('loading') && el('open').hidden) el('loading').textContent='Still loading Streamlit. Weekly comparisons, filters and both reports remain available. If loading stalls, reload the page.';
  },45000);

@@ -51,7 +51,12 @@ class Connection:
             n, gmv, refunds = part.n.sum(), part.gmv.sum(), part.refund_amount.sum()
             margin, discounts = part.margin_before_store.sum() - fixed, part.discount.sum()
             customers, repeat = buyers.customers.sum(), buyers.repeat_customers.sum()
-            rows.append(dict(dim=dim, orders=n, customers=customers, gmv=gmv, net_gmv=gmv-refunds,
+            rows.append(dict(full_price=n-part.discounted.sum(),full_price_rate=100*(n-part.discounted.sum())/n,
+                             no_refund=n-part.refunded_orders.sum(),no_refund_rate=100*(n-part.refunded_orders.sum())/n,
+                             refund_discount=part.refunded_discounted.sum(),refund_discount_rate=100*part.refunded_discounted.sum()/n,
+                             over15=n-part.within_fifteen.sum(),over10=n-part.within_ten.sum(),
+                             over15_rate=100*(n-part.within_fifteen.sum())/n,over10_rate=100*(n-part.within_ten.sum())/n,
+                             dim=dim, orders=n, customers=customers, gmv=gmv, net_gmv=gmv-refunds,
                              late_refunded=part.late_refunded.sum(), joint_rate=100*part.late_refunded.sum()/n,
                              exact_ten=part.within_ten.sum()-part.under_ten.sum(),
                              exact_rate=100*(part.within_ten.sum()-part.under_ten.sum())/n,

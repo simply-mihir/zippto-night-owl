@@ -101,5 +101,41 @@ def publish(con, path):
         FROM fct_orders WHERE is_post_launch GROUP BY ALL ORDER BY ALL
     """).fetchall()
     assert [r[:4] for r in hours]==[r[:4] for r in outcomes]
-    service = {"events":events,"outcomes":[r[4:] for r in outcomes],"hours":hours,"medians":{"|".join(map(str,r[:4])):float(r[4]) for r in medians}}
+    # First observed launch purchase, prior-night status, and distinct service dates
+    # are computed before dropping the user keys. Joining aggregate buyer counts
+    # across time would double-count a buyer or miss a cross-period intersection.
+    cross = con.execute("""
+        WITH active AS (
+            SELECT DISTINCT city,experiment_group,customer_id,week_no,is_night
+            FROM fct_orders WHERE is_post_launch
+        )
+        SELECT a.city,a.experiment_group,a.week_no,b.week_no,count(*)
+        FROM active a JOIN active b USING(city,experiment_group,customer_id)
+        WHERE NOT a.is_night AND b.is_night GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    first = con.execute("""
+        WITH ranked AS (
+            SELECT *, row_number() OVER (PARTITION BY customer_id ORDER BY created_ist,order_id) seq,
+                   min(week_no) FILTER(is_night) OVER (PARTITION BY customer_id) debut
+            FROM fct_orders WHERE is_post_launch
+        )
+        SELECT city,experiment_group,week_no,if(is_night,'night','day'),countif(seq=1),
+               countif(debut IS NULL OR debut>=week_no),count(*)
+        FROM ranked GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    dated = con.execute("""
+        WITH active AS (
+            SELECT DISTINCT city,experiment_group,customer_id,week_no,order_date
+            FROM fct_orders WHERE is_post_launch AND is_night
+        ), spans AS (
+            SELECT a.range lo,b.range hi FROM range(9,17) a,range(9,17) b WHERE a.range<=b.range
+        ), buyers AS (
+            SELECT city,experiment_group,lo,hi,customer_id,count(*) n FROM active
+            JOIN spans ON week_no BETWEEN lo AND hi GROUP BY ALL
+        )
+        SELECT city,experiment_group,lo,hi,countif(n>=2),count(*) FROM buyers GROUP BY ALL ORDER BY ALL
+    """).fetchall()
+    if min(row[-1] for row in cross+dated+first)<5:
+        raise ValueError("Review buyer history cells")
+    service = {"cross":cross,"first":first,"dated":dated,"events":events,"outcomes":[r[4:] for r in outcomes],"hours":hours,"medians":{"|".join(map(str,r[:4])):float(r[4]) for r in medians}}
     path.with_name("service.json").write_text(json.dumps(service,separators=(",",":"))+"\n")

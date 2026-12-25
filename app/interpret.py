@@ -24,6 +24,7 @@ class Plan:
     split: str | None = None
     rank: str | None = None
     limit: int | None = None
+    local_hours: bool = False
 
     def ordered(self, frame):
         if self.rank or self.split != "week":
@@ -61,7 +62,13 @@ class Intent:
         base = part[1] if part else fragment[1] if fragment else noun[1] if noun else ""
         subset = None
         if re.search(r"\borders?\b", base):
-            if "refunded" in base:
+            if "unrefunded" in base:
+                subset = "no_refund"
+            elif "undiscounted" in base:
+                subset = "full_price"
+            elif "double adjustment" in base:
+                subset = "refund_discount"
+            elif "refunded" in base:
                 subset = "refunded_orders"
             elif re.search("on[- ]time",base):
                 subset = "on_time_count"
@@ -502,3 +509,84 @@ def evaluate(plan, saved, con):
     if dim:
         return note, pd.DataFrame(rows)
     return f"**{display}**{detail} · {note}", None
+
+
+def history_plan(text,cities):
+    """Bind each period to its own week before removing calendar tokens."""
+    arms = re.findall(r"\b(?:free delivery|control)\b",text)
+    if len(cities)>1 or len(arms)>1:
+        return None
+    group = arms[0].replace(" ","_") if arms else None
+    clean = re.sub(r"\b(?:since launch|in|during|the|from|for|group|control|free delivery)\b|\|"," ",text)
+    clean = " ".join(clean.split())
+    head = rf"how many (?:active |assigned )?{PEOPLE} "
+    cross = re.fullmatch(head+r"(?:ordered|shopped|placed orders) (?:at )?(day|night) week (\d+) and (?:ordered )?(?:at )?(day|night) week (\d+)",clean)
+    f = m.Filters(tuple(cities) or m.CITIES,group=group)
+    if cross and cross[1]!=cross[3]:
+        day,night = (int(cross[2]),int(cross[4])) if cross[1]=="day" else (int(cross[4]),int(cross[2]))
+        if not all(m.LAUNCH_WEEK<=i<=m.LAST_WEEK for i in (day,night)):
+            raise ValueError("Select launch weeks 9–16 for both periods.")
+        return Plan("cross",Population(f,"history",qualification=(day,night)))
+    window = WINDOW
+    span = re.search(r"\bweeks? (\d+)(?: (?:to|through|-) (\d+))?\b",clean)
+    if span:
+        window = int(span[1]),int(span[2] or span[1])
+        clean = " ".join((clean[:span.start()]+" "+clean[span.end():]).split())
+    period = "night" if "night" in clean.split() else "day" if "day" in clean.split() else "all"
+    if re.fullmatch(head+r"(?:ordered|shopped|placed orders) on (?:at least )?(?:two|2) (?:different|distinct|separate) nights",clean):
+        metric = "dated"
+        period = "night"
+    elif re.fullmatch(head+r"(?:placed|made|had) (?:their |a )?first (?:purchase|order) (?:at )?(?:night|day)",clean):
+        metric = "debut"
+    elif re.fullmatch(r"(?:what )?percent of (?:all )?(?:night |day )?orders (?:came |were placed by |were )?(?:buyers|customers|users) who (?:had )?never ordered at night before (?:that|this) week",clean):
+        if window[0]!=window[1]:
+            raise ValueError("Choose one week for prior night activity.")
+        period = "night" if "night orders" in clean else "day" if "day orders" in clean else "all"
+        metric = "prior"
+    elif re.fullmatch(r"(?:what )?percent of (?:night|day) purchasers (?:were|came|are)",clean) and cities and not group:
+        metric = "buyer_share"
+    elif re.fullmatch(r"(?:what (?:was |is )?)?punctual refunded (?:night |day )?orders",clean):
+        metric = "punctual_refunds"
+    else:
+        return None
+    if not m.LAUNCH_WEEK<=window[0]<=window[1]<=m.LAST_WEEK:
+        raise ValueError("Choose one window within the launch period.")
+    bands = m.BANDS[:1] if period=="night" else m.BANDS[1:] if period=="day" else m.BANDS
+    return Plan(metric,Population(replace(f,bands=bands,weeks=window),"history"))
+
+
+def evaluate_history(plan,con):
+    import json
+    f = plan.numerator.filters
+    start,end = f.weeks
+    scope = f"{', '.join(f.cities)} · {m.GROUPS.get(f.group,'both arms')}"
+    period = "all" if f.bands==m.BANDS else "night" if f.bands==m.BANDS[:1] else "day"
+    if plan.metric=="buyer_share":
+        n = int(m.query(con,f).data.customers.sum())
+        d = int(m.query(con,replace(f,cities=m.CITIES)).data.customers.sum())
+        title = f"{period} buyers as a share of all cities"
+    elif plan.metric=="punctual_refunds":
+        rows = m.query(con,f).data
+        d = int(rows.refunded_orders.sum())
+        n = d-int(rows.late_refunded.sum())
+        title = f"on-time among refunded orders · {period}"
+    else:
+        data = json.loads((m.DATA/"service.json").read_text())
+        def selected(key):
+            return [r for c,g,*r in data[key] if c in f.cities and (not f.group or g==f.group)]
+        if plan.metric=="cross":
+            day,night = plan.numerator.qualification
+            n = sum(n for a,b,n in selected("cross") if (a,b)==(day,night))
+            return f"**{n:,}** buyers · day week {day} and night week {night} · {scope} · service.json"
+        if plan.metric=="dated":
+            n = sum(n for a,b,n,_ in selected("dated") if (a,b)==f.weeks)
+            return f"**{n:,}** buyers on 2+ separate nights · weeks {start}–{end} · {scope} · service.json"
+        rows = [(a,b,n) for w,p,a,b,n in selected("first") if start<=w<=end and period in ("all",p)]
+        if plan.metric=="debut":
+            n = sum(a for a,_,_ in rows)
+            return (f"**{n:,}** buyers whose first order since launch was at {period} · weeks {start}–{end} · "
+                    f"{scope} · service.json. Earlier lifetime history is unavailable.")
+        n,d = sum(b for _,b,_ in rows),sum(n for _,_,n in rows)
+        title = f"{period} orders by buyers without an earlier launch-week night purchase · service.json"
+    display = f"**{n/d:.2%}** ({n:,} / {d:,})" if d else "Undefined (empty base)"
+    return f"{display} · {title} · {scope} · weeks {start}–{end}"

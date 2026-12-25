@@ -14,6 +14,7 @@ if sys.platform == "emscripten":
 
 import ask
 import interpret
+import language
 import charts
 import metrics as m
 
@@ -27,7 +28,7 @@ def reload_lock() -> threading.Lock:
 def refresh_modules() -> None:
     """After an update the live server can pair a new page with old helper modules still in memory. Reload any whose file changed."""
     with reload_lock():
-        for module in (m, interpret, charts, ask):  # metrics first, because the other two use it
+        for module in (m, interpret, language, charts, ask):  # metrics first, because the other two use it
             stamp = Path(module.__file__).stat().st_mtime_ns
             if getattr(module, "loaded_stamp", None) != stamp:
                 importlib.reload(module)
@@ -362,6 +363,8 @@ def forecast_view():
                "The stress range has no assigned probability.")
     st.caption(f"Unchanged fees · the weekday trend projects {check['trend_orders']:,} orders. "
                "Compare errors below before using a short trend for staffing.")
+    st.caption(f"Choosing a model from past errors missed by {check['selection_mae']:.1f} orders per week. "
+               f"The fixed blend missed by {check['weekly_mae']:.1f}. Compare future four-week totals before changing the staffing rule.")
     with st.expander("Weekly network demand and forecast validation"):
         st.dataframe(pd.DataFrame(list(check["weekly_errors"].items()), columns=["Benchmark","Weekly MAE (orders)"]).sort_values("Weekly MAE (orders)").round(1),hide_index=True)
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
@@ -437,6 +440,12 @@ def daytime():
 
 def show_answer(reply: ask.Answer, key: str) -> None:
     st.markdown(reply.text)
+    if reply.interpretations:
+        st.caption("Local BERT interpretation · " + " · ".join(f"“{phrase}” → {label}" for phrase,label,_ in reply.interpretations))
+        with st.expander("How this phrase was interpreted"):
+            for phrase,label,score in reply.interpretations:
+                st.text(f"{phrase} → {label} · model score {score:.3f}")
+            st.caption("Classifier scores describe the wording only. Check the population and counts above. Scores are uncalibrated.")
     if reply.table is not None:
         table = reply.table
         if reply.by:
@@ -453,8 +462,14 @@ def show_answer(reply: ask.Answer, key: str) -> None:
 def chat() -> None:
     st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
                 "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
+    st.caption("Hybrid search · A fine-tuned BERT classifier runs locally. The calculator uses published aggregates. No question leaves this browser in the public edition." if m.BROWSER else
+               "Hybrid search · Local BERT phrase classification with deterministic calculations.")
+    if not language.MODEL.exists():
+        st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
     with st.expander("How the chat interprets your question"):
         st.markdown("""
+- **Plain English** Try “What share of all night orders that missed their promised time came from Mumbai?” The classifier suggests a metric or service outcome. Rules validate it and bind each city, period and group. If the wording is unclear, use the displayed metric name.
+- **Timing** Two separate nights use distinct IST dates. “First night purchase” counts the first night transaction since launch. “First purchase at night” checks whether the first transaction since launch occurred at night.
 - **Experiment group size** includes everyone assigned. Ask for *active buyers* to count purchasers.
 - **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
 - **Shares** use the population after “of”. Compare “What share of all night orders were refunded in Mumbai?” with “What share of night orders in Mumbai were refunded?” The first uses the network total and the second uses Mumbai.

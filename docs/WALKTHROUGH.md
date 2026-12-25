@@ -75,3 +75,11 @@ A week attached to a buyer cohort usually restricts the purchases. To qualify a 
 - Ask “What proportion of all assigned users placed a night order in Bengaluru?” Check 3,089 / 42,000 = 7.35%. Starting with “In Bengaluru” fixes the assignment population to the city and gives 3,089 / 14,374 = 21.49%.
 - Ask “How many customers ordered at night in both weeks 15 and 16?” The 923 buyers are counted once each. The published table joins distinct buyer weeks before aggregating away the IDs.
 - Select Night, Mumbai, SMUM00 and W16 in the opening dashboard. The same 296 orders should appear in Streamlit. Clear the store filter to see 1,111 orders across Mumbai.
+
+## Demonstrate the hybrid chat
+
+1. Ask “What share of all night orders that missed their promised time came from Mumbai?” Verify the local BERT mapping to late and the displayed 1,729 / 5,777 = 29.93%.
+2. Ask “What share of night orders in Mumbai were late?” Check the same 1,729 orders against 8,973 = 19.27%. The phrase after “of” specifies the base.
+3. Ask “What fraction of orders were refunded in Hyderabad between 12 AM and 2 AM?” Review 141 / 3,609 within those hours and 141 / 30,642 across the full period.
+4. Explain the limit. A model score describes wording only. The SQL or aggregate lookup determines the number. First purchases cover the observed launch window, and a repeat order can happen on the same date.
+5. In Forecast, compare the fixed blend and the weekly winner chosen from earlier errors. The latter had higher mean absolute error. Reserve future non-overlapping windows for validation.

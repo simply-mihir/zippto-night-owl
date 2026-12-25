@@ -9,7 +9,7 @@ BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 COLOURS = {"Bengaluru": BLUE, "Mumbai": ORANGE, "Gurugram": AQUA, "Hyderabad": YELLOW,
            "Free delivery": BLUE, "Control": ORANGE, "Night": BLUE, "Day": ORANGE}
 MONEY = {"fee_total", "discount_per_order", "discount_total", "net_revenue", "gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"}
-PERCENT = {"joint_rate", "exact_rate", "late_rate", "discounted_rate", "strict15_rate", "fifteen_rate", "repeat_share", "subsequent_share", "ten_rate", "under_rate", "refund_incidence", "margin_pct", "repeat_rate", "on_time", "refund_rate", "discount_rate"}
+PERCENT = {"no_refund_rate","full_price_rate","refund_discount_rate","over15_rate","over10_rate","joint_rate", "exact_rate", "late_rate", "discounted_rate", "strict15_rate", "fifteen_rate", "repeat_share", "subsequent_share", "ten_rate", "under_rate", "refund_incidence", "margin_pct", "repeat_rate", "on_time", "refund_rate", "discount_rate"}
 
 
 def week_start(week: int) -> pd.Timestamp:

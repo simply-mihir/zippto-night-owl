@@ -209,6 +209,20 @@ def weekly_checks(counts, size):
     return pd.DataFrame(rows)
 
 
+def replay_selection(weekly):
+    """Score a weekly rule using only errors available before each cutoff."""
+    errors = weekly.pivot(index="training", columns="model", values="absolute_error")
+    # Fall back to repeating last week until two forecasts have settled.
+    past = errors.expanding(min_periods=2).mean().shift()
+    rows = []
+    for cutoff, losses in past.iterrows():
+        name = MODELS[0] if losses.isna().all() else losses.idxmin()
+        row = weekly[(weekly.training==cutoff) & (weekly.model==name)].iloc[0]
+        rows.append(dict(week=int(cutoff//7+9),training=int(cutoff),selected=name,
+                         forecast=row.predicted,actual=row.actual,absolute_error=row.absolute_error))
+    return pd.DataFrame(rows)
+
+
 def run(con, users) -> dict:
     counts, size, cities = load(con, users)
     unit = unit_margins(users, cities)
@@ -259,6 +273,8 @@ def run(con, users) -> dict:
     check["covered"] = int(rolling.miss.eq(0).sum())
     check["origins"] = len(rolling)
     weekly = weekly_checks(counts, size)
+    selection = replay_selection(weekly)
+    check["selection_mae"] = round(float(selection.absolute_error.mean()),3)
     # Independent target weeks for a shorter-horizon interval diagnostic.
     # Freeze each simulated forecast before looking at the next seven nights.
     intervals = []
@@ -280,6 +296,6 @@ def run(con, users) -> dict:
     stress = float(blend.absolute_error.max() * HORIZON / 7)
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
-    return {"intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
+    return {"selection":selection, "intervals": intervals, "rolling": rolling, "weekly": weekly, "block": block_check(counts,size), "validation": pd.DataFrame(validation), "check": check, "network": network, "backtest": summary, "backtest_detail": detail, "coverage_of_80pct_interval": coverage,
             "decay": {"starting_lift": float(np.exp(theta[0])), "half_life_days": float(np.exp(theta[1]) * np.log(2))},
             "forecast": projection, "plan": plan_forecast(projection, PLAN), "forecast_nightly": nightly}

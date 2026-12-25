@@ -1,0 +1,7 @@
+week,training,selected,forecast,actual,absolute_error
+11,14,Same night last week,3766,3791,25
+12,21,Same night last week,3791,3560,231
+13,28,Control rate + decaying lift,3544.3862354,3538,6.38623539815
+14,35,Control rate + decaying lift,3499.17732115,3637,137.822678845
+15,42,Control rate + decaying lift,3502.74517775,3567,64.2548222513
+16,49,Equal seasonal and decay,3528.70554912,3538,9.29445088249

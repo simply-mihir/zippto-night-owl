@@ -1,5 +1,7 @@
 [
   "app/ask.py",
+  "app/language.py",
+  "app/model/intent.bin",
   "app/browser_db.py",
   "app/charts.py",
   "app/data/buyers.csv.bin",
@@ -44,6 +46,7 @@
   "report/tables/forecast_network.csv",
   "report/tables/forecast_plan.csv",
   "report/tables/forecast_intervals.csv",
+  "report/tables/forecast_selection.csv",
   "report/tables/forecast_rolling.csv",
   "report/tables/forecast_validation.csv",
   "report/tables/forecast_weekly.csv",

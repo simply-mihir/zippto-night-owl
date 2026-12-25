@@ -23,6 +23,11 @@ FIRST_WEEK, LAUNCH_WEEK, LAST_WEEK = 1, 9, 16
 
 METRICS = {
     "fee_total":"Delivery fees collected", "exact_ten":"Orders in exactly 10 minutes",
+    "full_price":"Orders without discount","full_price_rate":"No discount",
+    "no_refund":"Orders without refund","no_refund_rate":"No refund",
+    "refund_discount":"Refunded and discounted orders","refund_discount_rate":"Refunded and discounted",
+    "over15":"Orders over 15 minutes","over10":"Orders over 10 minutes",
+    "over15_rate":"Over 15 minutes","over10_rate":"Over 10 minutes",
     "exact_rate":"Delivered in exactly 10 minutes", "late_refunded":"Late and refunded orders",
     "joint_rate":"Share of orders late and refunded",
     "late_count":"Late orders", "late_rate":"Late delivery rate",
@@ -142,7 +147,7 @@ repeats AS (
 costs AS (SELECT {cost_key} AS dim, sum(store_cost) AS store_cost FROM store_nights WHERE {cost_where} GROUP BY 1),
 totals AS (SELECT dim, sum(n)::BIGINT AS orders, sum(gmv)::DOUBLE AS gmv, sum(gmv - refund_amount)::DOUBLE AS net_gmv,
                   sum({SETTINGS["gross"]} * (gmv - discount) + delivery_fee)::DOUBLE AS net_revenue,
-                  sum(delivery_fee)::DOUBLE AS fee_total, sum(late_refunded)::BIGINT AS joint_count,
+                  sum(delivery_fee)::DOUBLE AS fee_total, sum(refunded_discounted)::BIGINT AS both_discount, sum(late_refunded)::BIGINT AS joint_count,
                   sum(refund_amount)::DOUBLE AS refunds, sum(margin_before_store) AS margin,
                   sum(refunded_orders)::BIGINT AS refunded_orders, sum(on_time_count)::BIGINT AS on_time_count,
                   sum(under_fifteen)::BIGINT AS strict15_count, sum(within_fifteen)::BIGINT AS fifteen_count, sum(discounted)::BIGINT AS discounted_count,
@@ -157,6 +162,11 @@ SELECT dim, orders, customers, gmv, net_gmv, net_revenue, gmv / orders AS aov,
        (margin - coalesce(store_cost, 0)) / orders AS margin_per_order,
        margin - coalesce(store_cost, 0) AS margin_total,
        orders - on_time_count AS late_count, 100.0 - on_time AS late_rate,
+       orders-discounted_count AS full_price,100.0*(orders-discounted_count)/orders AS full_price_rate,
+       orders-refunded_orders AS no_refund,100.0*(orders-refunded_orders)/orders AS no_refund_rate,
+       both_discount AS refund_discount,100.0*both_discount/orders AS refund_discount_rate,
+       orders-fifteen_count AS over15, orders-ten_count AS over10,
+       100.0*(orders-fifteen_count)/orders AS over15_rate,100.0*(orders-ten_count)/orders AS over10_rate,
        strict15_count, 100.0 * strict15_count / orders AS strict15_rate,
        fifteen_count, 100.0 * fifteen_count / orders AS fifteen_rate,
        discounted_count, 100.0 * discounted_count / orders AS discounted_rate,
@@ -218,7 +228,7 @@ def show(metric: str, value: float) -> str:
         return "-"
     if metric in ("fee_total", "discount_per_order", "discount_total", "gmv", "net_gmv", "net_revenue", "aov", "margin_per_order", "margin_total", "refund_amount"):
         return rupees(value)
-    if metric in ("exact_rate", "joint_rate", "late_rate", "discounted_rate", "strict15_rate", "fifteen_rate", "repeat_share", "subsequent_share", "margin_pct", "ten_rate", "under_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
+    if metric in ("no_refund_rate","full_price_rate","refund_discount_rate","over15_rate","over10_rate","exact_rate", "joint_rate", "late_rate", "discounted_rate", "strict15_rate", "fifteen_rate", "repeat_share", "subsequent_share", "margin_pct", "ten_rate", "under_rate", "refund_incidence", "repeat_rate", "on_time", "refund_rate", "discount_rate"):
         return f"{value:.2f}%"
     if metric == "orders_per_customer":
         return f"{value:.2f}"
