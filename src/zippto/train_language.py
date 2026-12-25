@@ -24,9 +24,24 @@ SEEDS = {
 }
 
 
+# Contrast close alternatives. Early arrival and partial refunds cannot be
+# inferred from an inclusive on-time flag or the any-refund count.
+EXTRA = {
+    "late": "missed their eta|missed the sla|breached the sla|arrived later than promised|exceeded the eta|ran over the promised time|outside the promised window|failed the sla|overshot the deadline|arrived past the eta|came after the promised time|missed the promised window",
+    "on-time": "met their eta|met the sla|within the sla|arrived no later than promised|delivered by the promised time|made the deadline|inside the promised window|within the eta|on or before the promised time|arrived by their deadline|kept their promise|within the delivery window",
+    "discounted": "had a markdown|got a price reduction|received a markdown|had money off|had a discount applied|sold at reduced prices|had a lower price|got a price cut",
+    "refunded": "received a reimbursement|had money returned|had their payment refunded|had a refund issued|got reimbursed|had a refund processed|had their money returned|got their payment back",
+    "aov": "mean basket amount|mean ticket value|average ticket amount|average basket amount|mean gross spend per order|average order ticket",
+    "gmv": "gross basket value|gross purchase amount|total ticket value|total gross order value",
+    "margin per order": "unit profit|contribution per transaction|average margin per delivery|profit per transaction",
+    "repeat rate": "returning shopper rate|repeat shopper percentage|repeat customer percentage|returning customer percentage",
+    "unknown": "beat the eta|ahead of schedule|before the deadline|earlier than promised|at the deadline|late and discounted|after a refund|without a markdown|received a partial refund|received a full refund|approved for a refund|refund requested|money off and money back|no later than yesterday|with a coupon|applied a promo code|average spend per buyer|total margin per order|total order volume|total sales tax|gross margin per order|gross profit per order",
+}
+
+
 def examples():
     for i,label in enumerate(LABELS):
-        for phrase in SEEDS[label].split("|"):
+        for phrase in (SEEDS[label]+"|"+EXTRA[label]).split("|"):
             for prefix in ("","the ","our ","orders ","orders that ","deliveries ","all ","show ","what was the ","which ","were ","were delivered "):
                 yield prefix+phrase,i
 

@@ -62,7 +62,15 @@ class Intent:
         base = part[1] if part else fragment[1] if fragment else noun[1] if noun else ""
         subset = None
         if re.search(r"\borders?\b", base):
-            if "unrefunded" in base:
+            if "ahead of promise" in base:
+                subset = "early_count"
+            elif "promise equality" in base:
+                subset = "exact_promise"
+            elif "complete reimbursement" in base:
+                subset = "full_refunds"
+            elif "partial reimbursement" in base:
+                subset = "partial_refunds"
+            elif "unrefunded" in base:
                 subset = "no_refund"
             elif "undiscounted" in base:
                 subset = "full_price"

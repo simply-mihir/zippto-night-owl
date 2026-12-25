@@ -358,6 +358,7 @@ def dashboard(d) -> list:
             ("Daytime","Freeze early buyers, compare later weeks",f"{d.s['day_orders_forward']['diff']:+.3f} day orders per user"),
             ("Forecast","Compare unchanged fees and staffing",f"{d.t['forecast_network'].orders.iloc[0]:,.0f} vs {d.s['forecast_check']['seasonal']:,} orders"),
             ("Ask the data","What share of refunded orders were at night?",f"{n.refunded:,.0f} of {d.service.refunded.sum():,} or {n.refunded/d.service.refunded.sum():.2%}"),
+            ("Audit","Check the UTC correction","See missed and false nights separately"),
             ("12 answers","Find Q12 and its SQL",f"{d.orders.lift:.2%} lift per assigned user")
         ],[.19,.43,.38],left=3), Spacer(1, 6)])]
 
@@ -369,7 +370,7 @@ def ai(d) -> list:
         p("6. AI judgment", "h1"),
         p(f"The chat confused two refund questions. The same {night.refunded:,.0f} orders are {night.incidence:.2f}% of night orders and {night.refunded/refunds:.2%} of refunded orders. Tests now check both denominators. We also caught the chat counting only purchasers when asked how many users were assigned to an experiment group." ),
         p("<b>Where AI helped.</b> Claude Code did most of the building: it profiled the files, wrote the SQL, statistics, dashboard, chat and tests, and drafted this report. "
-          "Codex audited costs and fine-tuned a two-layer BERT classifier locally on 2,052 synthetic phrases. It labels wording. Rules bind populations and calculate answers from aggregates."),
+          "Codex audited costs and fine-tuned a two-layer BERT classifier locally on 3,012 synthetic examples. It labels wording. Rules bind populations and calculate answers from aggregates."),
         p("How it was checked", "h2"),
         *bullets("The 12 answers were recomputed in plain Python from the raw files, with none of the project's code (tests/verify_answers.py). Every figure matched.",
                  "The row counts must reconcile at every cleaning step, or the tests fail.",

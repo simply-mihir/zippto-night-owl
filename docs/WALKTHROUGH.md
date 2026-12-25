@@ -83,3 +83,9 @@ A week attached to a buyer cohort usually restricts the purchases. To qualify a 
 3. Ask “What fraction of orders were refunded in Hyderabad between 12 AM and 2 AM?” Review 141 / 3,609 within those hours and 141 / 30,642 across the full period.
 4. Explain the limit. A model score describes wording only. The SQL or aggregate lookup determines the number. First purchases cover the observed launch window, and a repeat order can happen on the same date.
 5. In Forecast, compare the fixed blend and the weekly winner chosen from earlier errors. The latter had higher mean absolute error. Reserve future non-overlapping windows for validation.
+
+## Three checks to demonstrate live
+
+1. Open Audit. Leaving UTC unchanged misses 8,769 real night orders and introduces 3,302 false ones. The difference of 5,467 reconciles 23,876 to 29,343.
+2. Ask Q6. Reconcile the 22% goods margin after discounts plus delivery fees to rider, packaging and calendar store costs. Explain why the experiment compares margin before fixed store costs.
+3. Ask “What percentage of all fully refunded orders came from Mumbai?” The answer is 12 / 36. Then ask Q9. That rate weights refunded value by GMV. For the experiment, distinguish randomized fee assignment from self-selected night use. Explain why a waning volume lift and nearly identical final-week repeat participation weaken the habit claim.

@@ -90,6 +90,7 @@ exceeded minutes took longer than breached delivery failed to meet overdue ran p
 delivered too their target beyond the on within met kept as or before punctual agreed
 refunded got a refund received had money was returned reimbursed with back issued
 reimbursement given refunds involved discounted discount sold discounts at reduced
+eta sla later no over outside window overshot came by made inside markdown off applied lower payment processed
 price cut included reduction prices below full an our that did arrive took more
 """.split())
 METRIC_WORDS = frozenset("""
@@ -104,20 +105,39 @@ def predict_slot(phrase, outcome):
     if not 1<=len(words)<=10 or not set(words)<=(OUTCOME_WORDS if outcome else METRIC_WORDS):
         return None
     if outcome:
-        if "after" in words and not ({"deadline","promised"} & set(words)):
+        # Do not collapse conjunctions, strict inequalities or cross-family
+        # qualifiers into a single inclusive service flag.
+        terms = set(words)
+        if "before" in terms and "on or before" not in phrase:
             return None
-        if {"refund","refunds","refunded"} & set(words) and {"discount","late","discounted"} & set(words):
+        if "no" in terms and "no later than" not in phrase:
             return None
+        families = ({"discount","discounts","discounted","markdown","cut","price","reduction","off"},
+                    {"refund","refunds","refunded","reimbursed","reimbursement","back","returned"},
+                    {"late","delayed","sla","eta","promised","promise","deadline","schedule","punctual","time"})
+        if sum(bool(terms & f) for f in families) > 1:
+            return None
+        if "after" in words and not ({"deadline","promised","eta"} & terms):
+            return None
+
     elif len(words)<2 or ("average" in words and "total" in words):
         return None
     label,prob = classify(phrase)
     if prob<.90 or label not in (LABELS[1:5] if outcome else LABELS[5:]):
         return None
     # A classifier is not sufficient evidence for an economic definition.
-    anchors = {"late":"missed past after longer exceeded behind failed late delayed overdue breached beyond",
-               "on-time":"met within punctual kept schedule promised deadline",
+    if outcome:
+        late = bool(terms.intersection("missed past after longer exceeded behind failed late delayed overdue breached beyond outside overshot".split())
+                    or "ran over" in phrase or ("later than" in phrase and "no later than" not in phrase))
+        if late != (label == "late"):
+            return None
+        if label == "on-time" and not (terms.intersection({"met","within","punctual","kept","inside","made"})
+                or re.search(r"\b(?:by|on|as promised|no later than)\b",phrase)):
+            return None
+    anchors = {"late":"missed past after longer exceeded behind failed late delayed overdue breached beyond outside overshot over later",
+               "on-time":"met within punctual kept schedule promised deadline inside made eta sla time",
                "refunded":"refund refunded refunds reimbursed reimbursement money",
-               "discounted":"discount discounted discounts reduced reduction cut",
+               "discounted":"discount discounted discounts reduced reduction cut off markdown",
                "aov":"average mean", "gmv":"gross total merchandise",
                "margin per order":"margin contribution profit", "repeat rate":"repeat returning"}
     if not set(words).intersection(anchors[label].split()):
@@ -126,13 +146,13 @@ def predict_slot(phrase, outcome):
         return None
     if label=="aov" and not set(words).intersection("basket order ticket purchase transaction".split()):
         return None
-    if label=="gmv" and set(words).intersection({"mean","average","per","margin","profit"}):
+    if label=="gmv" and ("order volume" in phrase or set(words).intersection({"mean","average","per","margin","profit"})):
         return None
     if label=="gmv" and not set(words).intersection("sales value volume amount".split()):
         return None
     if label=="repeat rate" and not set(words).intersection({"rate","percentage"}):
         return None
-    if label=="margin per order" and "total" in words:
+    if label=="margin per order" and set(words).intersection({"total","gross"}):
         return None
     if label=="margin per order" and not set(words).intersection({"per","each","unit"}):
         return None
@@ -169,7 +189,7 @@ def interpret_phrases(text):
 
     # The boundary belongs to the remaining scope, including relative clause links.
     text = re.sub(r"\b(?P<lead>orders? (?:that |which )?)(?:(?:were|are|got) )?"
-                  r"(?P<phrase>[a-z]+(?: [a-z]+){0,9}?)(?= (?:in|during|from|came|come|were|are|for|by|since|at night|at day|between|across)\b|[?,.]|$)",
+                  r"(?P<phrase>[a-z]+(?: [a-z]+){0,9}?)(?= (?:in|during|from|came|come|were|are|for|by(?! (?:the |their )?(?:deadline|promised|eta))|since|at night|at day|between|across)\b|[?,.]|$)",
                   outcome,text)
     def metric(match):
         phrase = match["phrase"]

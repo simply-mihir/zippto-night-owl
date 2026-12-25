@@ -12,6 +12,14 @@ The delivery promises differ. Within a common ten minutes, night achieves 28.35%
 
 The four-week switchback pilot pairs 14 reduced nights with 14 full nights per city. At 50% transfer and current rider costs the trial projects a ₹98,031 loss, improving on full paid coverage by ₹1,24,980. Stop rules and costs are in the [trial analysis](report/decision.md).
 
+## Verify the live submission
+
+Open **Audit** for the cleaning waterfall, data checks and AI corrections. **12 answers** pairs every figure with SQL. In **Ask the data**, type Q1 through Q12 for the corresponding published query or ask a complete question to calculate a filtered result.
+
+- Compare “What percentage of all fully refunded orders came from Mumbai?” (12 / 36) with “What percentage of refunded orders were fully refunded?” (36 / 5,677). Q9 measures a different quantity, refunded rupees divided by GMV.
+- Compare early orders (strictly before the promise) with orders exactly at the promised minute. The two counts sum to on-time orders.
+- For unchanged fees the four-week staffing estimate is 13,995 orders. The 13,847 estimate comes from the fee model used to compare policies. Keep spare capacity because the primary four-week holdout exceeded the forecast range.
+
 ## Results
 
 - **[Report (PDF)](report/zippto_report.pdf)**: everything in one document, with charts and every query

@@ -173,7 +173,7 @@ def dashboard() -> None:
                    f"leaving {m.rupees((row.margin_total-charge)/row.orders)} per selected order. "
                    "Use margin per assigned user for the experiment.")
     names = {k:m.METRICS[k] for k in ("orders","gmv","aov","margin_per_order","repeat_rate","on_time",
-                                      "ten_rate","refund_rate","refund_incidence","net_gmv","margin_total","margin_pct")}
+                                      "early_rate","promise_rate","full_rate","partial_rate","gmv_per_buyer","ten_rate","refund_rate","refund_incidence","net_gmv","margin_total","margin_pct")}
     left, right, _ = st.columns([2, 2, 4])
     metric = left.selectbox("Metric", names, format_func=names.get, key="metric", index=3)
     split = right.selectbox("Split the trend by", [None, "city", "period", "group"],
@@ -452,11 +452,22 @@ def show_answer(reply: ask.Answer, key: str) -> None:
             name = m.METRICS[reply.metric]
             if reply.by == "week":
                 plot(charts.trend(table.rename(columns={"Week": "dim", name: reply.metric}).sort_values("dim"), reply.metric), key)
-            table = table.assign(**{name: [m.show(reply.metric, v) for v in table[name]]})
+            # Retain paise in ranked totals so Q2 can be reconciled directly.
+            values = [f"₹{v:,.2f}" if reply.metric in ("net_gmv","gmv") else m.show(reply.metric,v)
+                      for v in table[name]]
+            table = table.assign(**{name: values})
         st.dataframe(table, hide_index=True, width="stretch")
     if reply.sql:
         with st.expander("Equivalent DuckDB SQL" if m.BROWSER else "Show the SQL"):
             st.code(reply.sql, language="sql")
+
+
+def audit_view() -> None:
+    st.subheader("Data quality and AI checks")
+    st.markdown("**Where AI helped**  Claude Code and Codex drafted SQL, tests and the dashboard. A local BERT model interprets phrases. SQL and public aggregates supply the numbers.")
+    st.markdown("**What went wrong**  A previous parser returned a count for a share. It also rejected nine questions copied from the data brief. Tests now check the wording, numeric answers and denominators in both engines.")
+    st.markdown("**How to check**  Compare Q3 with the night order count divided by all launch orders. The independent [raw-file check](https://github.com/simply-mihir/zippto-night-owl/blob/main/tests/verify_answers.py) recomputes all 12 answers. See the [AI log](https://github.com/simply-mihir/zippto-night-owl/blob/main/docs/AI_LOG.md) for failures and corrections.")
+    st.markdown("## Row waterfall" + (REPORT / "data_quality.md").read_text().split("## Row waterfall",1)[1])
 
 
 def chat() -> None:
@@ -466,6 +477,7 @@ def chat() -> None:
                "Hybrid search · Local BERT phrase classification with deterministic calculations.")
     if not language.MODEL.exists():
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
+    st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
     with st.expander("How the chat interprets your question"):
         st.markdown("""
 - **Plain English** Try “What share of all night orders that missed their promised time came from Mumbai?” The classifier suggests a metric or service outcome. Rules validate it and bind each city, period and group. If the wording is unclear, use the displayed metric name.
@@ -495,7 +507,7 @@ def chat() -> None:
         history.append((question, ask.answer(connection(), question)))
         del history[:-10]
     for i, (question, reply) in reversed(list(enumerate(history))):
-        st.chat_message("user").markdown(question.replace("[", "(").replace("]", ")"))
+        st.chat_message("user").text(question)
         with st.chat_message("assistant"):
             show_answer(reply, f"chat_{i}_{hash(question)}")
 
@@ -506,7 +518,7 @@ delivered = int(run(m.Filters(weeks=(m.FIRST_WEEK, m.LAST_WEEK)))[0].orders.sum(
 st.caption(f"Midnight-to-4 AM delivery: {delivered:,} delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
 pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
          ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
-         ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
+         ("Audit", audit_view), ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
 st.caption("Filters apply to Dashboard only. Other views use the launch window or the period shown. Explore Daytime, Forecast and Ask the data for the bonus analyses.")
 if m.BROWSER:
     # Render one view at a time in Pyodide. Native Streamlit tests exercise every view.
