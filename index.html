@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl · Streamlit</title>
-<link rel="preload" href="./app/data/quick.json?release=ce00e8e375600143" as="fetch" crossorigin>
+<link rel="preload" href="./app/data/quick.json?release=f4e2f7fd25559fe0" as="fetch" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
 <style>
+button[data-weekly-csv]{border:1px solid #1359a1;color:#1359a1;font:600 15px system-ui;border-radius:7px;background:white;padding:10px 16px;cursor:pointer}
+button[data-weekly-csv]:hover{background:#edf5ff}
 body{margin:0}
 #boot{position:fixed;inset:0;background:#f6f8fc;color:#142543;font:16px/1.5 system-ui;overflow:auto;z-index:2147483646}
 #boot article{max-width:860px;margin:5vh auto;padding:24px}
@@ -46,6 +48,7 @@ body{margin:0}
 </form>
 <section id="tiles" aria-live="polite"></section>
 <aside id="scope"></aside>
+<button id="quickcsv" type="button" disabled>Download weekly CSV</button>
 <details id="drill"><summary>Compare cities and drill down to stores</summary>
 <aside id="drillnote">Select a city to see its stores. Select a store for its weekly results.</aside>
 <button id="up" hidden type="button">Back to all cities</button>
@@ -60,12 +63,23 @@ body{margin:0}
 </details>
 <p id="loading">All six metrics, filters and drill-downs work here. Streamlit is loading for custom ranges, chat and scenario analysis.</p>
 <progress></progress><button hidden id="open">Open full dashboard with these filters</button>
-<nav><a href="report/zippto_report.pdf">Full report</a><a href="report/cfo_memo.pdf">CFO memo</a><a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers &amp; SQL</a></nav>
+<nav><a href="report/zippto_report.pdf">Full report</a><a href="report/zippto_report.pdf#page=6">Experiment</a><a href="report/zippto_report.pdf#page=8">Forecast</a><a href="report/cfo_memo.pdf">CFO memo</a><a href="https://github.com/simply-mihir/zippto-night-owl/blob/main/report/answer_table.md">12 answers &amp; SQL</a></nav>
 </article>
 </main><div id="root" inert></div>
 <script>
-const asset=path=>'./'+path+'?release=ce00e8e375600143';
+const asset=path=>'./'+path+'?release=f4e2f7fd25559fe0';
 const el=id=>document.getElementById(id);
+function saveCSV(bytes){
+ const href=URL.createObjectURL(new Blob([bytes],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.download='zippto-weekly.csv';link.href=href;
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+document.addEventListener('click',event=>{
+ const payload=event.target.closest('button[data-weekly-csv]')?.dataset.weeklyCsv;
+ if(payload)saveCSV(Uint8Array.from(atob(payload),c=>c.charCodeAt(0)));
+});
 for(let i=9;i<=16;i++) el('week').add(new Option('Week '+i,i));
 const selects=[...el('filters').querySelectorAll('select')];
 let explored=false, store=null;
@@ -122,11 +136,15 @@ fetch(asset('app/data/quick.json')).then(r=>r.json()).then(data=>{
    });
    el('tiles').replaceChildren(...tiles);
    const rows=[];
+   const csv=[['City','Store','Week','Experiment','Hour band','Store cost included','Orders','GMV','AOV','Margin per order','Repeat %','On time %']];
    for(let w=9;w<=16;w++){
      const weekly=selected?selected[[w,keys[2],keys[3]].join('|')]:data[[keys[0],w,keys[2],keys[3]].join('|')];
+     if(weekly && (!Number(keys[1])||Number(keys[1])===w))csv.push([keys[0],store||'All',w,keys[2],keys[3],keys[2]==='All',...weekly]);
      rows.push(row('W'+w,weekly,()=>{explored=true;el('week').value=String(w);refresh()},Number(keys[1])===w));
    }
    el('rows').replaceChildren(...rows);
+   el('quickcsv').disabled=csv.length<2;
+   el('quickcsv').onclick=()=>{explored=true;saveCSV('\uFEFF'+csv.map(r=>r.join(',')).join('\r\n'))};
    el('scope').textContent=(store?store+' · Store view. Applies to Streamlit totals too. ':'')+(values?'':'No orders match these filters. ')+(keys[2]==='All'?'Includes applicable night store costs.':'Arm margins exclude shared store costs.')+' Before refunds. Repeat means two or more orders in the selection. On time uses the 15-minute night or 10-minute day promise.';
  }
  el('filters').onchange=e=>{if(e.target===city)store=null;refresh()};
@@ -141,6 +159,12 @@ const root = document.getElementById('root');
 let runtime;
 const show=()=>{root.inert=false;el('boot').remove()};
 const observer=new MutationObserver(()=>{
+ if(root.querySelector('[data-testid="stException"]')){
+   observer.disconnect();
+   el('loading').textContent='The full app encountered an error. The filters, export and reports here still work. Reload to retry.';
+   document.querySelector('#boot progress')?.remove();
+   return;
+ }
  if(!root.querySelector('[data-testid="stMetric"]'))return;
  observer.disconnect();
  if(!explored){show();return}
@@ -171,19 +195,26 @@ const observer=new MutationObserver(()=>{
 observer.observe(root,{subtree:true,childList:true});
 try {
  const model = 'app/model/intent.bin';
- const [{mount},paths,texts,weights]=await Promise.all([
+ const manifest=fetch(asset('browser-files.json')).then(r=>r.json());
+ const binaries=manifest.then(paths=>Promise.all(paths.filter(path=>path.endsWith('.bin')&&path!==model).map(async path=>{
+    const response=await fetch(asset(path));
+    if(!response.ok) throw Error('Aggregate unavailable');
+    return [path,new Uint8Array(await response.arrayBuffer())];
+ })));
+ const [{mount},paths,texts,weights,packed]=await Promise.all([
    import('https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js'),
-   fetch(asset('browser-files.json')).then(r=>r.json()),
+   manifest,
    fetch(asset('browser-text.json')).then(r=>r.json()).catch(()=>({})),
-   fetch(asset(model),{signal:AbortSignal.timeout(20000)}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)
+   fetch(asset(model),{signal:AbortSignal.timeout(7000)}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null), binaries
  ]);
  // A missing classifier should leave KPI views and deterministic questions usable.
  const files=Object.fromEntries(paths.filter(path=>path!==model).map(path=>[path,texts[path]??{url:asset(path)}]));
+ Object.assign(files,Object.fromEntries(packed));
  if(weights) files[model]=new Uint8Array(weights);
  setTimeout(()=>{
    if(el('loading') && el('open').hidden) el('loading').textContent='Still loading Streamlit. Weekly comparisons, filters and both reports remain available. If loading stalls, reload the page.';
  },45000);
- runtime=mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py',files,requirements:['plotly==6.5.0']},root);
+ runtime=mount({streamlitConfig:{"theme.base":"light"},entrypoint:'app/streamlit_app.py',files,requirements:[]},root);
 } catch(error) {
  el('loading').textContent='Streamlit could not load. The filters and public reports are available above and below.';
  document.querySelector('#boot progress').remove();

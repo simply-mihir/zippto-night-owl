@@ -89,3 +89,9 @@ A week attached to a buyer cohort usually restricts the purchases. To qualify a 
 1. Open Audit. Leaving UTC unchanged misses 8,769 real night orders and introduces 3,302 false ones. The difference of 5,467 reconciles 23,876 to 29,343.
 2. Ask Q6. Reconcile the 22% goods margin after discounts plus delivery fees to rider, packaging and calendar store costs. Explain why the experiment compares margin before fixed store costs.
 3. Ask “What percentage of all fully refunded orders came from Mumbai?” The answer is 12 / 36. Then ask Q9. That rate weights refunded value by GMV. For the experiment, distinguish randomized fee assignment from self-selected night use. Explain why a waning volume lift and nearly identical final-week repeat participation weaken the habit claim.
+
+## Reconcile scopes and uncertainty
+
+- Ask “What share of night orders were late or refunded by city?” Add the four counts. The union is 6,880 across 29,343 orders. A late order with a refund counts once.
+- Ask for Mumbai night GMV and follow with “and net GMV?” Check the city and hours before comparing ₹4,243,680.65 with ₹4,124,152.04.
+- In Forecast expand validation. The three 28-night windows overlap. Use the equal blend for unchanged-fee staffing and the policy model to compare fee scenarios. The final 14,280 observations exceeded the 14,208 upper bound. Collect another four weeks before claiming reliable coverage.

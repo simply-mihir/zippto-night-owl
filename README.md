@@ -70,6 +70,12 @@ PYTHONPATH=src .venv/bin/python -m zippto.report_pdf
 
 The import step checks the dataset's SHA-256. `verify_answers.py` recomputes the 12 answers from the raw files with the standard library only, and the tests recompute them again in pandas. GitHub runs pytest on every push, including aggregate parity, chat, forecast simulation and published PDF checks. The fast job skips tests needing the archive. A separate integration job downloads the challenge ZIP, checks its digest and reruns the analysis, independent checks and entire test suite on the runner. It publishes no raw files. The full suite requires the challenge archive ([workflow](.github/workflows/tests.yml)).
 
+## Check the chat
+
+Try “What share of all late and discounted orders came from Mumbai?” The reference population is 9,603 orders across all cities. In contrast, “What share of discounted orders in Mumbai arrived late?” starts with 9,499 Mumbai orders. Both questions count the same 2,896 orders in the numerator.
+
+The chat evaluates joint conditions on counts of mutually exclusive outcomes. “Or” includes orders matching both conditions once. A waived fee means ₹0 on that order. Assignment to the free-delivery arm also includes daytime purchases with a fee. Conditional GMV and AOV use network totals across all hours and both arms, with singleton amounts withheld. Requests outside the published aggregates can require clarification.
+
 ## Run the dashboard
 
 The app reads small files in `app/data`, so it does not need the raw download.
@@ -95,7 +101,7 @@ The dashboard and the chat share one set of metric definitions, `app/metrics.py`
 
 ## Browser deployment
 
-The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. A 72 KB aggregate file powers six immediately filterable KPIs and a selectable eight-week comparison during startup. A single text bundle replaces separate downloads for the Python modules and report tables. Individual assets remain available as a fallback. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser reads compressed CSV copies of the same aggregate tables, built by the pipeline, and aggregates them in pandas. The local server uses DuckDB. The test suite checks both engines against each other.
+The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) runs the Streamlit app in the browser using [stlite](https://github.com/whitphx/stlite). GitHub Pages serves the root of main. The first load downloads the Python runtime. A 72 KB aggregate file powers six immediately filterable KPIs and a selectable eight-week comparison during startup. Both views export weekly CSVs directly in the browser. The charts use Streamlit’s built-in Vega-Lite renderer. Compressed tables download in parallel. A single text bundle replaces separate downloads for the Python modules and report tables. Individual assets remain available as a fallback. Streamlit loads one analysis view at a time in the browser. Daytime, Forecast and Ask the data have dedicated navigation. The browser reads compressed CSV copies of the same aggregate tables, built by the pipeline, and aggregates them in pandas. The local server uses DuckDB. The test suite checks both engines against each other.
 
 The current release uses aggregates only. Earlier commits in this repository contain the original order-level dashboard extract.
 

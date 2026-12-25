@@ -1,5 +1,9 @@
 [
   "app/ask.py",
+  "app/conditions.py",
+  "app/data/outcomes.csv.bin",
+  "app/data/amounts.csv.bin",
+  "app/data/audiences.csv.bin",
   "app/language.py",
   "app/model/intent.bin",
   "app/browser_db.py",

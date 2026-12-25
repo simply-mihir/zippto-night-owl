@@ -16,6 +16,7 @@ import ask
 import interpret
 import language
 import charts
+import conditions
 import metrics as m
 
 
@@ -28,7 +29,7 @@ def reload_lock() -> threading.Lock:
 def refresh_modules() -> None:
     """After an update the live server can pair a new page with old helper modules still in memory. Reload any whose file changed."""
     with reload_lock():
-        for module in (m, interpret, language, charts, ask):  # metrics first, because the other two use it
+        for module in (m, interpret, language, charts, conditions, ask):  # metrics first, because the other two use it
             stamp = Path(module.__file__).stat().st_mtime_ns
             if getattr(module, "loaded_stamp", None) != stamp:
                 importlib.reload(module)
@@ -90,7 +91,7 @@ def run(filters: m.Filters, by: str | None = None):
 
 
 def plot(figure, key: str) -> None:
-    st.plotly_chart(figure, width="stretch", theme=None, key=key, config={"displayModeBar": False})
+    st.vega_lite_chart(spec=figure, width="stretch", theme=None, key=key)
 
 
 def metric_table(data: pd.DataFrame, label: str) -> None:
@@ -205,8 +206,14 @@ def dashboard() -> None:
         export["Hour bands"] = ", ".join(filters.bands)
         export["Store"] = filters.store or "All"
         export["Arm"] = group or "Both"
-        st.download_button("Weekly CSV", export.to_csv(index=False).encode("utf-8-sig"),
-                           file_name="zippto-weekly.csv", mime="text/csv")
+        payload = export.to_csv(index=False).encode("utf-8-sig")
+        if m.BROWSER:
+            # No server download endpoint exists in a static deployment.
+            import base64
+            encoded = base64.b64encode(payload).decode("ascii")
+            st.html(f'<button type="button" data-weekly-csv="{encoded}">Download weekly CSV</button>')
+        else:
+            st.download_button("Weekly CSV",payload,file_name="zippto-weekly.csv",mime="text/csv")
     drill_down(filters)
 
 
@@ -351,13 +358,13 @@ def forecast_view():
     city = right.selectbox("City", m.CITIES, key="fc_city")
     network = saved("forecast_network").query("scenario == @scenario")
     overall = network.iloc[0]
-    st.markdown(f"**All cities · {overall.orders:,.0f} orders over 28 nights** · 80% prediction interval {overall.lo80:,.0f}–{overall.hi80:,.0f}")
+    st.markdown(f"**Fee scenario · all cities · {overall.orders:,.0f} orders over 28 nights** · 80% prediction interval {overall.lo80:,.0f}–{overall.hi80:,.0f}")
     check = scalars()["forecast_check"]
     st.caption(f"One-week 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} separate target weeks. "
                "Forecast validation uses the historical fee mix.")
     st.caption(f"Staffing benchmark at unchanged fees · {check['seasonal']:,} orders repeating the last week. "
                f"The policy interval covered {check['covered']} of {check['origins']} overlapping four-week windows. The primary holdout exceeded the model range ({check['actual']:,} vs {check['high']:,.0f} upper bound).")
-    st.caption(f"Unchanged fees · plan for {check['ensemble']:,.0f} orders using an equal blend. "
+    st.info(f"Unchanged fees · plan for {check['ensemble']:,.0f} orders using an equal blend. "
                f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
                f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
                "The stress range has no assigned probability.")
@@ -367,6 +374,10 @@ def forecast_view():
                f"The fixed blend missed by {check['weekly_mae']:.1f}. Compare future four-week totals before changing the staffing rule.")
     with st.expander("Weekly network demand and forecast validation"):
         st.dataframe(pd.DataFrame(list(check["weekly_errors"].items()), columns=["Benchmark","Weekly MAE (orders)"]).sort_values("Weekly MAE (orders)").round(1),hide_index=True)
+        windows = saved("forecast_rolling").copy()
+        st.caption("Four-week checks at unchanged fees. Training is in nights. Targets overlap, so these three tests share observations. Low and high are policy model limits.")
+        st.dataframe(windows[["training","actual","seasonal","policy","blend","blend_error","low","high"]].round(1),hide_index=True)
+        st.caption("Next four weeks under the selected fee scenario")
         st.dataframe(network.iloc[1:][["period", "orders", "lo80", "hi80"]].round(0), hide_index=True)
         st.markdown((REPORT / "bonus.md").read_text().split("### Backtest")[-1].replace("tables/forecast_validation.csv", "https://github.com/simply-mihir/zippto-night-owl/blob/main/report/tables/forecast_validation.csv"))
     st.markdown(f"**{city} · nightly demand**")
@@ -439,6 +450,8 @@ def daytime():
 
 
 def show_answer(reply: ask.Answer, key: str) -> None:
+    if reply.plan:
+        st.caption("Interpreted as " + m.METRICS[reply.plan.metric] + " · " + ask.conditions.describe(reply.plan.numerator.filters))
     st.markdown(reply.text)
     if reply.interpretations:
         st.caption("Local BERT interpretation · " + " · ".join(f"“{phrase}” → {label}" for phrase,label,_ in reply.interpretations))
@@ -494,6 +507,9 @@ def chat() -> None:
 - **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities.
 """)
     st.caption("Ask one metric at a time. Repeat buyers have 2+ orders in the selected slice. Orders by repeat buyers include their first order. Repeat orders exclude it. For a joint share, say “of all orders”. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
+    with st.expander("Compound filters and reference groups"):
+        st.write("Use AND for both outcomes, OR for either including both, and NOT to exclude. Try ‘What share of discounted night orders were late?’ or ‘How many orders in week 12 had no discount and no refund?’")
+        st.write("Conditional basket amounts cover network weeks only. Fee waived means ₹0 collected. For a new topic, start with a full question. Metric follow-ups reuse the previous simple selection.")
     history = st.session_state.setdefault("chat", [])
     picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")
     typed = st.chat_input("Which city has the lowest AOV at night?", key="question", max_chars=300)
@@ -503,7 +519,7 @@ def chat() -> None:
         picked = None
     if question := typed or picked:
         if typed and history and history[-1][1].understood:
-            question = ask.follow_up(question, history[-1][0])
+            question = ask.follow_up(question, history[-1][0], history[-1][1])
         history.append((question, ask.answer(connection(), question)))
         del history[:-10]
     for i, (question, reply) in reversed(list(enumerate(history))):

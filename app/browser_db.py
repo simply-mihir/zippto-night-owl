@@ -9,7 +9,7 @@ class Connection:
         import json
         root = Path(__file__).parent / "data"
         self.gross = json.loads((root / "settings.json").read_text())["gross"]
-        for name in ("orders", "buyers", "store_nights", "history"):
+        for name in ("orders", "buyers", "store_nights", "history", "outcomes", "amounts", "audiences"):
             frame = pd.read_csv(root / f"{name}.csv.bin", compression="gzip")
             setattr(self, name, frame)
         self.buyers = self.buyers.set_index(["first_week", "last_week", "mask"]).sort_index()

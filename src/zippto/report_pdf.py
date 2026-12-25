@@ -36,7 +36,7 @@ STYLES = {"title": ParagraphStyle("title", parent=BODY, fontName="Helvetica-Bold
           "bullet": ParagraphStyle("bullet", parent=BODY, leftIndent=11, bulletIndent=1, spaceAfter=3),
           "cell": ParagraphStyle("cell", parent=BODY, fontSize=8, leading=10.2, spaceAfter=0),
           "head": ParagraphStyle("head", parent=BODY, fontName="Helvetica-Bold", fontSize=8, leading=10.2, spaceAfter=0),
-          "code": ParagraphStyle("code", fontName="Courier", fontSize=6.6, leading=8.4, textColor=INK, spaceAfter=7)}
+          "code": ParagraphStyle("code", fontName="Courier", fontSize=10.5, leading=14, textColor=INK, spaceAfter=7)}
 for _name in ("cell", "head"):
     STYLES[_name + "_r"] = ParagraphStyle(_name + "_r", parent=STYLES[_name], alignment=TA_RIGHT)
 
@@ -380,6 +380,7 @@ def ai(d) -> list:
         p("<b>The main mistake was in reasoning, not code.</b> The AI treated 4 night stores per city as fixed. It advised pausing Hyderabad and Gurugram, a plan worth about Rs 69,000 over 8 weeks before refunds. "
           "The tests checked the calculations but missed the narrow choice of options. It came to light only when the entrant asked whether the solution could be improved. Comparing 1 to 4 stores in every city "
           f"gave the current plan, worth {rs(d.plan.value_half_kept)} to {rs(d.plan.value)} on the same basis."),
+        p("<b>Chat validation.</b> A classifier dropped ‘or’ between outcomes. Codex checked the counts against raw orders and moved compound conditions ahead of model inference. Overlapping outcomes now count once."),
         *bullets("<b>A silent forecast bug:</b> a data-selection slip gave every fee scenario the free-delivery margin, so Bengaluru showed a loss of Rs 77,000 when it should have shown a gain of Rs 33,000. It raised no error. It was caught because it contradicted the margin analysis.",
                  "<b>Chat answers:</b> of 40 new questions, at least 3 were answered wrongly. \"What percent of orders are at night?\" returned 29,343. Those questions are now tests."),
         p("<b>What remains uncertain.</b> Independent implementations can still share a mistaken interpretation. That is why section 3 states the alternative readings.", None),
@@ -404,7 +405,7 @@ def bonus(d, con) -> list:
         p(f"<b>No sign of it.</b> Night users placed {g.day_orders_after:.2f} day orders each after launch, almost the same as everyone else ({d.s['day_orders_never_night_users']['after']:.2f}). Compared with users who never ordered at night, "
           f"their day orders changed by {g.did_vs_never:+.3f} each ({g.lo:.3f} to {g.hi:.3f}). The random offer gives a second test: it changed day orders by {offer['diff']:+.3f} per user ({offer['lo']:.3f} to {offer['hi']:.3f}), which is not significant."),
         p(f"Selecting night buyers in launch weeks 1-4 and comparing day orders in launch weeks 5-8 with the last four pre-launch weeks gives a relative change of {forward['diff']:+.3f} ({forward['lo']:.3f} to {forward['hi']:.3f}). Selection remains observational."),
-        p(f"At the current fee mix, the network forecast is <b>{network.orders:,.0f} orders</b> over four weeks (80% prediction interval {network.lo80:,.0f} to {network.hi80:,.0f}). Repeating last week gives {d.s['forecast_check']['seasonal']:,} for staffing."),
+        p(f"At the current fee mix, the network forecast is <b>{network.orders:,.0f} orders</b> over four weeks (80% prediction interval {network.lo80:,.0f} to {network.hi80:,.0f}). For staffing use the equal blend of {check['ensemble']:,.0f} orders. The interval applies only to the policy model."),
         KeepTogether([p("4-week night forecast, 23 November to 20 December 2026", "h2"),
                       p("Nightly orders if everyone pays Rs 25. Grey is history, blue is the forecast with its 80% range.", "small"), chart_forecast(d, con), Spacer(1, 4),
                       *grid(["City", "Night stores", "Orders", "80% range", "Margin if all orders move", "80% range"],
@@ -412,10 +413,10 @@ def bonus(d, con) -> list:
                              for r in sorted(plan.itertuples(), key=lambda r: order[r.city])], [0.18, 0.13, 0.12, 0.19, 0.2, 0.18])]),
         p(f"In a backtest, the three best methods were off by {best.min():.1f}% to {best.max():.1f}% on city totals. The chosen one is not the most accurate, but it is the only one explicitly modelling fee decay. "
           f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The 80% range covered {check['covered']} of {check['origins']} overlapping 28-night windows. The primary holdout had {d.s['forecast_check']['actual']:,} orders, above the 80% upper bound of {d.s['forecast_check']['high']:,.0f}. Network total error was {errors['Control rate + decaying lift']:.2f}% versus {errors['Same night last week']:.2f}% repeating the last week. Margins exclude refunds."),
-        p(f"An equal seasonal and decay blend projects {d.s['forecast_check']['ensemble']:,.0f} orders. Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
+        p(f"The blend averages the policy model with a repeat of last week ({check['seasonal']:,}). Resampling network residuals in seven-night blocks gives {d.t['forecast_block'].low.iloc[-1]:,.0f} to {d.t['forecast_block'].high.iloc[-1]:,.0f} at unchanged fees. This sensitivity omits parameter uncertainty. Only eight historical blocks are available."),
         p(f"Across six disjoint weeks, mean absolute misses were {check['weekly_mae']:.0f} orders for the blend and {check['weekly_errors']['Weekday plus linear trend']:.0f} for a weekday trend. Repeating the blend’s worst miss four times gives a staffing stress range of {check['stress_low']:,.0f} to {check['stress_high']:,.0f} orders. This has no probability guarantee. The four-week interval score averaged {check['score80']:.1f} orders. Picking models using prior errors missed by {check['selection_mae']:.0f} orders per week. Weekly 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} target weeks."),
         p("Ask the data", "h2"),
-        p(f"Ask about missed delivery promises, first purchases since launch or distinct nights. BERT can misread wording. Check the displayed interpretation and denominator. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the scope and counts against the SQL or named tables."),
+        p(f"Ask about late or refunded orders, fee amounts or repeat buyers. BERT can misread wording. Check the displayed interpretation and denominator. Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the scope and counts against the SQL or named tables."),
     ]
 
 
@@ -423,8 +424,10 @@ def appendix() -> list:
     out = [PageBreak(), p("Appendix: the 12 queries", "h1"),
            p("The tables are built by sql/01_staging.sql, 02_clean.sql and 03_marts.sql. fct_orders has one row per delivered order. fct_store_nights has one row per night store and night.", "small")]
     for n in range(1, 13):
+        if n==7:
+            out += [PageBreak(), p("Appendix · queries 7 to 12", "h1")]
         title, query = (SQL / "answers" / f"q{n:02d}.sql").read_text().strip().split("\n", 1)
-        lines = [part for line in query.split("\n") for part in (textwrap.wrap(line, 118, subsequent_indent="      ", drop_whitespace=False) or [""])]
+        lines = [part for line in query.split("\n") for part in (textwrap.wrap(line, 75, subsequent_indent="      ", drop_whitespace=False) or [""])]
         out.append(KeepTogether([p(title.removeprefix("-- "), "h2"), Preformatted("\n".join(lines), STYLES["code"])]))
     return out
 

@@ -99,7 +99,7 @@ def connect() -> duckdb.DuckDBPyConnection:
     if BROWSER:
         return browser_db.Connection()
     con = duckdb.connect()
-    for name in ("orders", "store_nights", "buyers", "history"):
+    for name in ("orders", "store_nights", "buyers", "history", "outcomes", "amounts", "audiences"):
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM read_parquet('{(DATA / name).as_posix()}.parquet')")
     con.execute("SET enable_external_access = false")
     return con

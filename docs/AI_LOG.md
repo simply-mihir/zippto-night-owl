@@ -118,3 +118,11 @@ Codex checked the portal and the archive separately. Nine of the archive's 12 qu
 The new training run adds contrasts such as missing a deadline versus arriving by it. [The model card](../app/model/README.md) records the phrase comparison and limitations. The classifier abstained on four supported phrases. Counts and rates still require separate tests. For example, an early version of the new refund logic divided Mumbai's 12 fully refunded orders by every delivered order. The correct denominator for Mumbai's share of full refunds is 36. [The brief tests](../tests/test_brief.py) check both public and SQL engines against warehouse counts across cities and periods.
 
 The AI tools did not supply the answer key or the missing counterfactual for night access. The fee assignment identifies the effect of the offer. Eight launch weeks cannot validate a seasonal demand curve.
+
+## Joint outcomes and denominators
+
+Codex tested 20 new questions against a separate DuckDB reconstruction from the raw CSVs. Both the native and compressed browser tables produced 17 matching answers and three refusals on the first run. The three involved an implied conjunction, “but had no” and “people” for customers. All 20 matched after parser changes. These questions now belong to the regression suite.
+
+A previous check found that learned phrase replacement dropped “or”. The app now identifies compound outcomes before model inference. It separates reference conditions from destination filters and counts each matching cell once. A question about all late and discounted orders coming from Mumbai initially divided by every launch order. The corrected denominator is 9,603. The learned wording model is unchanged. The observed checks cannot establish accuracy on arbitrary language.
+
+A further 16 questions, checked for exact wording overlap with the tracked code and documentation, matched independent raw SQL in both engines on the first attempt. They included conditional amounts, distinct late buyers, negation, partial refunds and city shares with compound denominators. This was a small, targeted evaluation of supported operations.

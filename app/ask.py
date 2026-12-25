@@ -15,6 +15,7 @@ import pandas as pd
 import metrics as m
 import interpret as ip
 import language
+import conditions
 
 TABLES = Path(__file__).resolve().parents[1] / "report" / "tables"
 EXAMPLES = ("What share of all night orders that missed their promised time came from Mumbai?", "What was the mean basket amount for day orders in Mumbai?", "What share of all night orders were refunded in Mumbai?", "What share of night orders in Mumbai were refunded?",
@@ -226,6 +227,7 @@ class Answer:
     sql: str | None = None
     understood: bool = True
     interpretations: tuple = ()
+    plan: ip.Plan | None = None
 
 
 def _refuse(reason: str) -> Answer:
@@ -368,7 +370,9 @@ def _share(con, plan: ip.Plan) -> Answer:
     sql = f"SELECT 100.0 * coalesce(a.{metric}, 0) / nullif(b.{reference}, 0) AS share_pct FROM ({total.sql}) b LEFT JOIN ({part.sql}) a USING(dim)"
     fmt = ",.0f" if metric in COUNTS else ",.2f"
     a, b = (0 if part.data.empty else part.data[metric].iloc[0]), total.data[reference].iloc[0]
-    return Answer(f"**{100*a/b:.2f}%** ({a:{fmt}} / {b:{fmt}})", sql=sql)
+    return Answer(f"**{100*a/b:.2f}%** ({a:{fmt}} / {b:{fmt}})"
+                  f"\n\n*Numerator · {m.METRICS[metric]} · {conditions.describe(filters)}*"
+                  f"\n\n*Denominator · {m.METRICS[reference]} · {conditions.describe(whole)}*", sql=sql)
 
 
 COUNTS = {"exact_promise","early_count","partial_refunds","full_refunds","full_price","no_refund","refund_discount","over15","over10","late_refunded","exact_ten","under_ten", "late_count", "discounted_count", "strict15_count","fifteen_count", "repeat_volume", "subsequent", "orders","customers","repeat_customers","refunded_orders","on_time_count","within_ten"}
@@ -655,12 +659,149 @@ def structured_population(con, reader, intent):
     return None
 
 
-def follow_up(question: str, previous: str) -> str:
+# A metric refinement inherits an already validated plan, including exclusions,
+# group and time window. Never infer an unrestricted total after a failed edit.
+REFINE = {"gmv":"gmv","net gmv":"net_gmv","aov":"aov","average order value":"aov",
+          "margin per order":"margin_per_order","contribution margin per order":"margin_per_order",
+          "total margin":"margin_total","orders":"orders","repeat rate":"repeat_rate",
+          "on time":"on_time","on-time":"on_time","refund rate":"refund_rate",
+          "delivery fees":"fee_total","net revenue":"net_revenue","buyers":"customers",
+          "discounts":"discount_total","gmv per active buyer":"gmv_per_buyer"}
+
+
+def render_plan(plan):
+    f = plan.numerator.filters
+    if plan.base_metric or plan.numerator.hours or plan.numerator.buyers!="active" or f.store or f.before_store or plan.rank:
+        return "ambiguous followup"
+    key = next((name for name,value in REFINE.items() if value==plan.metric),None)
+    if not key:
+        return "ambiguous followup"
+    periods = {m.BANDS:"",m.BANDS[:1]:"night",m.BANDS[1:]:"day"}
+    if f.bands in periods:
+        band = periods[f.bands]
+    elif len(f.bands)==1:
+        band = f.bands[0].split(" ",1)[1].lower()
+    else:
+        return "ambiguous followup"
+    if len(f.cities)>1 and f.cities!=m.CITIES and plan.split!="city":
+        return "ambiguous followup"
+    places = "" if f.cities==m.CITIES else "in "+" and ".join(f.cities)
+    first,last = f.weeks
+    window = "since launch" if f.weeks==ip.WINDOW else f"week {first}" if first==last else f"weeks {first} to {last}"
+    split = "by "+m.DIMENSIONS[plan.split][0].lower() if plan.split else ""
+    return " ".join(filter(bool,[band,key,places,window,m.GROUPS.get(f.group,"").lower(),split]))
+
+
+def _condition_scope(residual):
+    reader = _Reader(residual)
+    cities = _cities(reader)
+    weeks = _weeks(reader)
+    group = "control" if reader.take("control") else "free_delivery" if reader.take("free delivery") else None
+    bands = m.BANDS[:1] if reader.take("night") else m.BANDS[1:] if reader.take("day") else m.BANDS
+    if reader.has("since launch") and weeks[0]<m.LAUNCH_WEEK:
+        raise ValueError("Choose either a launch period or a pre-launch period.")
+    if len(cities)>1 or not 1<=weeks[0]<=weeks[1]<=16:
+        raise ValueError("Choose one city and a valid week range from 1 through 16.")
+    reader.take_all("since launch|group|orders?|arrived|received|got|sold|applied|charged|also|both|either|number of|count of|percent|or|versus|occurred|had")
+    if reader.unknown() or reader.has("which|each|by|rank|compare|between|any"):
+        raise ValueError("Use a single city, period and group. Try ‘How many night orders in Mumbai were late or refunded?’")
+    return m.Filters(tuple(cities) or m.CITIES,bands,weeks,group)
+
+
+def _conditions(con, text):
+    """Use disjoint counts when an expression needs more than marginal KPIs."""
+    raw = conditions.normalize(text.strip(" ?."))
+    raw = re.sub(r"^(?:out of|among|of) (.+?),? what (percent(?:age)?|share|fraction|proportion) ",r"what \2 of \1 ",raw)
+    if re.search(r"\b(?:users|buyers|people|customers)\b",raw):
+        raw = re.sub(r"\blate (night|day) (orders?|delivery)\b",r"late \2 at \1",raw)
+    audience = re.search(r"\b(?:buyers|customers|users|people) (?:who |that )?(?:had |with |received )?(?:at least (?:one|1) |a |any )?late (?:delivery|order)s?\b",raw)
+    never = re.search(r"\b(?:from|by) (?:people|customers|users|buyers) who (?:never|did not) (?:bought|ordered|shopped) at night\b",raw)
+    if (audience or never) and re.search(r"\b(?:how many|number of|count of)\b",raw):
+        match = audience or never
+        f = _condition_scope(raw[:match.start()]+raw[match.end():])
+        return Answer(conditions.audience(con,f,"late_buyers" if audience else "never_night"))
+    matches = list(conditions.PRED.finditer(raw))
+    if not matches or not re.search(r"\borders?\b",raw):
+        return None
+    money = re.search(r"\b(?:total )?(net gmv|gmv|aov|average order value) (?:of|from|for|on) ",raw)
+    terms = tuple((conditions.RULES[x["term"]],bool(x["neg"])) for x in matches)
+    fee = any(c.field=="fee" for c,_ in terms)
+    if len(terms)==1 and not (money or fee):
+        return None
+    if re.search(r"\b(?:buyers|people|users|customers|assigned|rank|highest|lowest|best|worst)\b",raw):
+        return None
+    percentage = bool(re.search(r"%|\b(?:percent(?:age)?|share|fraction|proportion|portion)\b",raw))
+    count = bool(re.search(r"\b(?:how many|number of|count of)\b",raw))
+    if money and len(terms)==1 and not terms[0][1] and not percentage:
+        f = _condition_scope(conditions.PRED.sub(" ",raw.replace(money[0]," ")))
+        return Answer(conditions.amounts(con,f,terms[0][0].label,"aov" if money[1]=="average order value" else money[1]))
+    if not (percentage or count) or money:
+        return None
+    split = re.search(r"\b(?:by|for each|in each) (?:experiment )?(week|city|group)\b",raw)
+    if re.search(r"\b(?:by|each) store\b",raw):
+        return None
+    if percentage and re.search(r"\b(?:percent(?:age)?|share|fraction|proportion) of\b",raw[matches[0].end():]):
+        return None  # leading metric, e.g. on-time percentage of refunded orders
+    residual = conditions.PRED.sub(" ",raw)
+    if split:
+        residual = residual.replace(split[0]," ",1)
+    reference = 0
+    boundary = None
+    if percentage:
+        # Separate a restrictive relative clause from the destination predicate.
+        boundary = re.search(r"(?<!that )(?<!which )\b(came|come|occurred|happened|were|are|had|received|got|arrived|was|is)\b",raw[re.search(r"\borders?\b",raw).end():])
+        if boundary:
+            cut = re.search(r"\borders?\b",raw).end()+boundary.start()
+            reference = sum(x.end()<=cut for x in matches)
+        if reference==1 and len(terms)==2 and terms[0][0].field==terms[1][0].field=="refund":
+            return None
+        if 0<reference<len(terms) and re.search(r"\b(?:at|during) (?:the )?(?:night|day)\b",raw[matches[reference].end():]) and "all " not in raw:
+            raise ValueError("Specify the period in the denominator, for example ‘of refunded night orders’ or ‘of all refunded orders’.")
+    def connective(items):
+        joins = [re.findall(r"\b(and|or|versus|vs)\b",raw[a.end():b.start()]) for a,b in zip(items,items[1:])]
+        for i,(a,b) in enumerate(zip(items,items[1:])):
+            if not joins[i] and re.search(r"\b(?:orders?|were|had|with|arrived|received|are)\b",raw[a.end():b.start()]):
+                joins[i]=["and"]
+        if any(len(j)!=1 for j in joins) or len({j[0] for j in joins})>1:
+            raise ValueError("Use one operator per clause. For example ‘late or refunded’ or ‘late and refunded’.")
+        op = joins[0][0] if joins else "and"
+        return "versus" if op=="vs" else op
+    operator = connective(matches[reference:])
+    reference_op = connective(matches[:reference])
+    if reference_op=="versus":
+        raise ValueError("Choose one reference population.")
+    f = _condition_scope(residual)
+    base = f
+    if boundary:
+        parsed = _Reader(residual).text
+        clause = _Reader(conditions.PRED.sub(" ",raw[:cut])).text.partition("percent of ")[2]
+        distribution = boundary[1] in ("came","come","occurred","happened") or reference==len(terms)
+        projected,_ = ip.Scope(parsed,clause,f,None,"|".join(CITY_WORDS.values()),False).project(incidence=not distribution)
+        base = projected.filters
+    return Answer(*conditions.calculate(con,f,terms,operator,reference,reference_op,percentage,base,split[1] if split else None))
+
+
+def follow_up(question: str, previous: str, prior: Answer | None = None) -> str:
     """Only inherit an explicit, standalone refinement."""
     term = re.sub(r"^(?:and |what about |how about |same for |now |instead )", "", question.lower().strip().rstrip("?."))
     base = previous.rstrip("?. ")
     if not base:
         return question
+    term = re.sub(r"^the ","",term)
+    if term in REFINE:
+        if prior and prior.plan:
+            return render_plan(replace(prior.plan,metric=REFINE[term]))
+        # Stateless callers can recover filters only from simple unambiguous scopes.
+        clean = _business_terms(base)
+        metric = re.search(r"\b(?:total )?("+"|".join(sorted(REFINE,key=len,reverse=True))+r")\b",clean)
+        if metric:
+            try:
+                f = _condition_scope(clean[:metric.start()]+" "+clean[metric.end():])
+                return render_plan(ip.Plan(REFINE[term],ip.Population(f)))
+            except ValueError:
+                pass
+        if prior or term!=question.lower().strip().rstrip("?."):
+            return "ambiguous followup"
     for pattern in (r"by (?:week|city|store|hour band|group)", "|".join(CITY_WORDS.values()),
                     r"week \d+|weeks \d+ to \d+|last (?:week|\d+ weeks)|since launch|before launch",
                     r"(?:free delivery|control)(?: group)?", r"night|day"):
@@ -683,6 +824,13 @@ def follow_up(question: str, previous: str) -> str:
 def _business_terms(question):
     """Normalize definitions only when they restate the named metric exactly."""
     text = re.sub(r"^(?:q(?:uestion)?\s*)?\d{1,2}[.:)]\s+", "", question.replace("**","").lower())
+    # Normalize order nouns before the classifier AND the reference parser.
+    text = re.sub(r"\bdeliveries\b","orders",text)
+    text = re.sub(r"\b(?:missed|breached|overshot) (?:their |the )?(?:promised |agreed )?delivery (?:window|deadline|target)\b","were late",text)
+    text = re.sub(r"\b(?:were )?sold (?:at|with) (?:a )?discount\b","were discounted",text)
+    text = re.sub(r"\b(?:more than|over) (10|15|ten|fifteen) minutes after (?:they were |being )?placed\b",r"after \1 minutes",text)
+    text = re.sub(r"\bnet contribution per ((?:night |day )?order)\b",r"contribution margin per \1",text)
+    text = re.sub(r"\b(?:largest|highest|biggest) (?:absolute |total )?loss (?:on|from|for)\b","lowest total margin for",text)
     definitions = [
         (r"net gmv", r"gmv (?:minus|-) refunds"),
         (r"average order value", "gmv"),
@@ -716,8 +864,23 @@ def answer(con, question: str) -> Answer:
         section = table.split(f"## Q{number}. ",1)[1].split("## Q",1)[0]
         body, sql = section.split("```sql",1)
         return Answer(f"**Q{number}. {body.strip().splitlines()[0]}**\n\n"+body.split("\n",1)[1],sql=sql.split("```")[0].strip())
-    canonical, interpretations = language.interpret_phrases(_business_terms(normalized))
-    result = _answer(con,canonical)
+    prepared = _business_terms(normalized)
+    # Boolean connectives and negatives must survive learned phrase replacement.
+    try:
+        joint = _conditions(con,prepared)
+        if joint:
+            return joint
+    except ValueError as exc:
+        return _refuse(str(exc))
+    canonical, interpretations = language.interpret_phrases(prepared)
+    try:
+        if re.fullmatch(r"(?:did|does|can) (?:charging no fee|free delivery|the (?:fee )?waiver) (?:cause users to |help users )?(?:form|build|create|drive) (?:a )?(?:lasting |long.term )?habit\??",canonical):
+            habit = _scalars()["experiment_novelty"]["both_late"]
+            result = Answer(f"**No evidence of a lasting habit from the fee waiver.** In both final weeks, {habit['treatment']:.2%} of all free-delivery users and {habit['control']:.2%} of controls ordered at night. Both groups had access. Eight weeks cannot establish persistence after withdrawal. See Experiment.")
+        else:
+            result = _answer(con,canonical)
+    except ValueError as exc:
+        return _refuse(str(exc))
     return replace(result,interpretations=interpretations)
 
 
@@ -1051,7 +1214,9 @@ def _answer(con,question):
         scope.append("after store cost" if result.store_cost_included else "before store cost" if before_store else "before store cost, which cannot be split by group")
     note = f"\n\n*{name} · {' · '.join(scope)}*"
     if by is None:
-        return Answer(f"**{m.show(metric, result.data[metric].iloc[0])}**{note}", metric=metric, sql=result.sql)
+        value = result.data[metric].iloc[0]
+        precision = f" · ₹{value:,.2f}" if metric in ("net_gmv","gmv") else ""
+        return Answer(f"**{m.show(metric, value)}**{precision}{note}", metric=metric, sql=result.sql,plan=plan if not refund_adjusted else None)
 
     data = result.data[["dim", metric]].copy()
     if metric in RATIOS:
@@ -1064,4 +1229,4 @@ def _answer(con,question):
         first = data.iloc[0]
         lead = f"**{'Week ' if by == 'week' else ''}{data['dim'].iloc[0]}: {m.show(metric, first[metric])}**"
     shown = data.rename(columns={"dim": m.DIMENSIONS[by][0], metric: name}).reset_index(drop=True)
-    return Answer((lead or f"{name} by {m.DIMENSIONS[by][0].lower()}:") + note, shown, metric, by, result.sql)
+    return Answer((lead or f"{name} by {m.DIMENSIONS[by][0].lower()}:") + note, shown, metric, by, result.sql,plan=plan if not refund_adjusted else None)

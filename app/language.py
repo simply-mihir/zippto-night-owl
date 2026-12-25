@@ -108,6 +108,8 @@ def predict_slot(phrase, outcome):
         # Do not collapse conjunctions, strict inequalities or cross-family
         # qualifiers into a single inclusive service flag.
         terms = set(words)
+        if "or" in terms and "on or before" not in phrase:
+            return None
         if "before" in terms and "on or before" not in phrase:
             return None
         if "no" in terms and "no later than" not in phrase:

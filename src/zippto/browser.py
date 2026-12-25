@@ -5,7 +5,7 @@ import pandas as pd
 
 
 def pack(data):
-    for name in ("orders", "store_nights", "buyers", "history"):
+    for name in ("orders", "store_nights", "buyers", "history", "outcomes", "amounts", "audiences"):
         frame = pd.read_parquet(data / f"{name}.parquet")
         contents = frame.to_csv(index=False, date_format="%Y-%m-%d").encode()
         (data / f"{name}.csv.bin").write_bytes(gzip.compress(contents, mtime=0))

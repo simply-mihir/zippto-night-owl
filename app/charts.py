@@ -1,213 +1,143 @@
-"""Chart builders. Colours follow the entity, so filtering never repaints a series."""
+"""Vega-Lite specifications rendered by Streamlit's built-in frontend."""
 import pandas as pd
-import plotly.graph_objects as go
 
 import metrics as m
 
-INK, MUTED, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
-BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
-COLOURS = {"Bengaluru": BLUE, "Mumbai": ORANGE, "Gurugram": AQUA, "Hyderabad": YELLOW,
-           "Free delivery": BLUE, "Control": ORANGE, "Night": BLUE, "Day": ORANGE}
-MONEY = {"fee_total", "discount_per_order", "discount_total", "net_revenue", "gmv", "net_gmv", "aov", "margin_per_order", "margin_total", "refund_amount"}
-PERCENT = {"no_refund_rate","full_price_rate","refund_discount_rate","over15_rate","over10_rate","joint_rate", "exact_rate", "late_rate", "discounted_rate", "strict15_rate", "fifteen_rate", "repeat_share", "subsequent_share", "ten_rate", "under_rate", "refund_incidence", "margin_pct", "repeat_rate", "on_time", "refund_rate", "discount_rate"}
+BLUE, ORANGE = "#1268b3", "#c74b1d"
 
 
-def week_start(week: int) -> pd.Timestamp:
-    return pd.Timestamp("2026-08-03") + pd.Timedelta(weeks=int(week) - 1)
-
-
-def week_label(week: int) -> str:
-    start = week_start(week)
+def week_label(week):
+    start = pd.Timestamp("2026-08-03") + pd.Timedelta(weeks=int(week)-1)
     return f"Week {week} ({start.day} {start:%b})"
 
 
-def _style(fig: go.Figure, height: int = 320, legend: bool = False) -> go.Figure:
-    fig.update_layout(height=height, margin=dict(l=8, r=24, t=8, b=8), paper_bgcolor=SURFACE, plot_bgcolor=SURFACE,
-                      font=dict(color=INK, size=13, family="Source Sans, Source Sans Pro, sans-serif"), showlegend=legend, bargap=0.4, barcornerradius=4,
-                      legend=dict(orientation="h", y=1.12, x=0, title=None), hoverlabel=dict(bgcolor=SURFACE, font_color=INK))
-    fig.update_xaxes(gridcolor=GRID, linecolor=GRID, zeroline=False, tickfont_color=MUTED, automargin=True)
-    fig.update_yaxes(gridcolor=GRID, linecolor=GRID, zeroline=False, tickfont_color=MUTED, automargin=True)
-    return fig
+def field(name, kind="quantitative", title=None, **opts):
+    return dict(field=name, type=kind, title=title or name.replace("_"," ").capitalize(), **opts)
 
 
-def _axis(metric: str, lowest: float = 0) -> dict:
-    # Plotly would print a negative as "₹−20", so the prefix is dropped when the axis goes below zero.
-    return dict(tickprefix="₹" if metric in MONEY and lowest >= 0 else "", ticksuffix="%" if metric in PERCENT else "", separatethousands=True)
+def chart(data, layers, height=290):
+    # Inline values keep each plot self-contained, including in WebAssembly.
+    import json
+    return dict(data=dict(values=json.loads(data.to_json(orient="records",date_format="iso"))),
+                height=height, layer=layers,
+                config=dict(view=dict(stroke=None),axis=dict(gridColor="#e6edf5",labelFontSize=12),
+                            legend=dict(orient="top",labelLimit=240)))
 
 
-def trend(data: pd.DataFrame, metric: str) -> go.Figure:
-    """data: week, metric value, and optionally `series`."""
-    fig = go.Figure()
-    names = list(dict.fromkeys(data["series"])) if "series" in data else [m.METRICS[metric]]
-    for name in names:
-        part = data[data["series"].eq(name)] if "series" in data else data
-        fig.add_scatter(x=[week_start(w) for w in part["dim"]], y=part[metric], name=name, mode="lines+markers",
-                        line=dict(width=2, color=COLOURS.get(name, BLUE)), marker=dict(size=8, line=dict(width=2, color=SURFACE)),
-                        customdata=[m.show(metric, v) for v in part[metric]], hovertemplate="<b>%{customdata}</b> " + name + "<extra></extra>")
-    _style(fig, legend=len(names) > 1)
-    fig.update_layout(hovermode="x unified")
-    fig.update_xaxes(showgrid=False, tickformat="%-d %b", tickvals=[week_start(w) for w in sorted(set(data["dim"]))])
-    # Keep at least 10% of the value in view, so small noise does not look like a swing.
-    low, high = data[metric].min(), data[metric].max()
-    span = max(high - low, 0.1 * max(abs(low), abs(high)), 1e-9)
-    middle = (low + high) / 2
-    fig.update_yaxes(range=[middle - 0.62 * span, middle + 0.62 * span], **_axis(metric, low))
-    return fig
+def mark(kind, **encoding):
+    return dict(mark=kind, encoding=encoding)
 
 
-def bars(data: pd.DataFrame, metric: str) -> go.Figure:
-    ordered = data.iloc[::-1]
-    values = ordered[metric]
-    fig = go.Figure(go.Bar(x=values, y=ordered["dim"], orientation="h", width=0.5, marker_color=BLUE,
-                           text=[m.show(metric, v) for v in values], textposition="outside", cliponaxis=False, textfont_color=INK,
-                           hovertemplate="%{y}: <b>%{text}</b><extra></extra>"))
-    _style(fig, height=max(170, 48 * len(data) + 40))
-    low, high = min(0, values.min()), max(0, values.max())
-    pad = 0.22 * ((high - low) or 1)
-    fig.update_xaxes(range=[low - (pad if low < 0 else 0), high + pad], **_axis(metric, low))
-    fig.update_yaxes(showgrid=False)
-    fig.add_vline(x=0, line_width=1, line_color=MUTED)
-    return fig
+def rule(axis, value):
+    return mark(dict(type="rule",strokeDash=[5,4],color="#68778b"),**{axis:dict(datum=float(value))})
 
 
-def lift(weekly: pd.DataFrame, needed: float) -> go.Figure:
-    fig = go.Figure(go.Scatter(
-        x=weekly["week"], y=100 * weekly["lift"], mode="lines+markers", line=dict(width=2, color=BLUE), marker=dict(size=9),
-        error_y=dict(type="data", symmetric=False, array=100 * (weekly["lift_hi"] - weekly["lift"]),
-                     arrayminus=100 * (weekly["lift"] - weekly["lift_lo"]), color=BLUE, thickness=1.5, width=4),
-        customdata=100 * weekly[["lift_lo", "lift_hi"]],
-        hovertemplate="Week %{x}: <b>%{y:.1f}%</b><br>95% range %{customdata[0]:.1f}% to %{customdata[1]:.1f}%<extra></extra>"))
-    _style(fig, 360)
-    fig.add_hline(y=100 * needed, line=dict(color=MUTED, width=1.5, dash="6px,4px"),
-                  annotation_text=f"Lift needed to pay for itself: {needed:.0%}", annotation_position="top right", annotation_font_color=MUTED)
-    fig.add_hline(y=0, line=dict(color=MUTED, width=1))
-    fig.update_xaxes(title="Weeks since launch", dtick=1, showgrid=False)
-    fig.update_yaxes(ticksuffix="%", range=[-12, 100 * needed + 10])
-    return fig
+def line(data,x,y,title,group=None,interval=None,threshold=None,temporal=False):
+    horizontal=field(x,"temporal" if temporal else "ordinal",axis=dict(labelAngle=0,labelOverlap=True))
+    vertical=field(y,title=title)
+    tooltip=[field(x,horizontal["type"]),field(y,title=title)]
+    enc=dict(x=horizontal,y=vertical,tooltip=tooltip)
+    if group:
+        enc["color"]=field(group,"nominal",scale=dict(range=[BLUE,ORANGE,"#087969","#7b49a0"]))
+        tooltip.append(field(group,"nominal"))
+    layers=[]
+    if interval:
+        low,high=interval
+        tooltip.extend([field(low),field(high)])
+        layers.append(mark(dict(type="area" if temporal else "rule",opacity=.17 if temporal else .75,color=BLUE),
+                           x=horizontal,y=field(low,title=title),y2={"field":high}))
+    layers.append(mark(dict(type="line",point=not temporal,strokeWidth=2.4,color=BLUE),**enc))
+    if threshold is not None:
+        layers.extend([rule("y",threshold),rule("y",0)])
+    return chart(data,layers)
 
 
-def scenarios(table: pd.DataFrame) -> go.Figure:
-    fig = go.Figure()
-    order = ["Gurugram", "Hyderabad", "Mumbai", "Bengaluru"]
-    for name, colour, offset in (("Everyone pays Rs 25", BLUE, 0.14), ("Everyone gets free delivery", ORANGE, -0.14)):
-        part = table[table["scenario"].eq(name)].set_index("city").loc[order]
-        fig.add_scatter(x=part["margin_per_order"], y=[i + offset for i in range(4)], mode="markers", name=name.replace("Rs ", "₹"),
-                        marker=dict(size=11, color=colour),
-                        error_x=dict(type="data", symmetric=False, array=part["hi"] - part["margin_per_order"],
-                                     arrayminus=part["margin_per_order"] - part["lo"], thickness=2, width=0, color=colour),
-                        customdata=[[city, *(m.rupees(v) for v in values)] for city, *values in
-                                    part[["margin_per_order", "lo", "hi"]].itertuples()],
-                        hovertemplate="%{customdata[0]}: <b>%{customdata[1]}</b><br>95% range %{customdata[2]} to %{customdata[3]}<extra></extra>")
-    _style(fig, 330, legend=True)
-    fig.add_vline(x=0, line=dict(color=MUTED, width=1.5, dash="6px,4px"))
-    fig.add_annotation(x=0, y=3.6, text="Break-even: ₹0", showarrow=False, xanchor="right", xshift=-6, font_color=MUTED)
-    fig.update_xaxes(title="Margin per night order (₹)")
-    fig.update_yaxes(showgrid=False, tickvals=list(range(4)), ticktext=order, range=[-0.5, 3.8])
-    return fig
+def axis(metric):
+    sample=m.show(metric,1.0)
+    return m.METRICS[metric]+(" (%)" if "%" in sample else " (₹)" if "₹" in sample else "")
 
 
-def waterfall(gap: pd.DataFrame) -> go.Figure:
-    values = gap["inr_per_order"].tolist()
-    kinds = ["absolute"] + ["relative"] * (len(values) - 2) + ["total"]
-    fig = go.Figure(go.Waterfall(x=gap["step"], y=values, measure=kinds, width=0.5, text=[m.rupees(v) for v in values],
-                                 textposition="outside", cliponaxis=False, connector=dict(line=dict(color=GRID, width=1)),
-                                 increasing_marker_color=BLUE, decreasing_marker_color=ORANGE, totals_marker_color=MUTED,
-                                 hovertemplate="%{x}: <b>%{text}</b><extra></extra>"))
-    _style(fig, 340)
-    fig.update_layout(barcornerradius=0)
-    fig.add_hline(y=0, line=dict(color=MUTED, width=1))
-    fig.update_yaxes(title="₹ per order", range=[-40, 118])
-    fig.update_xaxes(showgrid=False)
-    return fig
+def trend(data,metric):
+    return line(data.rename(columns={"dim":"week"}),"week",metric,axis(metric),
+                "series" if "series" in data else None)
 
 
-def forecast(history: pd.DataFrame, future: pd.DataFrame) -> go.Figure:
-    fig = go.Figure()
-    fig.add_scatter(x=future["date"], y=future["hi80"], mode="lines", line_width=0, hoverinfo="skip", showlegend=False)
-    fig.add_scatter(x=future["date"], y=future["lo80"], mode="lines", line_width=0, fill="tonexty", fillcolor="rgba(37,125,224,0.12)",
-                    name="80% range", hovertemplate="80% low: %{y:.0f}<extra></extra>")
-    fig.add_scatter(x=history["date"], y=history["orders"], mode="lines", line=dict(width=2, color=MUTED), name="Actual",
-                    hovertemplate="<b>%{y:.0f}</b> actual<extra></extra>")
-    fig.add_scatter(x=future["date"], y=future["orders"], mode="lines", line=dict(width=2, color=BLUE), name="Forecast",
-                    hovertemplate="<b>%{y:.0f}</b> forecast<extra></extra>")
-    _style(fig, legend=True)
-    fig.update_layout(hovermode="x unified")
-    fig.update_xaxes(showgrid=False, tickformat="%-d %b")
-    fig.update_yaxes(rangemode="tozero", title="Orders per night")
-    return fig
+def bars(data,metric):
+    data=data.assign(label=[m.show(metric,v) for v in data[metric]])
+    return chart(data,[mark(dict(type="bar",color=BLUE,cornerRadiusEnd=3),
+        x=field(metric,title=axis(metric)),y=field("dim","nominal",sort=None,axis=dict(title=None)),
+        tooltip=[field("dim","nominal","Selection"),field("label","nominal",m.METRICS[metric])])],230)
 
 
-def margin_heatmap(build_up: pd.DataFrame) -> go.Figure:
-    grid = build_up.pivot(index="city", columns="hour_band", values="contribution_margin").reindex(m.CITIES[::-1])
-    limit = float(grid.abs().to_numpy().max())
-    fig = go.Figure(go.Heatmap(z=grid.values, x=list(grid.columns), y=list(grid.index), zmin=-limit, zmax=limit, xgap=2, ygap=2, showscale=False,
-                               colorscale=[[0, ORANGE], [0.5, "#f0f0f0"], [1, BLUE]],
-                               text=[[m.rupees(v) for v in row] for row in grid.values], texttemplate="%{text}", textfont=dict(color=INK, size=14),
-                               hovertemplate="<b>%{text}</b> per order<br>%{y}, %{x}<extra></extra>"))
-    _style(fig, height=260)
-    fig.update_xaxes(showgrid=False, side="top")
-    fig.update_yaxes(showgrid=False)
-    return fig
+def lift(weekly,needed):
+    table=weekly.copy()
+    table[["lift","lift_lo","lift_hi"]]*=100
+    return line(table,"week","lift","Order lift (%) · dashed line shows break-even",
+                interval=("lift_lo","lift_hi"),threshold=100*needed)
 
 
-def return_rates(table: pd.DataFrame) -> go.Figure:
-    names = {"Free": "Free delivery", "Control": "Control"}
-    fig = go.Figure()
-    for key, name in names.items():
-        part = table[table["group"].eq(key)]
-        fig.add_scatter(x=part["weeks_later"], y=100 * part["return_rate"], name=name, mode="lines+markers",
-                        line=dict(width=2, color=COLOURS[name]), marker=dict(size=8, line=dict(width=2, color=SURFACE)),
-                        hovertemplate="<b>%{y:.1f}%</b> " + name + "<extra></extra>")
-    _style(fig, height=280, legend=True)
-    fig.update_layout(hovermode="x unified")
-    fig.update_xaxes(showgrid=False, dtick=1, title="Weeks later")
-    fig.update_yaxes(range=[0, 50], ticksuffix="%")
-    return fig
+def weekly_margin(table):
+    return line(table,"week","diff","Change per user (₹)",interval=("lo","hi"))
 
 
-def options(table: pd.DataFrame) -> go.Figure:
-    """8-week margin of each option, with 95% ranges."""
-    t = table.iloc[::-1]
-    fig = go.Figure(go.Scatter(x=t["value"], y=t["option"], mode="markers+text", marker=dict(size=11, color=BLUE),
-                               error_x=dict(type="data", symmetric=False, array=t["hi"] - t["value"], arrayminus=t["value"] - t["lo"], color=BLUE, thickness=2, width=0),
-                               text=[m.rupees(v) for v in t["value"]], textposition="top center", textfont_color=INK, cliponaxis=False,
-                               customdata=[f"{m.rupees(a)} to {m.rupees(b)}" for a, b in zip(t["lo"], t["hi"])],
-                               hovertemplate="<b>%{text}</b><br>95% range %{customdata}<extra></extra>"))
-    _style(fig, height=340)
-    fig.add_vline(x=0, line=dict(color=MUTED, width=1))
-    low, high = t["lo"].min(), t["hi"].max()
-    fig.update_xaxes(range=[low - 0.1 * (high - low), high + 0.1 * (high - low)], tickformat="~s", title=None)
-    fig.update_yaxes(ticksuffix="  ")
-    return fig
+def comparison(table,dim,value,group=None):
+    enc=dict(y=field(dim,"nominal",sort=None,axis=dict(labelLimit=230)),
+             tooltip=[field(dim,"nominal"),field(value),field("lo"),field("hi")])
+    if group:
+        enc["yOffset"]=field(group,"nominal")
+        enc["color"]=field(group,"nominal",scale=dict(range=[BLUE,ORANGE]))
+        enc["tooltip"].append(field(group,"nominal"))
+    return chart(table,[rule("x",0),
+        mark("rule",x=field("lo",title="Contribution (₹)"),x2=dict(field="hi"),**enc),
+        mark(dict(type="point",filled=True,size=85),x=field(value,title="Contribution (₹)"),**enc)])
 
 
-def weekly_margin(table: pd.DataFrame) -> go.Figure:
-    fig = go.Figure(go.Scatter(x=[f"Week {w}" for w in table["week"]], y=table["diff"], mode="lines+markers", line=dict(width=2, color=BLUE),
-                               marker=dict(size=8), error_y=dict(type="data", symmetric=False, array=table["hi"] - table["diff"],
-                                                                 arrayminus=table["diff"] - table["lo"], color=BLUE, thickness=2, width=0),
-                               customdata=[m.rupees(v) for v in table["diff"]], hovertemplate="<b>%{customdata}</b> per user, %{x}<extra></extra>"))
-    _style(fig, height=280)
-    fig.add_hline(y=0, line=dict(color=MUTED, width=1))
-    fig.update_xaxes(showgrid=False)
-    return fig
+def scenarios(table):
+    return comparison(table,"city","margin_per_order","scenario")
 
 
-def transfer(curve, crossover):
-    fig = go.Figure()
-    for name, color in zip(curve, (BLUE, ORANGE)):
-        fig.add_scatter(x=curve.index, y=curve[name], name=name, line_color=color,
-                        hovertemplate="%{x}% transfer · ₹%{y:,.0f}")
-    fig.add_vline(x=100*crossover, line_dash="dot", line_color=MUTED,
-                  annotation_text=f"{crossover:.1%}", annotation_position="bottom left")
-    fig.update_xaxes(title="Displaced orders retained", ticksuffix="%")
-    fig.update_yaxes(title="Eight-week contribution (₹)", separatethousands=True)
-    return _style(fig, 290, True)
+def options(table):
+    return comparison(table,"option","value")
+
+
+def waterfall(gap):
+    frame=gap.copy()
+    frame["end"]=frame.inr_per_order.cumsum()
+    frame["start"]=frame.end-frame.inr_per_order
+    frame.loc[frame.index[-1],["start","end"]]=[0,frame.inr_per_order.iloc[-1]]
+    return chart(frame,[rule("x",0),mark("bar",y=field("step","nominal",sort=None),
+        x=field("start",title="Contribution per order (₹)"),x2=dict(field="end"),
+        color=dict(condition=dict(test="datum.inr_per_order < 0",value=ORANGE),value=BLUE),
+        tooltip=[field("step","nominal"),field("inr_per_order")])])
+
+
+def forecast(history,future):
+    data=pd.concat([history.assign(series="Actual"),future.assign(series="Forecast")],ignore_index=True)
+    data["date"]=pd.to_datetime(data.date)
+    return line(data,"date","orders","Orders per night","series",("lo80","hi80"),temporal=True)
+
+
+def margin_heatmap(table):
+    enc=dict(x=field("hour_band","ordinal",axis=dict(labelAngle=-25)),y=field("city","nominal"),
+             tooltip=[field("city","nominal"),field("hour_band","nominal"),field("contribution_margin")])
+    return chart(table,[mark("rect",color=field("contribution_margin",legend=None,
+            scale=dict(domainMid=0,range=["#f3ac89","#f8fafc","#8ac5eb"])),**enc),
+            mark(dict(type="text",color="#132749"),text=field("contribution_margin",format=".2f"),**enc)],220)
+
+
+def return_rates(table):
+    return line(table.assign(percent=table.return_rate*100),"weeks_later","percent","Return rate (%)","group")
+
+
+def transfer(curve,crossover):
+    data=curve.rename_axis("transfer_pct").reset_index().melt("transfer_pct",var_name="plan",value_name="margin")
+    spec=line(data,"transfer_pct","margin","Eight-week contribution (₹)","plan")
+    for layer in spec["layer"]:
+        layer["encoding"]["x"]=field("transfer_pct",title="Displaced orders retained (%)")
+    spec["layer"].append(rule("x",100*crossover))
+    return spec
 
 
 def balance(frame):
-    ordered = frame.sort_values("smd")
-    fig = go.Figure(go.Bar(x=ordered.smd, y=ordered.feature, orientation="h",
-                           marker_color=BLUE, hovertemplate="%{x:.4f} SD<extra></extra>"))
-    fig.update_xaxes(title="Standardized difference", range=[-.03,.03])
-    fig.add_vline(x=0, line_color=MUTED, line_width=1)
-    return _style(fig, 250)
+    return chart(frame,[rule("x",0),mark("bar",x=field("smd",title="Standardized difference"),
+        y=field("feature","nominal"),tooltip=[field("feature","nominal"),field("smd")])],240)
