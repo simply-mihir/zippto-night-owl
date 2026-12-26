@@ -217,7 +217,46 @@ def publish(con, folder):
         FROM fct_orders GROUP BY city,week_no,is_night,is_on_time,floor(least(gmv,750)/250)
         HAVING count(*)>=5 ORDER BY ALL
     """).fetchall()
-    data = dict(windows=windows,bands=[[CITIES.index(c),w,int(n),int(l),*r] for c,w,n,l,*r in bands],armMargin=[float(control[3]),float(free[3])],effects=effects,medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
+    # Pooled minute-of-day counts. No date, customer or price is included.
+    # Delta-code the occupied minute/outcome cells, using bit 0 for late and
+    # bit 1 for refunded. Repeated zero deltas encode multiplicity.
+    minutes = {}
+    totals = {}
+    previous = {}
+    for city,week,arm,code,count in con.execute("""
+        SELECT city,week_no,experiment_group,
+               4*(hour(created_ist)*60+minute(created_ist))+
+               (NOT is_on_time)::int+2*(refund_amount>0)::int AS code,count(*)
+        FROM fct_orders GROUP BY ALL ORDER BY ALL
+    """).fetchall():
+        c,w,n,a = key(city,week,code<960,arm)
+        slot = f"{c}/{w}/{a}"
+        buffer = minutes.setdefault(slot,bytearray())
+        delta = code-previous.get(slot,0)
+        previous[slot] = code
+        while delta>=128:
+            buffer.append(128+delta%128)
+            delta //= 128
+        buffer.append(delta)
+        buffer.extend(bytes(count-1))
+        totals[c,w,n,a] = totals.get((c,w,n,a),0)+count
+    assert totals == {(c,w,n,a):k for c,w,n,a,k,*_ in facts}
+    # Daily hour totals are separate from the minute and outcome histograms.
+    week_hours = [bytearray(168) for _ in facts]
+    index = {tuple(row[:4]): i for i,row in enumerate(facts)}
+    for c,w,n,a,d,h,k in con.execute("""
+        SELECT city,week_no,is_night,experiment_group,isodow(order_date),order_hour,count(*)
+        FROM fct_orders GROUP BY ALL ORDER BY ALL
+    """).fetchall():
+        week_hours[index[tuple(key(c,w,n,a))]][(d-1)*24+h] = k
+    assert all(sum(buf)==row[4] for buf,row in zip(week_hours,facts,strict=True))
+    assert not con.execute("""
+        SELECT count(*) FROM fct_orders WHERE is_night
+        AND (delivery_fee=0) != (experiment_group='free_delivery')
+    """).fetchone()[0]
+    data = dict(weekHours=[base64.b64encode(buf).decode("ascii") for buf in week_hours],
+                minutes={k:base64.b64encode(v).decode("ascii") for k,v in minutes.items()},
+                windows=windows,bands=[[CITIES.index(c),w,int(n),int(l),*r] for c,w,n,l,*r in bands],armMargin=[float(control[3]),float(free[3])],effects=effects,medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
                 assigned=[[CITIES.index(c),int(g=="free_delivery"),n] for c,g,n in assigned],amounts=amounts, late=[[CITIES.index(c),int(a=="free_delivery"),int(n),w,v] for c,a,n,w,v in audiences],
                 hours=[[CITIES.index(c),int(a=="free_delivery"),w,h,v,*flags]
                        for (c,a,w,h,v),flags in zip(service["hours"],service["outcomes"],strict=True)],

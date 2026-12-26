@@ -172,6 +172,15 @@ For order counts, combine **one** whole-rupee basket cutoff with delivery or ref
 
 The planner binds requested filters to available aggregate tables. Late and refunded orders may overlap. Joint histograms preserve that overlap and exact whole-rupee boundaries. No individual customer keys or full transaction timestamps are needed. Unsupported questions can still require clarification.
 
+### Business questions and follow-ups
+
+- “Rank cities by night refund rate in week 13” sorts by value, highest first.
+- “Count late orders in Mumbai from 03:30 to 04:30 in week 13” includes 03:30 and excludes 04:30 IST.
+- After “Show the day GMV in Mumbai in week 12”, try “Do that for the next week in Bengaluru”.
+- “Forecast overnight orders if everyone pays” returns the published 28-night network scenario with its model interval.
+
+See [runtime details](docs/runtime.md) for supported combinations and [independent SQL checks](tests/test_business_language.py) for regression examples.
+
 ### Weekly staffing
 
 [City staffing CSV](report/tables/forecast_staffing.csv) gives four Monday-start weeks under the original fee and store policy. It uses a fixed equal blend of repeated weekday demand and fitted decay. Largest-remainder rounding preserves the network total. Use the separate fee scenarios for pricing decisions. The fee-model intervals do not measure uncertainty in the staffing blend.

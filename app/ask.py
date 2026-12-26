@@ -923,7 +923,7 @@ def dashboard_answer(con, question: str) -> Answer:
         return replace(fallback, text='Shared calculator unavailable ('+result['unavailable']+'). Using Python only.\n\n'+fallback.text)
     # A failed price or quantile binding must not turn into an ordinary count
     # or an average. Python handles additional cohort, store and report queries.
-    if result and _distribution(question):
+    if result and (_distribution(question) or re.search(r'\d:\d', question)):
         return Answer(result['text'],understood=False)
     extended=answer(con, question, shared=False)
     if result and not extended.understood:

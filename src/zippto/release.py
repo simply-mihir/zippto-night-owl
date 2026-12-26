@@ -116,6 +116,7 @@ def instant_bundle():
     lift = float(primary["Night orders per user"]["lift"])
     impact = float(primary["Night margin per user, before store cost (Rs)"]["diff"])
     data["experiment"] = f"Night orders per assigned user {lift:+.2%}. Night margin per assigned user ₹{impact:+.2f}. Restore the ₹25 fee."
+    data["scenarios"] = [r for r in rows("forecast_network") if r["period"]=="All 28 nights"]
     data["forecast"] = "\n".join(f"{r['scenario']} · {float(r['orders']):,.0f} ({float(r['lo80']):,.0f}–{float(r['hi80']):,.0f})"
                                    for r in rows("forecast_network") if r["period"]=="All 28 nights")
     day = float(rows("day_orders_groups")[0]["day_orders_after"])

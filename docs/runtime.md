@@ -6,13 +6,21 @@ GitHub Pages serves the dashboard and calculator in one versioned release. Essen
 
 ## Local intent classification
 
-Explicit measures use the calculator directly. The optional drafting worker uses the same [fine-tuned BERT checkpoint](../app/model/README.md) as Streamlit. It downloads about 781 KiB from this site on the first eligible request and verifies the SHA-256 digest before decoding the pinned NumPy archive. Browser inference uses typed arrays and native decompression. No external model service, CDN runtime or API key is needed for drafting.
+Explicit measures use the calculator directly. When Ask cannot resolve a measure, it can offer a draft for review. Both Ask and the separate Draft control use the same [fine-tuned BERT checkpoint](../app/model/README.md) as Streamlit. It downloads about 781 KiB from this site on the first eligible request and verifies the SHA-256 digest before decoding the pinned NumPy archive. Browser inference uses typed arrays and native decompression. No external model service, CDN runtime or API key is needed for drafting.
 
-The worker sees only a metric phrase. The parser handles the scope and rejects unsupported words, conflicting fields and missing business evidence. The score threshold is 0.90, an uncalibrated classifier score. Low-confidence or unsupported phrases receive no draft. Ambiguous sales requests require a choice between gross and net GMV. The model is a classifier, not a general conversational generator.
+The worker sees only a metric phrase. The parser handles the scope and rejects unsupported words, conflicting fields and missing business evidence. The score threshold is 0.90, an uncalibrated classifier score. Low-confidence or unsupported phrases receive no draft. Ambiguous sales requests require a choice between gross and net GMV. The model classifies metric phrases. It does not generate SQL or numbers.
 
 The calculator accepts a closed set of metric, city, period, week, arm, outcome and grouping values. It rejects unsupported combinations. A valid plan can still miss a condition. The user sees the original and proposed scope, edits the draft and submits it separately. The model cannot submit SQL or supply numeric answers. Drafts start a new conversation. The ordinary Ask button remains available even if inference times out.
 
 Calendar unions count overlapping orders once. Late-order GMV uses pooled city, week, period and lateness bands with at least five orders. A sum is returned only if entire eligible bands account for every matching order. No proportional allocation is used.
+
+## Time, ranking and policy questions
+
+Clock ranges use IST and exclude the ending minute. A range spanning midnight selects minutes on either side of midnight on the specified order dates. Separate weekly histograms support minute windows with lateness and refund flags, or calendar days with whole-hour counts. Combining weekdays with minutes would require a finer data release. No inference fills missing cells.
+
+Rankings default to descending numeric order. Ask for ascending order to reverse the list. “Best” and “worst” use the direction of the selected measure. A loss per order is displayed as signed contribution.
+
+Experiment windows use all randomized users. A forecast under a specified fee uses the published network scenario, reports the model interval and states the exact 28-night horizon. A calendar month and a four-week forecast can differ.
 
 ## Server-hosted Streamlit
 

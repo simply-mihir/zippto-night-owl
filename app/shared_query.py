@@ -3,6 +3,7 @@
 Only the bundled module is executable. Data and questions are arguments, never
 interpolated into JavaScript source or shell commands.
 """
+import csv
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -22,6 +23,11 @@ def worker():
     return create((HERE / "data/instant.json").read_text())
 
 
+def scenarios():
+    with (HERE.parent / "report/tables/forecast_network.csv").open() as source:
+        return [r for r in csv.DictReader(source) if r["period"] == "All 28 nights"]
+
+
 def batch(questions):
     if sys.platform == "emscripten":
         evaluate = worker()
@@ -29,10 +35,11 @@ def batch(questions):
     import subprocess
     script = """
       const api=require('./semantic.js'),data=require('./data/instant.json');
-      const prompts=JSON.parse(require('fs').readFileSync(0,'utf8'));
+      const [prompts,scenarios]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+      data.scenarios=scenarios;
       process.stdout.write(JSON.stringify(prompts.map(q=>api.run(data,q))));
     """
-    output = subprocess.check_output(["node", "-e", script], input=json.dumps(questions),
+    output = subprocess.check_output(["node", "-e", script], input=json.dumps([questions,scenarios()]),
                                      text=True, cwd=HERE, timeout=12)
     return json.loads(output)
 
@@ -55,9 +62,10 @@ def follow_up(previous, question):
     import subprocess
     script = """
       const api=require('./semantic.js'),data=require('./data/instant.json');
-      const [q,p]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+      const [q,p,scenarios]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+      data.scenarios=scenarios;
       process.stdout.write(JSON.stringify(api.turn(data,q,p)));
     """
     return json.loads(subprocess.check_output(
-        ["node","-e",script], cwd=HERE, input=json.dumps([question,previous]),
+        ["node","-e",script], cwd=HERE, input=json.dumps([question,previous,scenarios()]),
         text=True, timeout=10))

@@ -423,7 +423,8 @@ const NightOwl = (() => {
        .replace(/\bby how many\b/g,'by count');
     const difference=/\b(?:difference|gap|outnumber|outnumbered|exceed|exceeded|how many (?:more|fewer)|count (?:more|fewer)|by how much|how much (?:higher|lower|more|less))\b/.test(s);
     const versus=difference||/\b(?:vs|versus|compare|compared|than)\b/.test(s);
-    const ranking=/\b(lowest|highest|best|worst)\b/.exec(s)?.[1];
+    const ranking=/\b(lowest|highest|best|worst)\b/.exec(s)?.[1]||
+      (/\brank(?:ed)?\b/.test(s)?'highest':null);
     const distribution=/\bpercent\b.*\b(?:came|come|originated) from (?:each|which) (?:city|group|week)\b/.test(s);
     const dimension=/\b(?:which|each|per|by|rank|across) (?:the )?(city|cities|week|weeks|group|period)\b(?! \d)/.exec(s)?.[1];
     if((s.match(/\b(?:by|each|which) (?:city|week|group|period)\b(?! \d)/g)||[]).length>1)reject('Select one breakdown per question.');
@@ -664,6 +665,27 @@ const NightOwl = (() => {
     const {metric,part}=plan;
     const rows=db.facts.filter(inside),n=sum(rows,4);
     if(!n)reject('There were no deliveries for this selection. Check the week and period.');
+    if(plan.clock){
+      const {start,end,label}=plan.clock;
+      let value=0;
+      const accepts=[0,1,2,3].map(k=>f.predicate([0,0,0,0,0,k&1,0,k>>1]));
+      for(const [city,week,night,arm] of rows){
+        const counts=atob(db.minutes[city+'/'+week+'/'+arm]);
+        let code=0;
+        for(let j=0;j<counts.length;){
+          let byte,scale=1;
+          do{
+            byte=counts.charCodeAt(j++);
+            code+=(byte&127)*scale;
+            scale*=128;
+          }while(byte&128);
+          const i=code>>2;
+          if(Number(i<240)!==night||!accepts[code&3])continue;
+          if(start<end?i>=start&&i<end:i>=start||i<end)value++;
+        }
+      }
+      return {value,scope:describe(db,f)+' · '+label+' IST · end excluded · order date'};
+    }
     if(plan.joint)return jointCount(db,rows,plan,f);
     const gmv=sum(rows,5),refund=sum(rows,6);
     const fixed=b===0||a!==2?0:db.costs.reduce((t,[c,w,v])=>t+(sites.includes(c)&&w>=lo&&w<=hi?v:0),0);
@@ -768,9 +790,36 @@ const NightOwl = (() => {
       return display('56 nights','Eight complete weeks · 28 September through 22 November 2026.');
     // A change to the fee is an intention-to-treat contrast. Accept only
     // network-level phrasing and keep any unknown subgroup out of the result.
-    const window=/\b(first|opening|last|final) (?:fortnight|two weeks|2 weeks)\b/.exec(t);
-    if(window&&/\b(?:waiver|free delivery)\b/.test(t)&&/\b(?:volume|orders)\b/.test(t)&&
-       !t.replace(window[0],'').replace(/\b(?:did|the|waiver|fee|still|boost|lift|increase|night|volume|in|orders|during|free|delivery|by|how|much|change|affect|per|assigned|user)\b|\s/g,'')){
+    const prediction=t.replace(/\b(?:stop|stopped|quit|discontinue|discontinued) waiving (?:the )?(?:delivery )?fees?\b/g,'restore the fee')
+      .replace(/\b(?:all (?:customers|users|buyers)|everyone|everybody) (?:has to |had to |would )?pay(?:s)? (?:the )?delivery fee\b/g,'everyone pays')
+      .replace(/\b(?:earn|bring in|see|receive|get|handle) (?:in )?the next\b/g,'next');
+    if(/\b(?:forecast|estimate|expected|expect|predict|projection|projected|anticipate|would we see|would we get)\b/.test(prediction)&&
+       /\b(?:orders|deliveries|demand|volume)\b/.test(prediction)&&db.scenarios){
+      const options=[
+        /\b(?:everyone|everybody|all (?:users|buyers|customers)) (?:pays?|is charged|are charged)(?: (?:the )?(?:₹?25|fee|delivery fee))?\b|\b(?:restore|reinstate|bring back) (?:the )?(?:delivery )?fee\b|\b(?:end|stop|remove) (?:the )?(?:waiver|free delivery)\b/,
+        /\b(?:everyone|everybody|all (?:users|buyers|customers)) (?:gets?|receives?) free delivery\b|\bfree delivery for (?:everyone|all)\b/,
+        /\b(?:unchanged fees|current fees|status quo|no change|current offer)\b/
+      ];
+      const ids=options.map((re,i)=>re.test(prediction)?i:-1).filter(i=>i>=0);
+      if(ids.length===1){
+        const residual=prediction.replace(options[ids[0]],'').replace(/\b(?:next month|(?:4|four)[ -]weeks?|28 (?:days|nights))\b/g,'')
+          .replace(/\b(?:how|many|forecast|estimate|see|get|what|is|the|total|our|we|should|would|can|if|assuming|expected|expect|predict|projection|projected|anticipate|number|of|night|overnight|orders|deliveries|demand|volume|in|for|at|over|next|with|under|are|when|do|please)\b|[\s,]/g,'');
+        if(!residual&&!/\b(?:daytime|day orders|day deliveries)\b/.test(prediction)){
+          const r=db.scenarios.find(x=>x.scenario.startsWith(['Everyone pays','Everyone gets','Offer stays'][ids[0]]));
+          if(r)return {...display(r.scenario+' · '+num(+r.orders)+' night orders (80% model interval '+num(+r.lo80)+'–'+num(+r.hi80)+').',
+            'Network · all stores open · 23 Nov–20 Dec 2026 · 28 nights, not a calendar month. Limited backtest coverage.'),
+            metric:'policyForecast',value:+r.orders};
+        }
+      }
+    }
+    const comparison=t.replace(/[’']/g,'').replace(/\bwhats\b/,'what is')
+      .replace(/\b(?:night|overnight) (?:demand|order volume|order|deliveries)\b/g,'night orders')
+      .replace(/\b(?:the offer|the promotion|the incentive|the free delivery offer|the fee holiday)\b/g,'waiver')
+      .replace(/\b(?:initial|earliest)\b/g,'first').replace(/\b(?:closing|latest)\b/g,'last')
+      .replace(/\b(?:fortnight|14 days)\b/g,'two weeks').replace(/\b(?:go up|rise|grow|jump|surge|increase)\b/g,'boost');
+    const window=/\b(first|opening|last|final) (?:two|2) weeks\b/.exec(comparison);
+    if(window&&/\b(?:waiver|free delivery)\b/.test(comparison)&&/\b(?:volume|orders)\b/.test(comparison)&&
+       !comparison.replace(window[0],'').replace(/\b(?:what|is|were|did|happened|to|under|with|was|how|does|compare|versus|control|impact|effect|on|the|waiver|fee|still|boost|lift|night|volume|in|orders|during|free|delivery|by|how|much|change|affect|per|assigned|user|from|over|launch|of|at)\b|[\s,]/g,'')){
       const first=/first|opening/.test(window[1]);
       const [v,l,h]=db.windows[first?'first':'last'];
       return {...display('Night orders per assigned user rose '+num(v,1)+'% (95% CI '+num(l,1)+'% to '+num(h,1)+'%). '+(l<=0?'Inconclusive.':''),
@@ -940,8 +989,41 @@ const NightOwl = (() => {
   }
   // Normalize semantic roles before binding dimensions. Keep unrecognized
   // qualifiers for the compiler to reject, rather than silently losing scope.
+  function businessLanguage(s){
+    if(/\b(?:night|overnight|nighttime)\b/.test(s)&&!/\b(?:day|daytime|days)\b/.test(s)&&
+       /\b(?:aov|gmv|average|mean|ticket size|margin per order)\b/.test(s)&&!/\b(?:how many|count|percent|share|number|distinct|unique|repeat)\b/.test(s)){
+      s=s.replace(/\b(?:users|customers|buyers) who (?:got|received|had) free delivery\b/g,'treatment');
+    }
+    // Interpret business units and reporting dimensions before generic tokens
+    // such as "over", "order" or "return" acquire comparison meanings.
+    return s
+      .replace(/\bover (?:the )?(?:full |entire )?(?:post[- ]launch|launch) period\b/g,'since launch')
+      .replace(/\b(?:rank|sort|order|list|show) (?:all |the )?(?:(?:four|4) )?(cities|markets|weeks|groups) (?:in |by )?(ascending|descending) order (?:of|by) /g,'rank $1 by $2 ')
+      .replace(/\b(?:rank|sort|order) (?:the |all )?(?:four|4) (?:cities|markets)\b/g,'rank cities')
+      .replace(/\b(?:from )?(best|worst) to (?:worst|best)\b/g,'$1')
+      .replace(/\b(?:per|for each|on each) (night |overnight |daytime |day )?(?:drop|shipment|dispatch)\b/g,'per $1delivery')
+      .replace(/\b(?:typical|average|mean) (?:spend|bill|outlay) (?:on|for|per) (?:a |an |each )?(?:late[- ])?(night |overnight |daytime |day )?(?:basket|order|delivery|cart)\b/g,'$1aov')
+      .replace(/\btypical (?:shopping )?(?:basket|ticket|cart) (?:size|spend|worth|value)\b/g,'aov')
+      .replace(/\b(?:what|which) (?:portion|percentage|fraction|share|percent) of (?:gross sales|gmv|gross merchandise value) (.+?) (?:was refunded|was returned|came back as refunds|went to refunds)\b/g,'refund rate $1')
+      .replace(/\b(mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?),\s*(?:and |or )?(?=(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))/g,'$1 or ');
+  }
   function paraphrase(input){
-    return input.toLowerCase().replace(/\s+/g,' ').trim()
+    return businessLanguage(input.toLowerCase().replace(/\s+/g,' ').trim())
+      .replace(/\b(?:now |please )?(?:can you |could you )?(?:tell me |show me )?(?:how much )?(?:money |cash )?(?:did|do) we (pocket|clear|retain|lose|earn|make) (?=(?:on each|per|for each) )/g,'how much did we $1 ')
+      .replace(/\b(?:posted|saw|recorded|had|reported|generated|made|incurred)?\s*(?:the )?(largest|greatest|biggest|smallest|least|highest|lowest) (loss|profit|gain|shortfall) (?:on every|on each|for each|per) (night |overnight |day |daytime )?(?:basket|order|delivery)\b/g,
+        (_,size,type,period)=>(/loss|shortfall/.test(type)!==/smallest|least|lowest/.test(size)?' lowest ':' highest ')+(period||'')+'margin per order')
+      .replace(/\bunit (?:contribution(?: margin)?|profit|margin) (?:on|for) (night|overnight|daytime|day) (?:deliveries|orders|baskets)\b/g,'$1 margin per order')
+      .replace(/\b(?:after (?:paying|covering|deducting)|including|inclusive of) (?:the )?(?:fixed )?store (?:costs?|expenses|overheads?)\b/g,match=>/\b(?:margin|contribution|profit|loss)\b/i.test(input)&&!/\b(?:arm|treatment|control|treated|waiver|free|group)\b/i.test(input)?'':match)
+      .replace(/\b(?:what|which) (?:share|percentage|fraction|portion|percent) of (.*?)\b(?:gross sales|sales|gmv|basket value) (?:was|were|went|came) (?:returned as refunds|refunded|back as refunds|to refunds)\b/g,'refund rate for $1')
+      .replace(/\b(?:in )?(?:ascending(?: order)?|lowest to highest|low to high|smallest first)\b/g,'lowest')
+      .replace(/\b(?:in )?(?:descending(?: order)?|highest to lowest|high to low|largest first)\b/g,'highest')
+      .replace(/\b(?:sort|order) (?:the )?(?=(?:cities|weeks|groups) by\b)/g,'rank ')
+      .replace(/\b(?:treated|experimental|intervention) (users|customers|buyers)\b/g,'treatment $1')
+      .replace(/\b(?:treated|test|experimental|intervention) (?:cohort|group|arm)\b|\btreated\b/g,'treatment')
+      .replace(/\b(?:untreated|holdout|comparison) (users|customers|buyers)\b/g,'control $1')
+      .replace(/\b(?:untreated|holdout|comparison) (?:cohort|group|arm)\b|\buntreated\b/g,'control')
+      .replace(/\b(?:excluding|except|without|excluding all|leaving out) (?:the )?(?:refunds?|refunded orders|orders with refunds?|reimbursements?)\b/g,'not refunded')
+      .replace(/\b(?:how much (?:did|do|are|were) we (?:lose|make|earn|bleed|burn|pocket|clear|net|retain|losing|making|earning|pocketing) (?:on each|for each|per)|(?:our )?(?:loss|profit|earnings|cash burn) per) (night |overnight |day |daytime )?(?:order|delivery|basket)\b/g,'$1margin per order')
       .replace(/\b(?:across|on) all (?:seven )?days of the week\b/g,'')
       .replace(/\bafter (\d+ *am) (?:but |and )?before (\d+ *am)\b/g,'from $1 to $2')
       .replace(/\b(?:what|which) (?:portion|share|percentage|fraction) of (?:the )?(?:money spent on|gmv of|value of) (.+?) (?:came back as refunds|was refunded)\b/g,'refund rate for $1')
@@ -963,15 +1045,18 @@ const NightOwl = (() => {
   }
   const weekdays=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
   function jointPlan(s){
-    const day=/\b(?:(not|except|excluding|outside) )?(?:on |during )?(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekday|weekend)s?\b/.exec(s);
+    const calendar='(?:(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekday|weekend)s?)';
+    const day=new RegExp('\\b(?:(not|except|excluding|outside) )?(?:on |during )?('+calendar+'(?: (?:or|and) (?:on )?'+calendar+')*)\\b').exec(s);
+    const days=day?.[2].split(/ (?:or|and) (?:on )?/).map(d=>d.replace(/s$/,''));
     const union=day&&!day[1]&&/^ or (?:late|ontime|refunded)\b/.test(s.slice(day.index+day[0].length));
     if(union){
       if((s.match(/\b(?:or|late|ontime|refunded|and|not|rs)\b/g)||[]).length!==2)reject('Use one weekday and one outcome for this union.');
       s=s.replace(day[0]+' or ',day[0]+' ');
     }
+    if(day)s=s.replace(/\bbefore ([1-9]|1[01]) (am|pm)\b/g,'from 12 am to $1 $2');
+    if(day)s=s.replace(day[0],' ').replace(/\s+/g,' ').trim();
     if(day&&/\bor\b/.test(s)&&!/\b(?:late|ontime|refunded) or (?:late|ontime|refunded)\b/.test(s))
       reject('Use one calendar filter. OR can join delivery outcomes only.');
-    if(day)s=s.replace(day[0],' ').replace(/\s+/g,' ').trim();
     const first=/\b(?:came )?from first time buyers\b/.exec(s);
     const price=/\b(lt|le|ge|gt|eq) rs (\d+)\b/.exec(s);
     if(!day&&!first&&!(price&&/\b(?:late|ontime|refunded)\b/.test(s)))return null;
@@ -989,22 +1074,31 @@ const NightOwl = (() => {
     const plan=compile(amount?s.replace(/\b(?:total )?gmv (?:of|for)\b/,'count'):s);
     if(amount&&(day||plan.root.arms.length||plan.split==='arms'||plan.root.tokens.join(' ')!=='late'))
       reject('Filtered GMV needs late orders across both groups and all weekdays.');
-    if(plan.metric!=='orders'||plan.part||plan.root.hours||plan.root.targets.length||
+    if(plan.root.hours&&(!day||price||first||plan.root.tokens.length))
+      reject('Calendar and hour windows support order counts without additional outcome filters.');
+    if(plan.metric!=='orders'||plan.part||plan.root.targets.length||
        plan.root.tokens.some(t=>!['late','ontime','refunded','and','or','not'].includes(t))||
        (first&&plan.root.tokens.length))reject('Use delivered order counts with compatible outcomes.');
     if(amount)plan.metric='gmv';
-    plan.joint={union,weekday:day?.[2],negative:!!day?.[1],first:!!first,price:price&&[price[1],Number(price[2])]};
+    plan.joint={union,days,weekday:days?.join(' or '),negative:!!day?.[1],first:!!first,price:price&&[price[1],Number(price[2])]};
     return plan;
   }
   function jointCount(db,rows,plan,f){
     const {weekday,negative,first,price}=plan.joint;
-    const matches=d=>!weekday||((weekday==='weekend'?d>=6:weekday==='weekday'?d<=5:d===weekdays.indexOf(weekday)+1)!==negative);
+    const matches=d=>!weekday||(plan.joint.days.some(weekday=>weekday==='weekend'?d>=6:weekday==='weekday'?d<=5:d===weekdays.indexOf(weekday)+1)!==negative);
     const accept=[0,1,2,3].map(k=>f.predicate([0,0,0,0,0,k&1,0,k>>1]));
     const total=counts=>counts.reduce((v,n,i)=>v+(accept[i]?n:0),0);
     let v=0;
     for(const row of rows){
       const i=db.facts.indexOf(row);
-      if(price){
+      if(f.hours){
+        const cells=atob(db.weekHours[i]),[start,end]=f.hours;
+        for(let h=0;h<cells.length;h++){
+          const hour=h%24;
+          if(matches(1+Math.floor(h/24))&&(start<end?hour>=start&&hour<end:hour>=start||hour<end))
+            v+=cells.charCodeAt(h);
+        }
+      }else if(price){
         const [op,k]=price;
         if(!Number.isSafeInteger(k))reject('Use a whole-rupee cutoff.');
         const hist=atob(db.joint[i]);
@@ -1033,9 +1127,29 @@ const NightOwl = (() => {
       if(sum(subset,6)!==v)reject('This cutoff splits a protected price band. Ask for an order count instead.');
       v=sum(subset,7);
     }
-    const label=[plan.joint.union&&'Calendar OR outcome',first&&'First observed delivery per customer across all 16 weeks (not lifetime)',
+    const label=[f.hours&&f.hours.join('–')+' h IST',plan.joint.union&&'Calendar OR outcome',first&&'First observed delivery per customer across all 16 weeks (not lifetime)',
       price&&'GMV '+symbol(price[0])+'₹'+price[1],weekday&&((negative?'excluding ':'')+weekday+' · IST')].filter(Boolean).join(' · ');
     return {value:v,scope:[describe(db,f),label].filter(Boolean).join(' · ')};
+  }
+  function clockPlan(input){
+    if(!/\d:\d/.test(input))return null;
+    const span=/\b(?:(?:from|between) )?(\d{1,2}):(\d{2})\s*(am|pm)?\s*(?:to|until|and|through|[-–])\s*(\d{1,2}):(\d{2})\s*(am|pm)?\b/i.exec(input);
+    if(!span||!!span[3]!==!!span[6])reject('Specify both clock boundaries in HH:MM IST, using the same clock format.');
+    function minute(h,m,tag){
+      if(+m>59||+h>23||tag&&(+h<1||+h>12))reject('Invalid time. Use hours 00–23 and minutes 00–59.');
+      return 60*(tag?+h%12+(tag==='pm'?12:0):+h)+ +m;
+    }
+    const start=minute(...span.slice(1,4)),end=minute(...span.slice(4,7));
+    if(start===end)reject('Use two distinct times.');
+    const rest=input.replace(span[0],' ').replace(/\bist\b/g,' ').replace(/\b(?:did|does) (\w+) (?:get|receive|record|see|have)\b/g,'in $1');
+    if(/\d:\d/.test(rest))reject('Use one time range.');
+    const plan=compile(rest);
+    if(plan.metric!=='orders'||plan.part||plan.root.hours||plan.root.targets.length||
+       plan.root.tokens.some(t=>!['late','refunded','ontime','and','or','not'].includes(t)))
+      reject('Minute windows support delivered counts by city, week, period, assignment, lateness and refund status.');
+    const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    plan.clock={start,end,label:fmt(start)+'–'+fmt(end)};
+    return plan;
   }
   function run(db,input){
     try{
@@ -1045,9 +1159,18 @@ const NightOwl = (() => {
       input=paraphrase(distance?input.replace(nearest,'highest margin per order').replace(/including (?:fixed )?store (?:overhead|costs?)/i,''):input);
       const info=summary(db,input);
       if(info?.text)return info;
-      const normalized=normalize(input);
+      if(/\b(?:delhi|pune|chennai|kolkata|jaipur|noida|goa|ahmedabad|lucknow)\b/.test(input))
+        reject('This dataset covers Bengaluru, Mumbai, Gurugram and Hyderabad only. Choose a covered city.');
+      if(/\b(?:age|aged|years? old|demographics?)\b/.test(input))reject('The dataset has no customer or rider ages. Try filtering by city, week or assignment.');
+      if(/\b(?:cancelled|canceled|cancellations?)\b/.test(input))reject('The dashboard includes delivered orders only. Cancellations are excluded during cleaning.');
+      if(/\b(?:guarantee|definitely|certainly|guaranteed)\b/.test(input)&&/\b(?:waiver|fee|free delivery)\b/.test(input))
+        reject('The test cannot guarantee future buyer growth. The night conversion difference was statistically inconclusive.');
+      if(/\b(?:ascending|lowest|low to high)\b/.test(input)&&/\b(?:descending|highest|high to low)\b/.test(input))
+        reject('Choose one sort direction.');
+      const clock=clockPlan(input);
+      const normalized=clock?'':normalize(input);
       if(/(?:₹|rs\.?|inr|worth|cost)\s*-\s*\d/i.test(input))reject('Use a non-negative order value.');
-      const numeric=jointPlan(normalized)||numericPlan(normalized);
+      const numeric=clock||jointPlan(normalized)||numericPlan(normalized);
       const populationResult=!numeric&&population(db,normalized);
       if(populationResult)return populationResult;
       const pair=!numeric&&operands(input);
@@ -1107,6 +1230,10 @@ const NightOwl = (() => {
   function resolve(previous,input){
     if(!previous||typeof input!=='string'||input.length>300)return input;
     const text=input.toLowerCase().trim().replace(/[?!\.]+$/,'')
+      .replace(/^(?:and |now |please )+/,'')
+      .replace(/\b(?:the )?week (after|before) (?:that|it|this)\b/g,(_,d)=>d==='after'?'next week':'previous week')
+      .replace(/^(?:(?:please )?(?:do|show|repeat|run|use|give me) (?:that|it|the same|that again|the same thing)|same thing|same numbers?) (?:but )?(?:for |in )?(?:the )?/,'')
+      .replace(/\b(?:the )?(next|previous|following) week\b/g,'$1 week')
       .replace(/\b(?:go|move|step) (back|forward|ahead) (?:a|one|1) week\b/g,(_,d)=>d==='back'?'previous week':'next week')
       .replace(/\b(?:same|keep the same) (?:city|week|group|arm|metric|period|filters),? (?:but |and )?/g,'')
       .replace(/\b(?:switch|change|move) (?:it |that )?to /g,'')
@@ -1159,6 +1286,15 @@ const NightOwl = (() => {
     try{
       const question=resolve(previous,input);
       const reply=run(db,question);
+      if(!reply.ok){
+        // Keep input intact. A proposed rewrite always needs explicit review.
+        try{
+          const direct=grounded(db,question);
+          const options=salesChoices(question).map(q=>grounded(db,q)).filter(Boolean);
+          const phrase=direct||options.length?'':modelPhrase(question);
+          if(direct||options.length||phrase)return {...reply,question,direct,options,phrase,suggestion:question};
+        }catch{/* Keep the original diagnostic when a second pass is unsafe. */}
+      }
       return {...reply,question};
     }catch(e){
       if(!(e instanceof RangeError))throw e;
