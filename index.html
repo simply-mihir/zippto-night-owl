@@ -1840,21 +1840,31 @@ el('localPlan').onclick=async()=>{
   el('localPlan').disabled=true;
   status.textContent='Preparing a private plan on this device…';
   let reason='On-device AI is unavailable in this browser.';
+  // Keep the calculator available throughout a cold model startup.
+  // Only the actual classification has a short inference deadline.
+  let timeout;
+  const expire=()=>{
+    if(localRequest!==request)return;
+    cancelLocal();
+    status.textContent='The on-device model took too long. Standard calculations remain available.';
+    if(question.value.trim()===current)showInstant();
+  };
   const progress=message=>{
     if(localRequest===request){reason=message;status.textContent=message}
   };
-  const timeout=setTimeout(()=>{
-    if(localRequest!==request)return;
-    cancelLocal();
-    status.textContent='Planning stopped after 20 seconds. Ask is ready. You can retry once the model loads.';
-    if(question.value.trim()===current)showInstant();
-  },20000);
+  const readyForPrompt=()=>{
+    clearTimeout(timeout);
+    timeout=setTimeout(expire,20000);
+    progress('Classifying the measure locally…');
+  };
+  timeout=setTimeout(expire,120000);
   request.signal.addEventListener('abort',()=>clearTimeout(timeout),{once:true});
+  status.textContent='Starting the on-device model in the background. You can keep using Ask.';
   let candidate;
   try{
     const api=globalThis.LanguageModel;
     if(api&&await api.availability()!=='unavailable'&&!request.signal.aborted)
-      candidate=await LocalPlan.suggest(instantData,current,previous,api,request.signal,progress);
+      candidate=await LocalPlan.suggest(instantData,current,previous,api,request.signal,progress,readyForPrompt);
   }catch{}finally{clearTimeout(timeout)}
   if(localRequest!==request)return;
   localRequest=null;
@@ -2005,14 +2015,14 @@ const LocalPlan = (() => {
     const proposal=NightOwl.proposal(db,p);
     return proposal&&NightOwl.run(db,proposal).metric===target?proposal:null;
   }
-  async function suggest(db,current,previous,api,signal,progress=()=>{}){
+  async function suggest(db,current,previous,api,signal,progress=()=>{},readyForPrompt=()=>{}){
     if(!api||!current||current.length>300)return null;
     let session;
     try{
       const resolved=NightOwl.resolve(previous,current);
       session=await api.create({signal,initialPrompts:[{role:'system',content:instructions}]});
       if(signal.aborted)return null;
-      progress('Classifying the measure locally…');
+      readyForPrompt();
       const raw=await session.prompt(JSON.stringify({question:resolved}),{signal,responseConstraint:/^[A-HX]$/});
       if(signal.aborted)return null;
       const id=raw.trim();

@@ -68,14 +68,14 @@ const LocalPlan = (() => {
     const proposal=NightOwl.proposal(db,p);
     return proposal&&NightOwl.run(db,proposal).metric===target?proposal:null;
   }
-  async function suggest(db,current,previous,api,signal,progress=()=>{}){
+  async function suggest(db,current,previous,api,signal,progress=()=>{},readyForPrompt=()=>{}){
     if(!api||!current||current.length>300)return null;
     let session;
     try{
       const resolved=NightOwl.resolve(previous,current);
       session=await api.create({signal,initialPrompts:[{role:'system',content:instructions}]});
       if(signal.aborted)return null;
-      progress('Classifying the measure locally…');
+      readyForPrompt();
       const raw=await session.prompt(JSON.stringify({question:resolved}),{signal,responseConstraint:/^[A-HX]$/});
       if(signal.aborted)return null;
       const id=raw.trim();
