@@ -332,7 +332,7 @@ const NightOwl = (() => {
     margin:'Total contribution',unit:'Contribution per order',refundsum:'Refunded GMV',
     refundrate:'Refunded GMV / GMV',buyers:'Distinct buyers',repeat:'Repeat buyers',repeatrate:'Repeat rate',
     avgtime:'Mean delivery minutes',shared:'Buyers in both weeks',percent:'Order share',
-    discounts:'Total discounts',fees:'Delivery fees',revenue:'Net revenue',frequency:'Orders per buyer'};
+    discounts:'Total discounts',fees:'Delivery fees',revenue:'Net revenue',frequency:'Orders per buyer',buyerspend:'Gross GMV per active buyer',netbuyerspend:'Net GMV per active buyer'};
   function compile(input){
     let s=normalize(input);
     // Resolve subject, denominator and qualifiers while the noun phrases
@@ -437,7 +437,7 @@ const NightOwl = (() => {
     if(ranking)s=s.replace(/\bpercent of (late|early|ontime|discounted|refunded) ((?:day |night )?orders)\b(?!.*\b(?:came|were|are|had)\b)/g,'percent $1 of $2');
     if(/\b(?:orders?|buyers) (?:and|or) (?:aov|gmv|buyers|orders?)\b/.test(s))reject('Choose one metric.');
     const price=/\b(?:lt|le|gt|ge|eq) (?:rs )?\d+\b(?! (?:min|minute))/.test(s);
-    const units=unique(s.match(/\b(?:quantile|subsequent|repeatvolume|assigned|perassigned|netgmv|gmv|aov|unit|margin|refundrate|repeatrate|refundsum|buyers|repeat|avgtime|discounts|fees|revenue|frequency)\b/g)||[]);
+    const units=unique(s.match(/\b(?:quantile|subsequent|repeatvolume|assigned|perassigned|netgmv|gmv|aov|unit|margin|refundrate|repeatrate|refundsum|buyers|repeat|avgtime|discounts|fees|revenue|frequency|buyerspend|netbuyerspend)\b/g)||[]);
     if(units.length>1||units.length&&/\bpercent\b/.test(s))reject('Ask for one metric at a time. Use “refund rate” for refunded GMV divided by GMV.');
     const metric=units[0]||(/\bpercent\b/.test(s)?'percent':'orders');
     if(metric==='orders'&&!/\b(?:orders?|count|ordered|volume|deliver|delivery)\b/.test(s))reject('Which measure do you want? Try “How many night orders were late?”');
@@ -751,11 +751,13 @@ const NightOwl = (() => {
       if(u===w)reject('Use two distinct weeks.');
       v=sum(db.events.filter(([c,g,p,l,h])=>place(db.cities.indexOf(c),+(g==='free_delivery'))&&p===(b===2?'all':period[b])&&l===u&&h===w),5);
       extra=' and '+w;
-    }else if(['subsequent','repeatvolume','repeat','buyers','repeatrate','frequency'].includes(metric)){
+    }else if(['subsequent','repeatvolume','repeat','buyers','repeatrate','frequency','buyerspend','netbuyerspend'].includes(metric)){
       const buyers=db.buyers.filter(([c,g,l,h,p])=>place(c,g)&&l===lo&&h===hi&&b===p);
       const total=sum(buyers,5),repeat=sum(buyers,6);
-      v={subsequent:n-total,repeatvolume:n-total+repeat,buyers:total,repeat,repeatrate:100*repeat/total,frequency:n/total}[metric];
+      v={subsequent:n-total,repeatvolume:n-total+repeat,buyers:total,repeat,repeatrate:100*repeat/total,frequency:n/total,buyerspend:gmv/total,netbuyerspend:(gmv-refund)/total}[metric];
       if(metric==='repeatrate')ratio=[repeat,total];
+      if(metric==='netbuyerspend')extra=' · '+num(total)+' distinct purchasers · GMV less refunds';
+      if(metric==='buyerspend')extra=' · '+num(total)+' distinct purchasers · before discounts and refunds';
     }else{
       v={orders:n,gmv,netgmv:gmv-refund,aov:gmv/n,margin,unit:margin/n,refundsum:refund,
          refundrate:100*refund/gmv,avgtime:sum(rows,10)/n,discounts:sum(rows,7),fees:sum(rows,8),
@@ -997,6 +999,9 @@ const NightOwl = (() => {
     // Interpret business units and reporting dimensions before generic tokens
     // such as "over", "order" or "return" acquire comparison meanings.
     return s
+      .replace(/\bnet gmv per (?:active )?(?:buyer|shopper|customer)\b/g,'netbuyerspend')
+      .replace(/\b(?:how much (?:did|does|do) (?:each |the average )?(?:active )?(?:customers?|buyers?|shoppers?) spend on average|how much (?:did|does) (?:each |the average )(?:active )?(?:customer|buyer|shopper) spend|(?:average |mean )?(?:gross gmv|gmv|spending|spend) per (?:active )?(?:buyer|customer|shopper))\b/g,'buyerspend')
+      .replace(/\b(?:earnings|profit|margin|contribution(?: margin)?|loss) (?:on each|per|for (?:each|every)|on every|per completed) (night |overnight |day |daytime )?(?:transaction|purchase|checkout|drop|shipment|dispatch)\b/g,'$1margin per order')
       .replace(/\bover (?:the )?(?:full |entire )?(?:post[- ]launch|launch) period\b/g,'since launch')
       .replace(/\b(?:rank|sort|order|list|show) (?:all |the )?(?:(?:four|4) )?(cities|markets|weeks|groups) (?:in |by )?(ascending|descending) order (?:of|by) /g,'rank $1 by $2 ')
       .replace(/\b(?:rank|sort|order) (?:the |all )?(?:four|4) (?:cities|markets)\b/g,'rank cities')
@@ -1023,7 +1028,7 @@ const NightOwl = (() => {
       .replace(/\b(?:untreated|holdout|comparison) (users|customers|buyers)\b/g,'control $1')
       .replace(/\b(?:untreated|holdout|comparison) (?:cohort|group|arm)\b|\buntreated\b/g,'control')
       .replace(/\b(?:excluding|except|without|excluding all|leaving out) (?:the )?(?:refunds?|refunded orders|orders with refunds?|reimbursements?)\b/g,'not refunded')
-      .replace(/\b(?:how much (?:did|do|are|were) we (?:lose|make|earn|bleed|burn|pocket|clear|net|retain|losing|making|earning|pocketing) (?:on each|for each|per)|(?:our )?(?:loss|profit|earnings|cash burn) per) (night |overnight |day |daytime )?(?:order|delivery|basket)\b/g,'$1margin per order')
+      .replace(/\b(?:how much (?:did|do|are|were) we (?:lose|make|earn|bleed|burn|pocket|clear|net|retain|losing|making|earning|pocketing) (?:on each|for each|per)|(?:our )?(?:loss|profit|earnings|cash burn) per) (night |overnight |day |daytime )?(?:order|delivery|basket|transaction|purchase|checkout)\b/g,'$1margin per order')
       .replace(/\b(?:across|on) all (?:seven )?days of the week\b/g,'')
       .replace(/\bafter (\d+ *am) (?:but |and )?before (\d+ *am)\b/g,'from $1 to $2')
       .replace(/\b(?:what|which) (?:portion|share|percentage|fraction) of (?:the )?(?:money spent on|gmv of|value of) (.+?) (?:came back as refunds|was refunded)\b/g,'refund rate for $1')
@@ -1292,7 +1297,12 @@ const NightOwl = (() => {
           const direct=grounded(db,question);
           const options=salesChoices(question).map(q=>grounded(db,q)).filter(Boolean);
           const phrase=direct||options.length?'':modelPhrase(question);
-          if(direct||options.length||phrase)return {...reply,question,direct,options,phrase,suggestion:question};
+          if(direct||options.length||phrase){
+            const text=options.length?'Does sales mean gross GMV or net GMV after refunds?':
+              direct?'Does this capture your question?':'Please confirm the measure you want.';
+            const detail=options.length?options.join(' · '):direct||'State the metric explicitly. Keep the original scope.';
+            return {...reply,question,direct,options,phrase,suggestion:question,text,detail};
+          }
         }catch{/* Keep the original diagnostic when a second pass is unsafe. */}
       }
       return {...reply,question};

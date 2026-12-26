@@ -85,3 +85,24 @@ def test_multi_slot_followups_and_rejections():
         'Will reversing the fee waiver definitely increase conversion?',
         'How many cancelled orders in Mumbai?']):
         assert not r['ok'],r
+
+
+def test_financial_denominators_and_choice_prompts():
+    for unit in ('transaction','purchase','checkout','shipment'):
+        result=shared_query.query(f'Earnings on each {unit} in Hyderabad at night')
+        assert result['value']==pytest.approx(-52.14,abs=.005)
+    r=shared_query.follow_up('', 'What was the sales amount in Bombay in week 14?')
+    assert not r['ok'] and 'gross GMV' in r['text']
+    assert r['options']==['Mumbai gmv in week 14','Mumbai net gmv in week 14']
+    assert not shared_query.query('Earnings on each rider in Hyderabad at night')['ok']
+
+
+def test_spend_denominators(con):
+    queries = ['How much did each shopper spend in Mumbai in week 12?',
+               'Net GMV per active buyer in Mumbai in week 12',
+               'Mean basket value in Mumbai in week 12']
+    observed=shared_query.batch(queries)
+    expected=con.execute("""SELECT sum(gmv)/count(distinct customer_id),
+        sum(gmv-refund_amount)/count(distinct customer_id),avg(gmv)
+        FROM fct_orders WHERE city='Mumbai' AND week_no=12""").fetchone()
+    assert [r['value'] for r in observed]==pytest.approx(expected,abs=.005)
