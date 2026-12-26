@@ -41,3 +41,9 @@ Open http://localhost:8501 and check /_stcore/health. For a managed host, route 
 The shared planner binds comparison direction, basket units, price operators and fee policies before evaluating filters. The policy route checks remaining words against the published scenario scope. Unsupported horizons and subgroups need clarification.
 
 For “how much of GMV was refunded”, the calculator reports both refunded rupees and their share of gross GMV. For a typical checkout value, it reports the mean and median when the requested selection has a published percentile. It never averages weekly medians to produce a missing period median. The [scope tests](../tests/test_semantic_roles.py) compare both measures with order-level SQL.
+
+### Denominators and conversation state
+
+Net revenue, refunded GMV and delivery fees can be divided by delivered orders or distinct active buyers. Both operands use the same city, period, assignment and week selection. Ranking uses the unrounded quotient within each group. An active buyer has a delivery in that selection. This differs from an assigned experiment user, who may have no orders.
+
+A follow-up can move an explicit week forward or backward by a specified number of weeks while changing city or group. Requests outside the observed weeks are declined. In the fee experiment, frequency means night orders per assigned user. The opening and closing fortnight results apply to the network.

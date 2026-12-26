@@ -333,8 +333,25 @@ const NightOwl = (() => {
     refundrate:'Refunded GMV / GMV',buyers:'Distinct buyers',repeat:'Repeat buyers',repeatrate:'Repeat rate',
     avgtime:'Mean delivery minutes',shared:'Buyers in both weeks',percent:'Order share',
     discounts:'Total discounts',fees:'Delivery fees',revenue:'Net revenue',frequency:'Orders per buyer',buyerspend:'Gross GMV per active buyer',netbuyerspend:'Net GMV per active buyer'};
+  // Resolve additive measures against an explicit population. Division occurs
+  // inside each group before sorting or taking differences, never on row means.
+  const unitMeasures={revenue:'Net revenue',refundsum:'Refunded GMV',fees:'Delivery fees'};
+  for(const [source,name] of Object.entries(unitMeasures))
+    for(const base of ['orders','buyers'])
+      metricNames[source+'By'+base]=name+' per '+(base==='orders'?'order':'active buyer');
   function compile(input){
     let s=normalize(input);
+    const unit=/\b(?:(?:average|mean) )?(?:net (?=revenue)|delivery (?=fees))?(revenue|refundsum|fees) (?:per|for each|on each) (day |night )?((?:delivered )?order|active buyers|buyers)\b/g;
+    const ratios=[...s.matchAll(unit)];
+    if(ratios.length){
+      if(ratios.length!==1)reject('Choose one financial measure and denominator.');
+      const [phrase,source,band,denominator]=ratios[0];
+      const base=denominator.endsWith('order')?'orders':'buyers';
+      const inner=compile(s.replace(phrase,(band||'')+source));
+      if(inner.metric!==source||inner.part||inner.root.tokens.length||inner.root.targets.length||inner.root.hours)
+        reject('Use city, week, period or group filters for financial ratios.');
+      return {...inner,metric:source+'By'+base,division:{source,base}};
+    }
     // Resolve subject, denominator and qualifiers while the noun phrases
     // are intact. Buyers naming the experiment arm are not a distinct count.
     s=s.replace(/\b(?:by|from|among|for) assigned (?:to |in )?(?:the )?(control|treatment)\b/g,'by $1')
@@ -589,6 +606,13 @@ const NightOwl = (() => {
     return (scopeWords+' percent of buyers placed '+residual).replace(/\s+/g,' ').trim();
   }
   function numericPlan(s){
+    // Bind a separated repeat threshold only when everything between the
+    // purchase verb and the count is a recognized scope, never another clause.
+    const qualifiers='((?:(?:at|in|during|for|on|the|night|day|mumbai|bengaluru|hyderabad|gurugram|control|treatment|week \\d+) )*)';
+    const frequency=new RegExp('\\bbuyers '+qualifiers+
+      '(?:who )?(?:bought|ordered|shopped|purchased|placed orders) '+qualifiers+
+      '((?:ge|gt|le|lt|eq) \\d+) times\\b');
+    s=s.replace(frequency,'buyers placed $3 orders $1$2').replace(/\s+/g,' ').trim();
     const share=buyerShare(s);
     if(share)s=share;
     if(s.includes('#'))return null;
@@ -661,6 +685,13 @@ const NightOwl = (() => {
     return total;
   }
   function compute(db,plan,f){
+    if(plan.division){
+      const {source,base}=plan.division;
+      const evaluate=metric=>compute(db,{...plan,division:null,metric},f);
+      const total=evaluate(source),denom=evaluate(base).value;
+      if(!denom)reject('There is no population for this ratio.');
+      return {value:total.value/denom,scope:total.scope+' · '+num(denom)+' '+base};
+    }
     const {inside,lo,hi,sites,b,a,place}=filter(f);
     const {metric,part}=plan;
     const rows=db.facts.filter(inside),n=sum(rows,4);
@@ -814,7 +845,12 @@ const NightOwl = (() => {
         }
       }
     }
-    const comparison=t.replace(/[’']/g,'').replace(/\bwhats\b/,'what is')
+    const comparison=t
+      .replace(/\b(?:free shipping|no delivery charge|zero delivery fee|waived delivery fees?)\b/g,'free delivery')
+      .replace(/\b(?:move the needle|make a difference|have an impact|have an effect|make a dent)\b/g,'affect')
+      .replace(/\b(?:ordering frequency|order frequency|orders per assigned (?:customer|person)|purchase frequency)\b/g,'orders per assigned user')
+      .replace(/\b(?:closing|ending|final|last) (?:14 nights|14 days)\b/g,'last fortnight')
+      .replace(/[’']/g,'').replace(/\bwhats\b/,'what is')
       .replace(/\b(?:night|overnight) (?:demand|order volume|order|deliveries)\b/g,'night orders')
       .replace(/\b(?:the offer|the promotion|the incentive|the free delivery offer|the fee holiday)\b/g,'waiver')
       .replace(/\b(?:initial|earliest)\b/g,'first').replace(/\b(?:closing|latest)\b/g,'last')
@@ -1187,9 +1223,11 @@ const NightOwl = (() => {
         text=next;
       }
     }
+    if(/\b(?:tips?|gratuities|gratuity|tipping)\b/.test(text))
+      reject('Tips are not recorded. Delivery fees and rider costs are separate measures.');
     if(/\b(?:subscribers?|subscription|membership|premium users|members only)\b/.test(text))
       reject('Subscriber status is unavailable. You can compare experiment groups or repeat buyers.');
-    if(/\b(?:containing|included|including|with)\s+(?:milk|bread|eggs|groceries|fruit|dairy)\b|\b(?:sku|product category|line items)\b/.test(text))
+    if(/\b(?:contained|contain|containing|included|including|with)\s+(?:fresh )?(?:milk|bread|eggs|groceries|fruit|dairy)\b|\b(?:sku|product category|line items)\b/.test(text))
       reject('Order totals are available, but the dataset has no basket contents or product categories.');
     if(/\b(?:permanent(?:ly)?|lasting|long.term|after withdrawal)\b/.test(text)&&/\b(?:retention|habit|retained|loyalty)\b/.test(text))
       reject('The eight-week fee test cannot establish lasting retention after withdrawal. Both groups had night access and the offer was still running.');
@@ -1305,7 +1343,14 @@ const NightOwl = (() => {
   // the whole turn to parse and never guess an operand for a comparison.
   function resolve(previous,input){
     if(!previous||typeof input!=='string'||input.length>300)return input;
+    let shift=1;
     const text=input.toLowerCase().trim().replace(/[?!\.]+$/,'')
+      .replace(/\b(\d+|[a-z]+) weeks (earlier|later|ahead|back|forward|after|before)\b/g,(full,n,dir)=>{
+        const value=/^\d+$/.test(n)?Number(n):numbers.indexOf(n);
+        if(value<1)return full;
+        shift=value;
+        return /earlier|back|before/.test(dir)?'previous week':'next week';
+      })
       .replace(/^(?:and |now |please )+/,'')
       .replace(/\b(?:the )?week (after|before) (?:that|it|this)\b/g,(_,d)=>d==='after'?'next week':'previous week')
       .replace(/^(?:(?:please )?(?:do|show|repeat|run|use|give me) (?:that|it|the same|that again|the same thing)|same thing|same numbers?) (?:but )?(?:for |in )?(?:the )?/,'')
@@ -1345,7 +1390,7 @@ const NightOwl = (() => {
       if(key==='week'&&/^(?:previous|next|following) week$|^week before$/.test(value)){
         const w=/^week (\d+)$/i.exec(matches[0]||'');
         if(!w)ambiguous();
-        const n=+w[1]+(/next|following/.test(value)?1:-1);
+        const n=+w[1]+(/next|following/.test(value)?shift:-shift);
         if(n<1||n>16)throw new RangeError('That week falls outside weeks 1–16.');
         value='week '+n;
       }
