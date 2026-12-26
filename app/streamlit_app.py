@@ -153,10 +153,11 @@ def dashboard() -> None:
     def night_only():
         st.session_state.bands = [m.NIGHT_BAND]
     with st.container(horizontal=True, vertical_alignment="center"):
+        controls = st.popover("Filters", icon=":material/tune:")
         st.button("Night only", type="primary", on_click=night_only, key="night_only")
         st.button("Reset filters", on_click=reset_filters, key="reset")
-        st.caption("Dashboard filters only · Select one city to explore its stores.")
-    a, b, c, d = st.columns([3, 2, 2, 2])
+    controls.caption("Dashboard only · Choose one city to filter by store.")
+    a = b = c = d = controls
     weeks = a.select_slider("Weeks", list(range(m.FIRST_WEEK, m.LAST_WEEK + 1)), (m.LAUNCH_WEEK, m.LAST_WEEK),
                             format_func=charts.week_label, key="weeks", help="Night delivery launched in week 9, on 28 September 2026.")
     cities = b.multiselect("City", m.CITIES, placeholder="All cities", key="cities")
@@ -170,7 +171,7 @@ def dashboard() -> None:
         options = [None, *m.stores(connection(), cities[0])]
         if st.session_state.get("pinned_store") not in options:
             st.session_state.pinned_store = None
-        store = st.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
+        store = controls.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
         if store:
             filters = replace(filters,store=store)
             st.caption(f"{cities[0]} · {store} applies to every chart and the weekly export. Choose All stores to return to the city.")
@@ -190,12 +191,17 @@ def dashboard() -> None:
     focus = "Night" if "Night" in periods.index else "Day"
     value = periods.loc[focus, "margin_per_order"]
     bands_in_focus = tuple(b for b in filters.bands if (b == m.NIGHT_BAND) == (focus == "Night"))
-    series = run(replace(filters, bands=bands_in_focus), "week")[0].sort_values("dim")
+    selected = replace(filters, bands=bands_in_focus)
+    series = run(selected, "week")[0].sort_values("dim")
     basis = "after store costs" if cost_included else "before shared store costs"
     context = f"{int(periods.loc[focus,'orders']):,} deliveries in this selection."
     if len(periods) == 2:
         context = (f"Day margin was <strong>{m.rupees(periods.loc['Day','margin_per_order'])}</strong> per order. "
                    f"Night accounted for {periods.loc['Night','orders']/row.orders:.1%} of deliveries.")
+    if focus == "Night" and cost_included:
+        variable = run(replace(selected, before_store=True))[0].iloc[0].margin_per_order
+        context = (f"{m.rupees(variable)} before store costs, less {m.rupees(variable-value)} per order "
+                   "to keep stores open." + ("<br>" + context if len(periods) == 2 else ""))
     color = "#ff9987" if value < 0 else "#bbf767"
     chart = margin_columns(series)
     st.html(f"""<section class="z-panel"><div>
@@ -203,7 +209,9 @@ def dashboard() -> None:
         <div class="z-money" style="color:{color}">{m.rupees(value)}</div>
         <p>{context}</p></div><div><div class="z-label">{focus} margin by week · ₹ per order</div>
         <div class="z-bars">{chart}</div></div></section>""")
-    st.caption(scope + " · Selected deliveries · IST")
+    start = pd.Timestamp("2026-08-03") + pd.Timedelta(weeks=int(weeks[0])-1)
+    end = pd.Timestamp("2026-08-03") + pd.Timedelta(weeks=int(weeks[1])) - pd.Timedelta(days=1)
+    st.caption(f"{scope} · {start:%d %b} – {end:%d %b %Y} · IST")
     details = {
         "orders": f"{row.customers:,.0f} buyers",
         "gmv": f"{m.rupees(row.net_gmv)} net",
@@ -228,8 +236,28 @@ def dashboard() -> None:
                         f'<div class="owl-detail">{details[metric]}</div>')
     if not cost_included:
         st.caption("Group margins exclude shared store costs. Compare both groups together for fully allocated margin.")
-    st.caption("Night covers 00:00–04:00 IST, excluding 04:00. The delivery promise is 15 minutes at night and 10 by day. Repeat buyers placed at least two orders in the selection.")
+    if len(periods) == 2:
+        night, day = periods.loc["Night"], periods.loc["Day"]
+        st.markdown(f"**Delivery speed at the same 10-minute target** &nbsp; Night **{night.ten_rate:.2f}%** · Day **{day.ten_rate:.2f}%**. "
+                    "The on-time KPI above allows 15 minutes at night and 10 by day.")
+    if focus == "Night" and not filters.store:
+        locations = run(selected, "city")[0].sort_values("margin_per_order", ascending=False)
+        if len(locations) > 1:
+            st.subheader("Where does night delivery cover its costs?" if cost_included else "Night contribution before shared store costs")
+            st.caption("Contribution per delivery · ranked by margin · zero marks break-even" if cost_included else "Contribution per delivery · excludes shared store costs")
+            scale = max(1, locations.margin_per_order.abs().max())
+            rows = []
+            for loc in locations.itertuples():
+                v = loc.margin_per_order
+                w = abs(v) * 50 / scale
+                pos = 50-w if v < 0 else 50
+                tone = "loss" if v < 0 else "gain"
+                rows.append(f'<div class="z-row"><strong>{loc.dim}</strong><span>{loc.orders:,.0f} orders</span>'
+                            f'<div class="z-track"><i class="z-{tone}" style="left:{pos}%;width:{w}%"></i></div>'
+                            f'<b class="owl-{tone}">{m.rupees(v)}</b></div>')
+            st.html('<div class="z-cities">' + "".join(rows) + '</div>')
     with st.expander("Service, refunds and margin definitions"):
+        st.write("Night covers midnight to just before 04:00 IST. Repeat buyers placed at least two orders in the selection. The promise is 15 minutes at night and 10 by day.")
         st.write(f"{row.repeat_customers:,.0f} repeat buyers among {row.customers:,.0f} buyers · "
                  f"{row.on_time_count:,.0f} met the promise · {row.ten_rate:.2f}% within 10 minutes · "
                  f"{row.refund_incidence:.2f}% of orders refunded · {row.refund_rate:.2f}% of GMV refunded")
@@ -375,18 +403,21 @@ def store_planner() -> None:
 def decision() -> None:
     options = saved("stores_options")
     today, best = options.iloc[0], options.iloc[-1]
-    st.markdown("#### Restore the ₹25 fee. Pilot three night stores each in Bengaluru and Mumbai. Test two each in Hyderabad and Gurugram before committing.")
-    st.markdown(f"Over 8 weeks and after refunds, this turns a loss of {m.rupees(-today.after_refunds)} into a projected gain of **{m.rupees(best.after_refunds_half_kept)}** if half the closed "
-                f"stores' orders move to the open ones, and **{m.rupees(best.after_refunds)}** if all of them do. Before refunds, as in the chart, the gain is {m.rupees(best.value_half_kept)} to {m.rupees(best.value)}.")
+    st.subheader("Restore the ₹25 fee and test a ten-store network")
+    st.write("For four weeks, give each city 14 nights at full coverage and 14 at reduced coverage. On reduced nights, open three stores each in Bengaluru and Mumbai and two each in Hyderabad and Gurugram.")
     pilot = saved("stores_pilot")
     base = pilot.query("transfer_pct == 50 and extra_rider == 0").iloc[0]
-    st.markdown(f"**Four-week pilot · projected loss {m.rupees(-base.contribution)}.** "
-                f"At half transfer and current rider costs, 14 reduced nights and 14 full nights per city improve "
-                f"contribution by {m.rupees(base.incremental)} versus keeping all stores open at ₹25.")
+    st.markdown("**Four-week trial · projected contribution after refund adjustment**")
+    for col, label, value in zip(st.columns(3), ("Full coverage", "Trial", "Savings vs. full coverage"),
+                                 (base.baseline, base.contribution, base.incremental)):
+        col.metric(label, f"{'−' if value < 0 else '+'}₹{abs(value):,.0f}")
+    st.caption("Both options charge ₹25. The trial assumes half of displaced orders transfer to open stores and rider rates stay unchanged. Savings reduce the loss. They do not eliminate it.")
     with st.expander("Trial costs and stop rules"):
         st.dataframe(pilot.round(0), hide_index=True)
         st.write("Review rider spend weekly. Restore coverage if late or cancellation rates rise by over two percentage points versus paired nights at two consecutive weekly reviews. Stop a trial city at week four if reduced nights miss cost coverage.")
-    st.markdown("**8-week night margin for each option (₹)**")
+    st.subheader("Eight weeks at a fixed store count")
+    st.write(f"At ten stores every night, projected contribution after refunds is **{m.rupees(best.after_refunds_half_kept)}** at half transfer and **{m.rupees(best.after_refunds)}** at full transfer. The observed network lost {m.rupees(-today.after_refunds)} after the same adjustment.")
+    st.markdown("**Eight-week contribution before refunds (₹)**")
     st.caption("Before refunds, with all closed stores' orders kept. Lines show 95% ranges. Only \"Today\" is what happened. The others assume everyone behaves like the control group, who paid ₹25.")
     plot(charts.options(options), "options")
     st.markdown("**How much demand must transfer?**")
@@ -416,7 +447,7 @@ def decision() -> None:
         st.markdown((REPORT / "decision.md").read_text().split("\n", 1)[1])
 
 def forecast_view():
-    st.subheader("4-week night forecast")
+    st.subheader("Night demand · 23 November – 20 December 2026")
     left, right, _ = st.columns([2, 2, 4])
     projection = saved("forecast_forecast_nightly")
     scenario = left.selectbox("Fee policy", list(dict.fromkeys(projection["scenario"])), format_func=lambda s: s.replace("Rs ", "₹"), key="fc_scenario")
@@ -501,7 +532,8 @@ def experiment() -> None:
     money, late = s["experiment_economics"], s["experiment_novelty"]["weeks_7_8"]
     main = saved("experiment_primary").set_index("metric")
     orders, conversion = main.loc["Night orders per user"], main.loc["Night conversion (share of users)"]
-    st.markdown("#### Free delivery brought more night orders, but lost money, and the effect faded.")
+    st.subheader("Free delivery increased orders but reduced contribution")
+    st.caption("42,000 assigned users · 28 September – 22 November 2026 · Includes users who placed no orders")
     tiles = st.container(horizontal=True, gap="medium")
     tiles.metric("Lift in night orders per user", f"{orders.lift:+.1%}", width="content", help=f"95% range {orders.lift_lo:.1%} to {orders.lift_hi:.1%}")
     tiles.metric("Change in night margin per user", width="content", value=m.rupees(money["net_per_user"]))
@@ -587,58 +619,12 @@ def audit_view() -> None:
 def chat() -> None:
     import ask
     import language
-    st.markdown("Ask about orders, GMV, net revenue, AOV, margin, repeat rate, on-time, delivery time, discounts or refunds. "
-                "Answers use the same definitions as the dashboard, and cover the weeks since launch unless you say otherwise.")
-    st.caption("The opening page and this chat share a calculator. Local BERT and Python handle additional questions. No question leaves this browser in the public edition." if m.BROWSER else
-               "Hybrid search · Local BERT phrase classification with deterministic calculations.")
+    st.caption("Ask a question or enter Q1–Q12 for a published result and SQL. Include your filters in the question. The default period is the eight launch weeks.")
     if not language.MODEL.exists() or not language.MODEL.stat().st_size:
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
-    st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
-    with st.expander("Basket values and delivery filters"):
-        st.caption("Combine weekday or weekend order counts and one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
-        st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
-    with st.expander("How the chat interprets your question"):
-        st.markdown("""
-- **Plain English** Try “What share of all night orders that missed their promised time came from Mumbai?” The classifier suggests a metric or service outcome. Rules validate it and bind each city, period and group. If the wording is unclear, use the displayed metric name.
-- **Timing** Two separate nights use distinct IST dates. “First night purchase” counts the first night transaction since launch. “First purchase at night” checks whether the first transaction since launch occurred at night.
-- **Experiment group size** includes everyone assigned. Ask for *active buyers* to count purchasers.
-- **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
-- **Shares** use the population after “of”. Compare “What share of all night orders were refunded in Mumbai?” with “What share of night orders in Mumbai were refunded?” The first uses the network total and the second uses Mumbai.
-- **Delivery speed** distinguishes *under 10 minutes* from *within 10 minutes*. Only the latter includes deliveries at exactly 10 minutes. The same rule applies at 15 minutes.
-- **Clock times** support whole-hour order counts and shares with AM or PM at both ends. Median delivery time is available for one launch week or all eight together.
-- **Rankings** compare each city’s own rate. For a distribution ask “What share of all refunded orders came from each city?”.
-- **Buyers** can qualify in one period only, in both, or across all assigned users. Ask for *active* users to exclude non-buyers.
-- **Buyer history** supports first purchases since launch and two specific launch weeks. Try “How many night buyers placed orders in both weeks 9 and 16?” Use “all assigned users” for the full experiment denominator.
-- **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
-- **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities. You can also exclude multiple cities.
-- **Frequency and basket ranges** count active buyers within launch weeks or orders within whole-rupee ranges. Try “How many night customers made exactly three purchases?”
-""")
-    st.caption("Dashboard filters are separate. Follow up with a city, week or group to change the scope.")
-    with st.expander("Compound filters and reference groups"):
-        st.write("Use AND for both outcomes, OR for either including both, and NOT to exclude. Say “but not both” for exclusive OR. Group conditions with parentheses, as in “How many orders were (late or refunded) and discounted?” Try ‘What share of discounted night orders were late?’ or ‘How many orders in week 12 had no discount and no refund?’")
-        st.write("Conditional basket amounts cover network weeks only. Fee waived means ₹0 collected. For a new topic, start with a full question. Metric follow-ups reuse the previous simple selection.")
     history = st.session_state.setdefault("chat", [])
-    if not m.BROWSER:
-        st.button("Clear conversation", on_click=lambda: st.session_state.update(chat=[], example=None, last_example=None, batch_results=[]))
-        with st.expander("Ask a list of questions"):
-            lines = st.text_area("One independent question per line, up to 200", max_chars=60200)
-            if st.button("Run questions"):
-                prompts = [q.strip() for q in lines.splitlines() if q.strip()]
-                st.session_state.batch_results = []
-                if not 1 <= len(prompts) <= 200 or any(len(q)>300 for q in prompts):
-                    st.warning("Enter 1–200 questions of up to 300 characters each.")
-                else:
-                    try:
-                        results = ask.shared_query.batch(prompts)
-                    except (OSError, ValueError, RuntimeError, SubprocessError):
-                        results = [None]*len(prompts)
-                    for q, r in zip(prompts, results):
-                        reply = ask.resolve_result(connection(), q, r)
-                        st.session_state.batch_results.append({"Question":q,"Answer":reply.text + ("\n" + reply.table.to_string(index=False) if reply.table is not None else "")})
-            if st.session_state.get("batch_results"):
-                st.dataframe(pd.DataFrame(st.session_state.batch_results), hide_index=True)
-    picked = st.pills("Examples", ask.EXAMPLES[:4], key="example", label_visibility="collapsed")
     typed = st.chat_input("Which city has the lowest AOV at night?", key="question", max_chars=300)
+    picked = st.pills("Examples", ["Night margin by city", "Night repeat rate", "Night orders per assigned user", "Q12"], key="example", label_visibility="collapsed")
     previous = st.session_state.get("last_example")
     st.session_state["last_example"] = picked
     if picked == previous:
@@ -667,6 +653,51 @@ def chat() -> None:
         st.chat_message("user").text(question)
         with st.chat_message("assistant"):
             show_answer(reply, f"chat_{i}_{hash(question)}")
+
+    if not m.BROWSER:
+        st.button("Clear conversation", on_click=lambda: st.session_state.update(chat=[], example=None, last_example=None, batch_results=[]))
+        with st.expander("Ask a list of questions"):
+            lines = st.text_area("One independent question per line, up to 200", max_chars=60200)
+            if st.button("Run questions"):
+                prompts = [q.strip() for q in lines.splitlines() if q.strip()]
+                st.session_state.batch_results = []
+                if not 1 <= len(prompts) <= 200 or any(len(q)>300 for q in prompts):
+                    st.warning("Enter 1–200 questions of up to 300 characters each.")
+                else:
+                    try:
+                        results = ask.shared_query.batch(prompts)
+                    except (OSError, ValueError, RuntimeError, SubprocessError):
+                        results = [None]*len(prompts)
+                    for q, r in zip(prompts, results):
+                        reply = ask.resolve_result(connection(), q, r)
+                        st.session_state.batch_results.append({"Question":q,"Answer":reply.text + ("\n" + reply.table.to_string(index=False) if reply.table is not None else "")})
+            if st.session_state.get("batch_results"):
+                st.dataframe(pd.DataFrame(st.session_state.batch_results), hide_index=True)
+    st.subheader("Query guide")
+    st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
+    with st.expander("Basket values and delivery filters"):
+        st.caption("Combine weekday or weekend order counts and one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
+        st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
+    with st.expander("How the chat interprets your question"):
+        st.markdown("""
+- **Plain English** Try “What share of all night orders that missed their promised time came from Mumbai?” The classifier suggests a metric or service outcome. Rules validate it and bind each city, period and group. If the wording is unclear, use the displayed metric name.
+- **Timing** Two separate nights use distinct IST dates. “First night purchase” counts the first night transaction since launch. “First purchase at night” checks whether the first transaction since launch occurred at night.
+- **Experiment group size** includes everyone assigned. Ask for *active buyers* to count purchasers.
+- **Night buyers** ordered at night at least once in weeks 9–16. AOV for those buyers includes day orders too. Ask for *night AOV* to restrict purchases to night.
+- **Shares** use the population after “of”. Compare “What share of all night orders were refunded in Mumbai?” with “What share of night orders in Mumbai were refunded?” The first uses the network total and the second uses Mumbai.
+- **Delivery speed** distinguishes *under 10 minutes* from *within 10 minutes*. Only the latter includes deliveries at exactly 10 minutes. The same rule applies at 15 minutes.
+- **Clock times** support whole-hour order counts and shares with AM or PM at both ends. Median delivery time is available for one launch week or all eight together.
+- **Rankings** compare each city’s own rate. For a distribution ask “What share of all refunded orders came from each city?”.
+- **Buyers** can qualify in one period only, in both, or across all assigned users. Ask for *active* users to exclude non-buyers.
+- **Buyer history** supports first purchases since launch and two specific launch weeks. Try “How many night buyers placed orders in both weeks 9 and 16?” Use “all assigned users” for the full experiment denominator.
+- **Time windows** depend on wording. Compare “What share of all orders since launch came from Mumbai in week 16?” with “What share of orders in week 16 came from Mumbai?”
+- **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities. You can also exclude multiple cities.
+- **Frequency and basket ranges** count active buyers within launch weeks or orders within whole-rupee ranges. Try “How many night customers made exactly three purchases?”
+""")
+    st.caption("Dashboard filters are separate. Follow up with a city, week or group to change the scope.")
+    with st.expander("Compound filters and reference groups"):
+        st.write("Use AND for both outcomes, OR for either including both, and NOT to exclude. Say “but not both” for exclusive OR. Group conditions with parentheses, as in “How many orders were (late or refunded) and discounted?” Try ‘What share of discounted night orders were late?’ or ‘How many orders in week 12 had no discount and no refund?’")
+        st.write("Conditional basket amounts cover network weeks only. Fee waived means ₹0 collected. For a new topic, start with a full question. Metric follow-ups reuse the previous simple selection.")
 
 
 st.html("""
@@ -713,6 +744,15 @@ st.html("""
 .st-key-summary > div:nth-child(odd){border:0;padding-left:0}
 .z-week b{font-size:.77rem}.z-week{font-size:.79rem;min-width:35px}.z-links{font-size:.94rem}
 .z-panel{padding:1rem}.z-bars{gap:2px}}
+.z-cities{border-block:1px solid #cddfdd;font-variant-numeric:tabular-nums}
+.z-row{display:grid;grid-template-columns:8rem 8rem 1fr 6rem;align-items:center;padding:.65rem 0;gap:.8rem}
+.z-row+.z-row{border-top:1px solid #e0ebe9}
+.z-row span{font-size:.94rem;color:#354f55}
+.z-row b{text-align:right}
+.z-track{height:24px;background:linear-gradient(90deg,#f2f6f5 49.8%,#4d6665 49.8% 50.2%,#f2f6f5 50.2%);position:relative}
+.z-track i{position:absolute;height:14px;top:5px}
+.z-loss{background:#d54a36}.z-gain{background:#00816e}
+@media(max-width:650px){.z-row{grid-template-columns:1fr auto;gap:.15rem}.z-track{grid-row:2;grid-column:1/-1}.z-row span{grid-row:3}.z-row b{grid-row:1;grid-column:2}}
 </style>
 <header class="z-head"><div class="z-brand"><b>Zippto</b><span>Night Owl</span></div>
 <nav class="z-links"><a href="https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf" target="_blank">Operating review ↗</a>

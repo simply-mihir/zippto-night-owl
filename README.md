@@ -37,7 +37,7 @@ The ten-store option overtakes six at **81.3% transfer** under current rider cos
 
 [Open Streamlit](https://zippto-night-owl-mihir.streamlit.app/) without signing in. If the free app is asleep, select the wake button and allow it to restart.
 
-The dashboard opens on all 173,726 post-launch deliveries. Select **Night only** to see 29,343 orders. Change the weeks, city, hour band or experiment group to update the six measures and charts. Select one city to filter by store or use **Drill down** for a store-by-week comparison. **Ask the data** uses the scope in your question.
+The dashboard opens on all 173,726 post-launch deliveries. Select **Night only** to see 29,343 orders. Open **Filters** to change the weeks, city, hour band or experiment group to update the six measures and charts. Select one city to filter by store or use **Drill down** for a store-by-week comparison. **Ask the data** uses the scope in your question.
 
 ## Evidence and methods
 

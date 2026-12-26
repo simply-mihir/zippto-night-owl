@@ -19,7 +19,7 @@ Night orders have a 15-minute promise. Day orders have a 10-minute promise. When
 
 ## Inspect a location
 
-1. Select **Hyderabad**, **Week 11**, **Control** and **00-04 Night**.
+1. Open **Filters** and select **Hyderabad**, **Week 11**, **Control** and **00-04 Night**.
 2. Confirm 313 deliveries, ₹148,771.94 in GMV and an AOV of ₹475.31. The repeat rate is 18.77% and on-time performance is 81.15%.
 3. Review the ₹61.63 contribution per delivery. Experiment groups share the same premises, so the group view excludes the fixed store bill. Select both groups to assess store economics.
 4. Choose a location under **Store filter**. Review its weekly trend under **Drill down** and expand **Download selected results** for the weekly CSV.
