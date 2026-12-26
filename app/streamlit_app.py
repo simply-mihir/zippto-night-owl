@@ -277,7 +277,7 @@ def dashboard() -> None:
     names = {k:m.METRICS[k] for k in ("orders","gmv","aov","margin_per_order","repeat_rate","on_time",
                                       "early_rate","promise_rate","full_rate","partial_rate","gmv_per_buyer","ten_rate","refund_rate","refund_incidence","net_gmv","margin_total","margin_pct")}
     st.subheader(":material/monitoring: Weekly trends")
-    with st.container(border=True, key="trend_panel"):
+    with st.container(key="trend_panel"):
         left, right = st.columns(2)
         metric = left.selectbox("Metric", names, format_func=names.get, key="metric", index=3)
         split = right.selectbox("Split the trend by", [None, "city", "period", "group"],
@@ -289,11 +289,11 @@ def dashboard() -> None:
         plot(charts.trend(trend_data(filters, split), metric), "trend")
 
     left, right = st.columns(2)
-    with left.container(border=True):
+    with left.container(key="plotpanel_left"):
         st.markdown(f":material/location_city: **{names[metric]} by city**")
         st.caption(scope)
         plot(charts.bars(run(filters, "city")[0].sort_values(metric, ascending=False), metric), "by_city")
-    with right.container(border=True):
+    with right.container(key="plotpanel_right"):
         st.markdown(f":material/schedule: **{names[metric]} by hour band**")
         st.caption(scope)
         plot(charts.bars(run(filters, "hour_band")[0], metric), "by_band")
@@ -590,11 +590,11 @@ def experiment() -> None:
     tiles.metric("Lift in weeks 7 and 8", f"{late['lift']:+.1%}", width="content", help=f"95% range {late['lift_lo']:.1%} to {late['lift_hi']:.1%}")
     tiles.metric("Change in night conversion", f"{100 * conversion['diff']:+.2f} pts", width="content", help=f"Not significant, p = {conversion.p:.2f}")
     volume, contribution = st.columns(2)
-    with volume.container(border=True):
+    with volume.container(key="plotpanel_volume"):
         st.markdown("**Order lift by launch week**")
         st.caption(f"Lines show 95% ranges. All {saved('day_orders_cohorts').assigned.sum():,} assigned users are counted, including those who never ordered at night.")
         plot(charts.lift(saved("experiment_weekly"), money["lift_needed_to_pay_back"]), "lift")
-    with contribution.container(border=True):
+    with contribution.container(key="plotpanel_contribution"):
         st.markdown("**Contribution change per assigned user**")
         st.caption("The offer lost money every week, and the loss grew as the extra orders faded.")
         plot(charts.weekly_margin(saved("experiment_weekly_margin")), "weekly_margin")
@@ -892,7 +892,7 @@ st.html("""
 .chat-intro p {color:#d6efeb;margin:.2rem 0 0;line-height:1.45}
 [data-testid="stChatInput"] {border:1px solid #75ada3;border-radius:16px;background:#f4fbfa}
 [class*="st-key-outgoing_"] [data-testid="stChatMessage"] {margin-left:auto;max-width:85%;width:fit-content;flex-direction:row-reverse;background:#ddf5eb;border-radius:18px 18px 3px 18px;padding:.95rem 1.1rem}
-[class*="st-key-incoming_"] [data-testid="stChatMessage"] {width:94%;background:#f4f7f9;border:1px solid #dce7e9;border-radius:3px 18px 18px 18px;padding:1.2rem}
+[class*="st-key-incoming_"] [data-testid="stChatMessage"] {width:94%;background:#fff;border:1px solid #d2e1e0;border-radius:3px 18px 18px 18px;padding:1.2rem}
 [class*="st-key-outgoing_"] [data-testid="stText"] {font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 [class*="st-key-turn_"] [data-testid="stChatMessageContent"] > div {gap:.45rem}
 [class*="st-key-turn_"] [data-testid="stChatMessage"] {animation:arrive .22s ease-out}
@@ -918,7 +918,7 @@ st.html("""
 .shift-values>div{border-left:2px solid #4a7876;padding-left:1rem;display:flex;flex-direction:column;justify-content:space-between}
 .shift-values span{font-size:.97rem;color:#d9f1ee}
 .shift-values strong{font-size:clamp(1.25rem,1.9vw,1.85rem);color:#fff;letter-spacing:-.025em}
-.bill{background:#edf5f1;grid-template-columns: .85fr 1.4fr}
+.bill{background:#e0efeb;grid-template-columns: .85fr 1.4fr}
 .ticket{padding:1.35rem;background:white;box-shadow:0 5px 12px #1745370a;border-bottom:4px dotted #a9c6bd}
 .ticket div{display:flex;justify-content:space-between;gap:.5rem;margin-top:.55rem}
 .ticket div:last-child{border-top:1px dashed #91aca3;padding-top:.5rem}
@@ -943,6 +943,42 @@ st.html("""
 .chat-intro h2{margin:0!important}
 @media(max-width:900px){.shift,.bill{grid-template-columns:1fr;gap:1.1rem;padding:1.15rem}.shift-values>div{padding-left:.7rem}}
 @media(prefers-reduced-motion:reduce){.track i{animation:none}}
+
+/* Keep the canvas tint outside the data marks and the moon behind the text. */
+[data-testid="stMain"]{
+ background:linear-gradient(180deg,#e3f2ee 0,#f2f7f6 25rem);
+}
+.z-head{padding-block:.2rem}
+.z-panel,.shift,.chat-intro{
+ background-color:#072f32;
+ background-image:radial-gradient(circle at 91% -40px,transparent 126px,#98e9cb21 127px,transparent 129px,transparent 155px,#98e9cb17 156px,transparent 158px),
+ radial-gradient(ellipse at right top,#115454 0%,transparent 63%);
+ box-shadow:0 5px 15px #09332d0e;
+}
+.chat-intro{
+ background-image:radial-gradient(circle at calc(100% - 61px) 28px,#104c4c 27px,transparent 28px),
+ radial-gradient(circle at calc(100% - 71px) 34px,#bcec9f 27px,transparent 28px),
+ linear-gradient(105deg,#082f32,#104c4c 85%);
+ padding-right:7rem;
+}
+.st-key-summary.stHorizontalBlock,.z-cities,.schedule,.st-key-trend_panel,
+[data-testid="stMain"] [data-testid="stVegaLiteChart"]{
+ background:#fff;border:1px solid #d6e5e2;border-radius:14px;
+}
+.st-key-summary.stHorizontalBlock{padding:1.15rem .8rem 1rem 1.1rem}
+.z-cities,.schedule{padding:.5rem 1rem}
+.st-key-trend_panel,[class*="st-key-plotpanel_"]{padding:1rem;background:white;border:1px solid #d6e5e2;border-radius:14px}
+[data-testid="stMain"] [data-testid="stVegaLiteChart"]{padding:1rem .65rem .5rem}
+[data-testid="stMain"] :is(.st-key-trend_panel,[class*="st-key-plotpanel_"]) [data-testid="stVegaLiteChart"]{border:0;padding-inline:0}
+[data-testid="stExpander"] details{background:#fff;border-color:#d2e1df}
+[role="tab"][aria-selected="true"]{color:#00574e}
+.z-links a:focus-visible,[role="tab"]:focus-visible{outline:2px solid #007567;outline-offset:2px}
+@media(max-width:680px){
+ .st-key-summary.stHorizontalBlock{padding:.85rem .35rem .85rem .65rem}
+ .z-cities,.schedule,.st-key-trend_panel,[class*="st-key-plotpanel_"]{padding:.5rem}
+ .chat-intro{padding-right:1rem;background-image:none}
+ [data-testid="stMain"] [data-testid="stVegaLiteChart"]{padding:.5rem .2rem}
+}
 </style>
 <header class="z-head"><div class="z-brand"><b>Zippto</b><span>Night Owl</span></div>
 <nav class="z-links"><a href="https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf" target="_blank">Operating review ↗</a>
