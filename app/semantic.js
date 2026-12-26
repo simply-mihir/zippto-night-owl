@@ -848,6 +848,7 @@ const NightOwl = (() => {
       }
     }
     const comparison=t
+      .replace(/\b(?:delivery |shipping )?fee (?:holiday|waiver|suspension)\b/g,'waiver')
       .replace(/\b(?:free shipping|no delivery charge|zero delivery fee|waived delivery fees?)\b/g,'free delivery')
       .replace(/\b(?:move the needle|make a difference|have an impact|have an effect|make a dent)\b/g,'affect')
       .replace(/\b(?:ordering frequency|order frequency|orders per assigned (?:customer|person)|purchase frequency)\b/g,'orders per assigned user')
@@ -1218,6 +1219,9 @@ const NightOwl = (() => {
   };
   function interpretBusiness(input){
     let text=input.toLowerCase().replace(/\s+/g,' ').trim();
+    // Bind the denominator explicitly. Leave every qualifier for the scope parser.
+    text=text.replace(/\b(?:what|which) (?:share|fraction|proportion|percentage|percent) of (?:the )?((?:(?:night|day|overnight|daytime) )?)(?:gross )?gmv\b([^?!]*?)\b(?:went (?:to|towards)|was returned (?:in|as)|came back (?:in|as)|ended up (?:in|as)) refunds?\b/g,'$1refund rate $2')
+      .replace(/\b(?:what|how much) (?:did|does) (?:an? |the )?((?:average|mean) (?:(?:night|day|overnight|daytime) )?(?:basket|ticket|purchase|order)) set (?:us|buyers|shoppers|customers|people|them) back\b/g,'$1 value');
     for(const [role,rules] of Object.entries(roles)){
       if(role==='policy'&&!/\b(?:expect|plan|planning|project|estimate|forecast|predict|budget|anticipate|prepare|allow|brace|expecting)\b/.test(text))continue;
       for(const [pattern,value] of rules){
@@ -1347,6 +1351,7 @@ const NightOwl = (() => {
     if(!previous||typeof input!=='string'||input.length>300)return input;
     let shift=1;
     const text=input.toLowerCase().trim().replace(/[?!\.]+$/,'')
+      .replace(/\b(?:go|move|step|jump|shift|roll) (back|forward|ahead) (\d+|[a-z]+) weeks\b/g,'$2 weeks $1')
       .replace(/\b(\d+|[a-z]+) weeks (earlier|later|ahead|back|forward|after|before)\b/g,(full,n,dir)=>{
         const value=/^\d+$/.test(n)?Number(n):numbers.indexOf(n);
         if(value<1)return full;

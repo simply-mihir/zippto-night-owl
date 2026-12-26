@@ -132,6 +132,7 @@ if __name__ == "__main__":
     index = ROOT / "index.html"
     page = re.sub(r"\?release=[a-f0-9]{16}", "?release="+token, index.read_text())
     page = re.sub(r"// START INSTANT.*?// END INSTANT", lambda _: "// START INSTANT\n"+instant_bundle()+"\n// END INSTANT", page,flags=re.S)
+    page = re.sub(r"// LOCAL PLAN START.*?// LOCAL PLAN END", lambda _: "// LOCAL PLAN START\n"+(ROOT/"app/local-plan.js").read_text()+"// LOCAL PLAN END", page, flags=re.S)
     cube = (ROOT / "app/data/quick.json").read_text().strip().replace("<", r"\u003c")
     page = re.sub(r"const quickData=.*?; // embedded cube", lambda _: "const quickData="+cube+"; // embedded cube", page)
     with (ROOT / "report/tables/experiment_primary.csv").open() as file:

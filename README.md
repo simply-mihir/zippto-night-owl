@@ -90,6 +90,10 @@ The app reads small files in `app/data`, so it does not need the raw download.
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 
+The public dashboard has an optional [on-device LLM planner](app/local-plan.js). Open **Draft a question with local AI** and select **Plan with on-device LLM**. A compatible browser may request a large initial model download. No hosted inference endpoint or API key is required. Normal Ask, batch analysis and Streamlit continue to work independently.
+
+The browser Prompt API receives the question and last successful query in a new session. A structured plan labels the request as new, follow-up or unclear and proposes up to four verbatim substitutions from a fixed vocabulary. The calculator checks spans, protects explicit scope tokens, applies follow-up edits and validates the candidate against available aggregates. Review every filter before running a proposal. Grammar validation cannot prove semantic equivalence. Unsupported devices, failed downloads and rejected plans fall back to the existing draft tools. Clear conversation to remove prior context.
+
 Both chat interfaces run the same [query planner](app/semantic.js). Streamlit uses [a worker bridge](app/shared_query.py) in the public site and Node.js locally. Additional Python analyses use `app/metrics.py`. The extended chat uses a [locally fine-tuned BERT classifier](app/model/README.md) for wording and a constrained query planner for calculations. It needs no API key. Learned interpretations are visible. Experiment and forecast questions use saved tables. Ask one metric at a time and check the displayed scope. Follow a metric query with “by week” or “what about Mumbai?” to refine it. Dashboard filters apply to the Dashboard tab. The other tabs show independently scoped analyses.
 
 ## Layout
