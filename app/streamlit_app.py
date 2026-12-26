@@ -805,7 +805,7 @@ def answer_library():
     st.caption("Select a question to inspect the result and the query that produced it.")
     query = st.text_input("Search by question number or topic", placeholder="Try Q6, refunds or delivery", key="sql_search").strip().lower()
     if not query:
-        st.markdown(sections[0].split("## Summary")[-1])
+        st.markdown(sections[0].split("## Summary")[-1].replace("| # |", "| S.No. |", 1))
     matches = 0
     for section in sections[1:]:
         title, body = section.split("\n", 1)
