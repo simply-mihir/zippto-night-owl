@@ -212,4 +212,10 @@ export PYTHONPATH=src
 | Analytical judgment | [AI assistance, the paid-margin error and its correction](docs/AI_LOG.md) |
 | Handover | [Dashboard walkthrough](docs/WALKTHROUGH.md) · [Build and verification guide](docs/PLAN.md) |
 
-**Data handling** — The current dashboard uses aggregates, some with very few orders. Earlier Git commits contain an order-level extract. Treat the repository history accordingly.
+## Data Governance
+
+**Source and integrity.** The analysis uses the Zippto Night Owl v1.1 dataset supplied for the competition. The [importer](src/zippto/download.py) verifies the archive’s SHA-256 checksum before processing. The [data quality report](report/data_quality.md) documents each cleaning rule and reconciles raw records to delivered orders.
+
+**Dashboard data.** The [export pipeline](src/zippto/public_data.py) calculates metrics locally and publishes aggregate tables for Streamlit. The dashboard receives neither customer identifiers nor individual order records. Narrow filter combinations can still represent very few orders.
+
+**Repository history.** Earlier commits retain a publicly accessible order-level dashboard extract. The aggregation described above applies to the current dashboard release.
