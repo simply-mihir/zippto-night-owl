@@ -612,7 +612,9 @@ const NightOwl = (() => {
     const frequency=new RegExp('\\bbuyers '+qualifiers+
       '(?:who )?(?:bought|ordered|shopped|purchased|placed orders) '+qualifiers+
       '((?:ge|gt|le|lt|eq) \\d+) times\\b');
-    s=s.replace(frequency,'buyers placed $3 orders $1$2').replace(/\s+/g,' ').trim();
+    // Shares already bind the population before the predicate in buyerShare.
+    // Moving qualifiers after it would change the denominator.
+    if(!/\bpercent\b/.test(s))s=s.replace(frequency,'buyers placed $3 orders $1$2').replace(/\s+/g,' ').trim();
     const share=buyerShare(s);
     if(share)s=share;
     if(s.includes('#'))return null;
