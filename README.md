@@ -13,48 +13,57 @@
 **[Live dashboard](https://zippto-night-owl-mihir.streamlit.app/) · [CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · [Operating review](https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf) · [12 answers with SQL](report/answer_table.md)**
 
 Bengaluru · Mumbai · Hyderabad · Gurugram<br>
-28 September – 22 November 2026
+Post-launch study period · 28 September to 22 November 2026
 
 </div>
 
-**Recommendation — Restore the ₹25 night delivery fee and run a four-week trial with fewer stores.** Free delivery brought in more orders, but the extra orders did not recover the lost fees. Charging everyone still leaves a second problem. Sixteen stores cost ₹36,800 every night, even when some receive no orders.
+**Keep overnight delivery on trial, restore the ₹25 fee and test fewer stores for four weeks.** Free delivery increased night orders per assigned user by **14.85%** but reduced contribution by **₹12.48 per assigned user**. Even with the fee restored, projected demand falls short of covering all 16 stores.
+
+This quick-commerce case study combines 16 weeks of order data with a randomized fee experiment involving 42,000 users. The analysis uses DuckDB SQL for order reconciliation, Python for statistical inference and forecasting, and Streamlit for interactive exploration.
 
 [![Zippto dashboard showing post-launch orders, sales, service and contribution](docs/screenshots/overview.png)](https://zippto-night-owl-mihir.streamlit.app/)
 
-[Findings](#findings) · [Dashboard tour](#dashboard-tour) · [Operating trial](#operating-trial) · [Architecture](#architecture) · [Ask the data](#ask-the-data) · [Forecast](#forecast) · [Quick start](#quick-start) · [Evidence](#evidence)
+[Findings](#findings) · [Dashboard tour](#dashboard-tour) · [Operating trial](#operating-trial) · [Architecture](#architecture) · [Ask the data](#ask-the-data) · [Forecast](#forecast) · [Quick start](#quick-start) · [Evidence](#evidence) · [Data governance](#data-governance)
 
 ## Findings
 
-Across 173,726 post-launch deliveries, **29,343 orders (16.89%)** were placed in the midnight window. Night is defined by placement time from 00:00 up to, but excluding, 04:00 IST.
+Of 173,726 delivered orders in the eight weeks after launch, **29,343 (16.89%)** were placed at night. Night runs from midnight to just before 04:00 Indian Standard Time (IST). Day covers the remaining 20 hours. All amounts are in Indian rupees.
 
-| Metric | Night | Day |
+| Post-launch metric | Night | Day |
 |---|---:|---:|
+| Delivered orders | 29,343 | 144,383 |
 | Average order value | ₹475.08 | ₹575.30 |
 | Contribution per order | −₹21.52 | +₹97.17 |
-| Delivered within promise | 80.31% | 66.58% |
+| Refunds as a share of gross merchandise value (GMV) | 2.72% | 1.81% |
+| Delivered within the promised time | 80.31% | 66.58% |
 | Delivered within 10 minutes | 28.35% | 66.58% |
 
 **The delivery promise changes the comparison.** Night customers were promised 15 minutes. Applying the daytime 10-minute target to both periods reverses the apparent service advantage.
 
-**The store network absorbs the order margin.** Each night order contributed ₹48.71 after rider and packaging costs. Charging ₹2,300 for every eligible store-night, including nights with zero orders, added ₹70.23 per order. The base calculation uses 22% of discounted GMV plus delivery fees as revenue. The operating scenarios also deduct 22% of refunded GMV.
+**Why nights lose money.** Revenue equals 22% of GMV after discounts plus delivery fees. After rider and packaging costs, each night order contributed ₹48.71 on average. Keeping 16 stores open for 56 nights at ₹2,300 per store per night cost ₹2,060,800, including nights with no orders. That averages ₹70.23 per order, leaving **−₹21.52**. This calculation follows the cost sheet. The operating scenarios below also deduct 22% of refunded GMV.
 
 ### What the fee experiment established
 
-Both groups could order overnight. Random assignment identifies the effect of waiving the fee. It cannot establish what would have happened without overnight service.
+Both groups could order overnight. The experiment measures the effect of waiving the fee. It cannot isolate the effect of launching night delivery.
 
-| Outcome | Result | Interpretation |
-|---|---|---|
-| Night orders per assigned user | 0.7467 free vs 0.6501 paid | **+14.85%** lift, 95% CI +10.09% to +19.83% |
-| Contribution per assigned user before shared store costs | **−₹12.48** change | 95% CI −₹14.16 to −₹10.80 |
-| Order lift in weeks 7–8 | +3.7% | The 95% CI spans −2.2% to +9.9%, leaving the late effect uncertain. |
+| Night outcome | Free delivery (21,098 users) | ₹25 fee (20,902 users) | Effect of waiver (95% confidence interval) |
+|---|---:|---:|---|
+| Users placing at least one order | 21.53% | 21.18% | +0.35 percentage points (−0.43 to +1.14) |
+| Orders per assigned user | 0.7467 | 0.6501 | +14.85% relative lift (+10.09% to +19.83%) |
+| Average order value | ₹475.54 | ₹474.54 | +₹0.99 (−₹4.21 to +₹6.19) |
+| Contribution per assigned user before shared store costs | ₹27.82 | ₹40.30 | −₹12.48 (−₹14.16 to −₹10.80) |
 
-The analysis keeps all 42,000 assigned users, including those who never ordered. Among the 8,968 night buyers, **85.72%** ordered at least twice. Across everyone assigned, only 2.19% of the free group and 2.20% of controls ordered in both final weeks. Frequent repeat use among buyers offers little evidence that free delivery created a lasting habit.
+The analysis keeps users in their assigned groups, including nonbuyers. Effects use unrounded estimates. Pre-launch ordering was similar across groups. Adjusting for a three-day difference in average account age left the conclusion unchanged.
+
+**Did the waiver build a habit?** Among 8,968 night buyers, 85.72% ordered at least twice. Across all assigned users, 2.19% of the free group and 2.20% of the paid group ordered at night in both weeks 7 and 8. Order lift over those weeks was 3.7% (95% confidence interval −2.2% to +9.9%). The waiver was still active, so persistence after withdrawal remains unknown.
+
+**Did night buyers order more during the day?** Night buyers averaged 3.439 daytime orders after launch versus 3.437 for other users. Customers chose whether to order at night, so this [cohort comparison](report/bonus.md) is descriptive.
 
 [Review assignment balance, conversion, frequency, basket size and weekly effects →](report/experiment.md)
 
 ## Dashboard tour
 
-[Open Streamlit](https://zippto-night-owl-mihir.streamlit.app/) and select **Night only** to reproduce the 29,343-order view. Use **Filters** to compare cities, weeks, hour bands and experiment groups. Select a city to inspect stores, or open **Drill down** for store-by-week comparisons. If the app is asleep, select the wake button and allow it to restart.
+[Open Streamlit](https://zippto-night-owl-mihir.streamlit.app/) and select **Night only** to reproduce the 29,343-order view. Use **Filters** to compare cities, weeks, hour bands and experiment groups. Filters apply only to the **Dashboard** tab. Select a city to inspect stores, or open **Drill down** for store-by-week comparisons. If the app is asleep, select the wake button and allow it to restart.
 
 | Margin · Where does contribution turn negative? | Experiment · Does the lift persist? |
 |:---:|:---:|
@@ -78,23 +87,23 @@ flowchart TD
     F --> G["Apply city-specific rollout and stop rules"]
 ```
 
-If half the displaced orders move to another store and closed-store costs are fully avoidable, the trial projects a **₹98,031 loss** versus a ₹223,011 loss at full coverage. The ₹124,980 difference is a projected saving. The trial still runs at a loss.
+**Projected four-week outcome.** If remaining stores fulfil half the displaced orders, rider rates stay constant and all closed-store costs are avoidable, the trial would lose **₹98,031** after the refund adjustment. Keeping all 16 stores open at the same ₹25 fee would lose ₹223,011. The projected saving is **₹124,980**. An extra ₹5 per delivery on reduced nights cuts that saving to ₹96,601.
+
+**Proposed safeguard.** Restore coverage if late deliveries or cancellations rise by more than two percentage points relative to matched full-coverage nights for two consecutive weekly reviews. At week four, assess each city against its [break-even threshold and stop rules](report/decision.md#trial-and-stop-rule).
 
 <details>
 <summary><strong>Eight-week scenarios and the network choice</strong></summary>
 
-These estimates apply each policy for eight weeks, unlike the four-week trial that alternates coverage.
+The first row uses observed orders. The other rows project eight weeks under a single policy, assuming everyone orders like the paid control group. Transfer is the share of displaced orders fulfilled by remaining stores.
 
 | Operating policy | Refund-adjusted contribution |
 |---|---:|
-| Existing waiver, 16 stores | −₹714,893 |
+| Observed mix of free and paid delivery, 16 stores | −₹714,893 |
 | Paid delivery, 16 stores | −₹446,021 |
-| Paid delivery, 6 stores in Bengaluru and Mumbai, 50% transfer | +₹142,896 |
+| Paid delivery, 6 stores across Bengaluru and Mumbai only, 50% transfer | +₹142,896 |
 | Paid delivery, 10 stores across four cities, 50% transfer | +₹53,898 |
 
-At current rider costs, ten stores outperform six above **81.3% transfer**. Measuring how many displaced customers still order is critical to deciding whether to retain all four cities.
-
-[City thresholds and stop rules](report/decision.md#trial-and-stop-rule)
+At 50% transfer, the six-store option has higher projected contribution but ends overnight service in Hyderabad and Gurugram. The ten-store option preserves access in all four cities and overtakes six above **81.3% transfer** at current rider costs. The trial tests whether continued service in each city can cover its costs.
 
 </details>
 
@@ -126,31 +135,34 @@ flowchart LR
 | Analysis | [Experiment](src/zippto/experiment.py) · [Forecast](src/zippto/forecast.py) · [Reports](src/zippto/report_pdf.py) | Estimate effects at the assignment level and publish decision tables alongside the PDFs. |
 | Serving | [Aggregate export](src/zippto/public_data.py) · [Metrics](app/metrics.py) · [Streamlit](app/streamlit_app.py) | Query Parquet with DuckDB in memory and serve the interactive views from the same published release. |
 
-**Row reconciliation across 16 weeks**
+### Row reconciliation across 16 weeks
 
-| Raw rows | Duplicates | Test rows | Refund rows | Cancellations | Delivered orders |
-|---:|---:|---:|---:|---:|---:|
-| 340,249 | −3,702 | −900 | −10,005 | −8,661 | **316,981** |
+| Processing step | Rows removed from the order count | Rows remaining |
+|---|---:|---:|
+| Load raw records | 0 | 340,249 |
+| Keep one row per order ID | 3,702 | 336,547 |
+| Exclude test orders | 900 | 335,647 |
+| Attach refund records to original orders | 10,005 | 325,642 |
+| Exclude cancelled orders | 8,661 | **316,981** |
 
-Removing refund rows from the order count preserves their monetary effect in net GMV. Only 1,133 duplicate rows were exact copies, so matching entire rows would have inflated the order count.
+The final count covers eight weeks before launch and eight weeks after. Only 1,133 duplicate rows were exact copies, so deduplication used order IDs. Refund amounts reduce net GMV in the original order’s period. City corrections and UTC conversions change classifications without removing rows. See the [exception register](report/data_quality.md) for counts and checks.
 
 ## Ask the data
 
 [![Ask Night Owl returning contribution per night order in each city](docs/screenshots/chat.png)](https://zippto-night-owl-mihir.streamlit.app/)
 
-Try **“Night margin by city”**. The answer shows Bengaluru closest to break-even at −₹1.77 per order and Hyderabad furthest away at −₹52.14. Use a follow-up to change the city or period. Specify the scope in the question rather than assuming the chart filters carry over.
+Try **“Night margin by city”**. The answer shows Bengaluru closest to break-even at −₹1.77 per order and Hyderabad furthest away at −₹52.14. Use a follow-up to change the city or period. Include filters in your question. Enter **Q6** to retrieve the published contribution result and its SQL.
 
 ```mermaid
 flowchart TD
-    Q["Question and last understood turn"] --> R["Resolve follow-up context"]
-    R --> S["Match metric, scope and grouping"]
-    S --> V{"Supported and unambiguous?"}
-    V -->|Yes| C["Calculate from published data"]
-    V -->|Unresolved intent| B["Local BERT intent classifier"]
-    B --> T{"Passes validation?"}
-    T -->|Yes| C
-    T -->|No| U["Request clarification or explain limits"]
-    C --> A["Return result with scope"]
+Q["Question and context"] --> R{"Request type"}
+    R -->|Q1 to Q12| P["Published answer and SQL"]
+    R -->|Business question| S["Resolve metric, filters and grouping"]
+    S -->|Recognized| V{"Valid and supported?"}
+    S -->|Unclear phrasing| B["Try local BERT intent classification"]
+    B --> V
+    V -->|Yes| C["Calculate from published data and show scope"]
+    V -->|No| U["Ask for clarification or explain limits"]
 ```
 
 The [Python coordinator](app/ask.py) calls the [shared query engine](app/shared_query.py) and [JavaScript interpreter](app/semantic.js). The [fine-tuned classifier](app/language.py) helps recognize intent. Calculations use predefined metrics and validated conditions. The live app does not execute model-generated SQL or require a hosted LLM key.
@@ -159,11 +171,17 @@ The [Python coordinator](app/ask.py) calls the [shared query engine](app/shared_
 
 ## Forecast
 
-For the next four weeks, plan around **13,995 night orders** if the original fee mix and coverage continue. This estimate equally weights a seasonal repeat and a fitted demand-decay model. Restoring the fee changes the planning assumptions.
+The forecast covers **23 November to 20 December 2026**. The staffing estimate combines a repeat of the latest week with a model of how demand changes after launch. A separate simulation compares fee policies while holding store coverage constant.
 
-Only eight weeks of overnight history are available. The separate policy simulation estimates 13,847 orders under the original mix. Its uncertainty interval belongs to that simulation alone. Use the [weekly staffing table](report/tables/forecast_staffing.csv) and [backtests](report/bonus.md) to assess capacity risk.
+| Planning question | Expected night orders over 28 nights | Uncertainty |
+|---|---:|---|
+| How much capacity should we plan under the original fee mix? | **13,995** | 13,809–14,227 using the 10th and 90th percentiles of resampled weekly errors |
+| What does the fee model predict under the original mix? | 13,847 | Simulated 80% interval of 13,650–14,046 |
+| What if everyone pays ₹25? | 13,684 | Simulated 80% interval of 13,477–13,896 |
 
-**Daytime spillover** was small in the observed cohorts. Night buyers averaged 3.439 daytime orders after launch versus 3.437 for other users. Customers chose whether to order at night, so this comparison is descriptive.
+Compare the last two rows to estimate the pricing effect. The proposed trial also changes store coverage, so its volume depends on how many displaced orders transfer.
+
+Only eight weeks of night demand were available. In the 28-night backtest, actual demand exceeded the fee model’s simulated 80% range. Allow spare capacity when using the [weekly staffing plan](report/tables/forecast_staffing.csv). See the [backtests and assumptions](report/bonus.md).
 
 ### Prospective forecast check
 
@@ -171,7 +189,7 @@ The source data ends on 22 November 2026. The [first independent evaluation](rep
 
 ## Quick start
 
-Use Python 3.12 and Node.js 22 or later. The published dashboard data is included in the repository.
+Use Python 3.12 and Node.js 22 or later. The commands below use a POSIX shell on macOS or Linux. The repository includes the dashboard data, so the original archive is needed only for a full rebuild.
 
 ```bash
 git clone https://github.com/simply-mihir/zippto-night-owl.git
