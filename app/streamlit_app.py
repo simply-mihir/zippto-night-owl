@@ -163,7 +163,7 @@ def dashboard() -> None:
         return
     row = total.iloc[0]
     margin_name = "Margin per order" if cost_included else "Margin per order, before store cost"
-    with st.container(horizontal=True, gap="medium", key="summary"):  # wraps on narrow screens instead of cutting numbers off
+    with st.container(horizontal=True, gap="medium", horizontal_alignment="distribute", key="summary"):  # wraps on narrow screens instead of cutting numbers off
         for metric in ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time"):
             st.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]), width="content")
     if not cost_included:
@@ -625,14 +625,12 @@ st.html("""
 [data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-size:clamp(1.25rem,2vw,1.85rem);font-weight:600;letter-spacing:-.025em}
 [data-testid="stMetricLabel"] p {font-size:.86rem;font-weight:500}
 [data-testid="stMetric"] {padding-block:.3rem}
-.st-key-summary {border-block:1px solid #cbd9dc;background:#f4f8f8;padding:.65rem 1rem}
-.st-key-summary [data-testid="stHorizontalBlock"] {justify-content:space-between}
+.st-key-summary {border-block:1px solid #cbd9dc;background:rgba(70,148,141,.07);padding:.65rem 1rem}
 [data-baseweb="tab-list"] {gap:1.45rem}
 [data-baseweb="tab"][aria-selected="true"] p {font-weight:650}
 [data-testid="stCaptionContainer"] p {line-height:1.5}
 @media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-inline:1rem}
 .st-key-summary [data-testid="stMetric"]{min-width:7rem}}
-@media(prefers-color-scheme:dark){.st-key-summary{background:rgba(70,148,141,.08)}}
 </style>
 """)
 st.title("Zippto Night Owl")
