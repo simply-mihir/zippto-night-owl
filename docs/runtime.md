@@ -35,3 +35,9 @@ Open http://localhost:8501 and check /_stcore/health. For a managed host, route 
 
 
 [Deploy the Docker service on Render](https://render.com/deploy?repo=https://github.com/simply-mihir/zippto-night-owl) using the repository blueprint. This opens hosting setup and requires an authorized account. The free instance can sleep. Keep the Pages dashboard as the submission entry point.
+
+## Interpreting business questions
+
+The shared planner binds comparison direction, basket units, price operators and fee policies before evaluating filters. The policy route checks remaining words against the published scenario scope. Unsupported horizons and subgroups need clarification.
+
+For “how much of GMV was refunded”, the calculator reports both refunded rupees and their share of gross GMV. For a typical checkout value, it reports the mean and median when the requested selection has a published percentile. It never averages weekly medians to produce a missing period median. The [scope tests](../tests/test_semantic_roles.py) compare both measures with order-level SQL.

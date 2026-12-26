@@ -1156,15 +1156,86 @@ const NightOwl = (() => {
     plan.clock={start,end,label:fmt(start)+'–'+fmt(end)};
     return plan;
   }
-  function run(db,input){
+  // Bind business concepts before token normalization. Each role consumes only
+  // its own words. Unknown modifiers stay in the scope for compiler validation.
+  const roles={
+    basket:[
+      [/\b(?:average|mean) (night |overnight |daytime |day )?(?:basket|checkout|order|cart|ticket|purchase|transaction) worth\b/g,'$1aov']
+    ],
+    rank:[
+      [/\b(?:earned|generated|posted|recorded|produced|made|yielded|delivered) (?:the )?(least|most|smallest|largest|lowest|highest) (?=(?:unit |per.order )?(?:profit|contribution|margin|earnings|gmv|revenue)\b)/g,
+        (_,v)=>/least|smallest|lowest/.test(v)?'lowest ':'highest '],
+      [/\b(?:per.order|unit) (?:contribution(?: margin)?|profit|earnings)\b/g,'margin per order']
+    ],
+    threshold:[
+      [/\b(?:cleared|clearing|surpassed|surpassing|topped|went (?:past|above)|were priced higher than) (?=₹|rs\.?\s*\d|inr\s*\d)/g,'were worth more than '],
+      [/\b(?:came in below|came in under) (?=₹|rs\.?\s*\d|inr\s*\d)/g,'were worth less than ']
+    ],
+    policy:[
+      [/\b(?:give|gave|offer|offered|extend) (everyone|everybody|all (?:users|buyers|customers)) free (?:night )?delivery\b/g,'everyone gets free delivery'],
+      [/\b(?:waive|waiving|waived|remove|drop) (?:the )?(?:delivery )?(?:fee|fees|charge|charges) for (?:everyone|everybody|all(?: users| customers| buyers)?)\b/g,'everyone gets free delivery'],
+      [/\b(?:make|making|made) (?:night )?(?:delivery|deliveries) free for (?:everyone|everybody|all)\b/g,'everyone gets free delivery'],
+      [/\b(?:plan for|prepare for|budget for|allow for|brace for|be planning for|be expecting)\b/g,'expect']
+    ]
+  };
+  function interpretBusiness(input){
+    let text=input.toLowerCase().replace(/\s+/g,' ').trim();
+    for(const [role,rules] of Object.entries(roles)){
+      if(role==='policy'&&!/\b(?:expect|plan|planning|project|estimate|forecast|predict|budget|anticipate|prepare|allow|brace|expecting)\b/.test(text))continue;
+      for(const [pattern,value] of rules){
+        const next=text.replace(pattern,value);
+        text=next;
+      }
+    }
+    if(/\b(?:subscribers?|subscription|membership|premium users|members only)\b/.test(text))
+      reject('Subscriber status is unavailable. You can compare experiment groups or repeat buyers.');
+    if(/\b(?:containing|included|including|with)\s+(?:milk|bread|eggs|groceries|fruit|dairy)\b|\b(?:sku|product category|line items)\b/.test(text))
+      reject('Order totals are available, but the dataset has no basket contents or product categories.');
+    if(/\b(?:permanent(?:ly)?|lasting|long.term|after withdrawal)\b/.test(text)&&/\b(?:retention|habit|retained|loyalty)\b/.test(text))
+      reject('The eight-week fee test cannot establish lasting retention after withdrawal. Both groups had night access and the offer was still running.');
+    const typical=/\b(?:typical|usual|standard) ((?:(?:night|day|overnight|daytime) )?)(?:checkout|transaction|purchase|order|cart) (?:size|amount|value|spend|worth)\b/;
+    if(typical.test(text)&&!/\b(?:average|median|mean|percentile)\b/.test(text)){
+      const band=typical.exec(text)[1];
+      return {text,measures:[
+        ['aov','Mean basket',text.replace(typical,band+'aov')],
+        ['quantile','Median basket',text.replace(typical,band+'median order value')]
+      ]};
+    }
+    const refund=/\b(?:did we |was |were |did customers )?(?:give back|pay back|send back|hand back|return|receive|given back|paid back|returned|reimbursed|refunded)(?: (?:as|in|through|via) refunds?)?\b/;
+    if(!/\b(?:percentage|percent|share|fraction|rate)\b/.test(text)&&/\bhow much of\b/.test(text)&&/\b(?:gmv|gross sales|gross merchandise value)\b/.test(text)&&refund.test(text)&&/\b(?:refunds?|refunded|reimbursed)\b/.test(text)){
+      const scope=text.replace(/\bhow much of (?:the )?/,'').replace(/\b(?:gross merchandise value|gmv|gross sales)\b/,'').replace(refund,'').trim();
+      return {text,measures:[['refundsum','Refunded GMV','refund amount '+scope],['refundrate','Share of GMV','refund rate '+scope]]};
+    }
+    return {text};
+  }
+  function pairedAnswer(db,frame){
+    const answers=frame.measures.map(([metric,label,question])=>{
+      const result=run(db,question,true);
+      if(metric==='quantile'&&!result.ok&&result.text.includes('At least 20 orders'))
+        return {metric,label,result:{text:'Unavailable for this selection. Try one week or the full launch period.',value:null}};
+      if(!result.ok||result.metric!==metric||result.rows.length!==1||result.rows[0].label)
+        reject('Specify one measure and a single scope. Available measures: '+frame.measures.map(x=>x[1]).join(' or ')+'.');
+      return {metric,label,result};
+    });
+    const first=answers[0].result;
+    return {...first,text:answers.map(({label,result})=>label+' · '+result.text).join('\n'),
+      detail:'Selection · '+first.rows[0].scope,
+      measures:answers.map(({metric,result})=>({metric,value:result.value}))};
+  }
+  function run(db,input,compiled=false){
     try{
       if(typeof input!=='string'||input.length>360)reject('Use one short question.');
+      if(!compiled){
+        const frame=interpretBusiness(input);
+        if(frame.measures)return pairedAnswer(db,frame);
+        input=frame.text;
+      }
       const nearest=/\b(?:came |comes |is )?(?:closest|nearest) to break(?:ing)?[ -]even per (?:order|delivery)\b/i;
       const distance=nearest.test(input);
       input=paraphrase(distance?input.replace(nearest,'highest margin per order').replace(/including (?:fixed )?store (?:overhead|costs?)/i,''):input);
       const info=summary(db,input);
       if(info?.text)return info;
-      if(/\b(?:delhi|pune|chennai|kolkata|jaipur|noida|goa|ahmedabad|lucknow)\b/.test(input))
+      if(/\b(?:nagpur|delhi|pune|chennai|kolkata|jaipur|noida|goa|ahmedabad|lucknow)\b/.test(input))
         reject('This dataset covers Bengaluru, Mumbai, Gurugram and Hyderabad only. Choose a covered city.');
       if(/\b(?:age|aged|years? old|demographics?)\b/.test(input))reject('The dataset has no customer or rider ages. Try filtering by city, week or assignment.');
       if(/\b(?:cancelled|canceled|cancellations?)\b/.test(input))reject('The dashboard includes delivered orders only. Cancellations are excluded during cleaning.');
