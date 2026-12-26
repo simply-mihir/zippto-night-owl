@@ -1179,6 +1179,40 @@ const NightOwl = (() => {
       p.week&&'in week '+p.week,p.by&&'by '+p.by].filter(Boolean).join(' ');
     return run(db,query).ok?query:null;
   }
-  return {run,normalize,compile,resolve,turn,schema,proposal};
+  // Keep explicit scope authoritative even when a generator supplies a
+  // syntactically valid but conflicting plan. Only infer an unresolved metric.
+  function grounded(db,input,model){
+    try{
+      if(model!==undefined&&!proposal(db,model))return null;
+      const t=normalize(paraphrase(input)).replace(/\bmidnight\b/g,'night');
+      if(/\b(?:outside|except|excluding|not|without|vs|versus|before|after|between|last|first|previous|median|weeks|percent|rs|gt|lt|ge|le|prelaunch|fullperiod|weekend|weekday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(t))return null;
+      const p={};
+      for(const field of ['city','arm','period']){
+        const hits=schema[field].filter(v=>t.split(' ').includes(v.toLowerCase()));
+        if(hits.length>1)return null;
+        if(hits.length)p[field]=hits[0];
+      }
+      const week=/\bweek (\d+)\b/.exec(t);
+      if(week)p.week=Number(week[1]);
+      if(/\d/.test(t.replace(/\bweek \d+\b/,'')))return null;
+      const by=[...t.matchAll(/\b(?:by|each|across|per) (city|cities|week|group)s?\b/g)];
+      if(by.length>1)return null;
+      if(by.length)p.by=by[0][1]==='cities'?'city':by[0][1];
+      const metrics=[
+        ['aov',/\baov\b|\b(?:average|mean)\b.{0,24}\b(?:basket|cart|order|ticket)s?\b.{0,12}\b(?:cost|worth|spend|value|size)\b/],
+        ['gmv',/\bgmv\b/],['net gmv',/\bnetgmv\b/],
+        ['margin per order',/\b(?:margin|profit) per (?:order|delivery)\b/],
+        ['repeat rate',/\brepeatrate\b/],['refund rate',/\brefundrate\b/],['on time rate',/\bontime rate\b/],
+        ['orders',/\b(?:count|how many|number of)\b.*\borders\b/]
+      ].filter(([,re])=>re.test(t));
+      if(metrics.length>1)return null;
+      p.metric=metrics[0]?.[0]||model?.metric;
+      const outcomes=t.match(/\b(?:late|refunded)\b/g)||[];
+      if(outcomes.length>1&&!/\b(late (?:or|and) refunded|refunded (?:or|and) late)\b/.test(t))return null;
+      if(outcomes.length)p.outcome=outcomes.length===1?outcomes[0]:/\bor\b/.test(t)?'late or refunded':'late and refunded';
+      return proposal(db,p);
+    }catch{return null}
+  }
+  return {run,normalize,compile,resolve,turn,schema,proposal,grounded};
 })();
 if(typeof module!=='undefined')module.exports=NightOwl;

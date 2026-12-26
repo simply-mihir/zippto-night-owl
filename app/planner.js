@@ -17,17 +17,13 @@ self.onmessage=async ({data:{question,schema}})=>{
       });
     }
     self.postMessage({generating:true});
-    const system='Translate one grocery analytics request into a JSON object. Use only these fields and exact values: '+JSON.stringify(schema)+
-      '. Omit unspecified fields. Never answer with numbers or SQL. If unsupported return {}.';
-    const messages=[{role:'system',content:system},
-      {role:'user',content:'Typical basket spend overnight in Bombay in week 13?'},
-      {role:'assistant',content:'{"metric":"aov","city":"Mumbai","period":"night","week":13}'},
-      {role:'user',content:'Break out profit per delivery across markets'},
-      {role:'assistant',content:'{"metric":"margin per order","by":"city"}'},
-      {role:'user',content:question}];
-    const [output]=await generator(messages,{max_new_tokens:90,do_sample:false,return_full_text:false});
+    const system='Classify the grocery question. Reply with one label only: '+schema.metric.join(', ')+
+      ', unknown. AOV is average basket spend. GMV is gross sales. Use unknown for unsupported measures.';
+    const [output]=await generator([{role:'system',content:system},{role:'user',content:question}],
+      {max_new_tokens:8,do_sample:false,return_full_text:false});
     const text=output.generated_text;
-    const plan=JSON.parse((typeof text==='string'?text:text.at(-1).content).trim().replace(/^```(?:json)?\s*|\s*```$/g,''));
+    const metric=(typeof text==='string'?text:text.at(-1).content).trim().toLowerCase().replace(/[.]+$/,'');
+    const plan={metric};
     self.postMessage({plan});
   }catch{self.postMessage({failed:true})}
 };

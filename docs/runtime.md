@@ -6,9 +6,9 @@ GitHub Pages serves the dashboard and calculator in one versioned release. Essen
 
 ## Optional local generation
 
-Open **Draft a question with local AI** after typing a single question. Transformers.js 3.8.1 runs [Qwen2.5 0.5B Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/tree/22942cb7d7ba4cc81bb4673549ca4d4614469b5e) with ONNX Runtime WASM and 4-bit weights in a dedicated worker. This is a pretrained model with examples in its prompt. The separately trained intent classifier remains in extended chat.
+Open **Draft a question with local AI** after typing a single question. Transformers.js 3.8.1 runs [Qwen2.5 0.5B Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/tree/22942cb7d7ba4cc81bb4673549ca4d4614469b5e) with ONNX Runtime WASM and 4-bit weights in a dedicated worker. This is a pretrained model with a closed set of metric labels. The separately trained intent classifier remains in extended chat.
 
-The worker receives one question and the allowed field vocabulary. It downloads third-party runtime and model files on request. No inference service receives the question. Use a desktop browser with sufficient free memory and bandwidth. Unloading stops the worker. Browser caches can retain downloaded files.
+Explicit measurements bypass inference. The model can suggest only the measure. The local parser keeps control of filters and grouping. The worker receives one question and the allowed field vocabulary. It downloads third-party runtime and model files on request. No inference service receives the question. Use a desktop browser with sufficient free memory and bandwidth. Unloading stops the worker. Browser caches can retain downloaded files.
 
 The calculator accepts a closed set of metric, city, period, week, arm, outcome and grouping values. It rejects unsupported combinations. A valid plan can still miss a condition. The user sees the original and proposed scope, edits the draft and submits it separately. The model cannot submit SQL or supply numeric answers. Drafts start a new conversation. The ordinary Ask button remains available even if inference times out.
 

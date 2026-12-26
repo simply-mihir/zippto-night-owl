@@ -141,3 +141,24 @@ def test_generated_plans_are_untrusted():
         {metric:'orders',city:'Delhi'},{metric:'gmv',outcome:'late'},{metric:'orders',week:13,by:'week'}])
         assert.equal(api.proposal(db,p),null);
     """],cwd=ROOT,check=True)
+
+
+def test_explicit_scope_beats_generated_scope():
+    import subprocess
+    subprocess.run(['node','-e',"""
+      const api=require('./app/semantic.js'),db=require('./app/data/instant.json');
+      const assert=require('node:assert/strict');
+      const wrong={metric:'orders',by:'city',period:'night'};
+      for (const [q,expected] of [
+        ['In Bangalore what did the average midnight basket cost?', 'Bengaluru night aov'],
+        ['How many orders reached customers late in Mumbai in week 15?', 'count Mumbai late orders in week 15'],
+        ['Break down night GMV by city','night gmv by city'],
+        ['How many night orders were refunded in Gurgaon in week 11?', 'count Gurugram refunded night orders in week 11']
+      ]) {
+        assert.equal(api.grounded(db,q),expected);
+        assert.equal(api.grounded(db,q,wrong),expected);
+      }
+      assert.equal(api.grounded(db,'Sales in Hyderabad at night',{metric:'gmv'}),'Hyderabad night gmv');
+      assert.equal(api.grounded(db,'Sales in week 13 except Mumbai',{metric:'gmv'}),null);
+      assert.equal(api.grounded(db,'Sales by city',{metric:'unsupported'}),null);
+    """],cwd=ROOT,check=True)
