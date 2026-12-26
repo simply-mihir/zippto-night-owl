@@ -1,4 +1,8 @@
-# Testing the opening calculator
+# Calculator validation and regression evidence
+
+[AI review](../AI_LOG.md) · [Rebuild procedure](../PLAN.md)
+
+The evaluations below cover specific calculator revisions. First attempts measure performance before corrections. Replays check whether known cases still pass. The native browser model has a [separate evaluation](../AI_LOG.md#live-model-observations).
 
 The browser computes from aggregate counts and sums. Order value comparisons use sparse rupee histograms for whole-rupee cutoffs. An equality count keeps “more than” separate from “at least”. Disjoint cells encode timing, discounts, fee and refund state. For shares, the reference set is filtered first and the selected set is evaluated within it. Buyer intersections use counts prepared before customer keys are removed. No user text is passed to SQL.
 

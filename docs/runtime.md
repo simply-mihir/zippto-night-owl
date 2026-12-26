@@ -4,6 +4,14 @@
 
 GitHub Pages serves the dashboard and calculator in one versioned release. Essential queries run directly over the embedded aggregates. The store drill-down loads separately. Weekly experiment intervals, daytime cohorts, staffing scenarios and SQL are available without a Python session. The extended Streamlit view still starts stlite on demand.
 
+## On-device query review
+
+The [native planner](../app/local-plan.js) runs only when requested. The shared calculator first resolves the previous question and computes any supported result. Chrome receives the resolved question and selects an order count, gross GMV, net GMV, AOV, contribution per order, refund rate, repeat rate, on-time rate or an abstention.
+
+A compiled query must agree with the proposed measure. For simpler unresolved requests, the planner checks the remaining vocabulary and the explicit filters before allowing a proposal. The user reviews the scope. No generated SQL is accepted.
+
+A first use can require a model download. Initialization runs in the background for up to two minutes, with a separate 20-second limit for classification. Unsupported browsers and declined proposals retain the calculator or draft tools. See the [observed limitations](AI_LOG.md#live-model-observations).
+
 ## Local intent classification
 
 Explicit measures use the calculator directly. When Ask cannot resolve a measure, it can offer a draft for review. Both Ask and the separate Draft control use the same [fine-tuned BERT checkpoint](../app/model/README.md) as Streamlit. It downloads about 781 KiB from this site on the first eligible request and verifies the SHA-256 digest before decoding the pinned NumPy archive. Browser inference uses typed arrays and native decompression. No external model service, CDN runtime or API key is needed for drafting.
