@@ -4,7 +4,7 @@
 
 Bengaluru, Mumbai, Hyderabad and Gurugram · 28 September–22 November 2026
 
-[Operating review (PDF)](report/zippto_report.pdf) · [CFO memo (PDF)](report/cfo_memo.pdf) · [Live dashboard and chat](https://simply-mihir.github.io/zippto-night-owl/) · [12 answers and SQL](report/answer_table.md)
+[Operating review (PDF)](report/zippto_report.pdf) · [CFO memo (PDF)](report/cfo_memo.pdf) · [Public Streamlit dashboard and chat](https://zippto-night-owl-mihir.streamlit.app/) · [12 answers and SQL](report/answer_table.md)
 
 ## Decision
 
@@ -32,6 +32,12 @@ At 50% transfer of displaced orders, the **four-week trial** is projected to los
 | All users pay, 10 stores across four cities, 50% transfer | +₹53,898 |
 
 The ten-store option overtakes six at **81.3% transfer** under current rider costs. The trial measures whether that assumption is realistic. See the [city thresholds and stop rules](report/decision.md#trial-and-stop-rule).
+
+## Using the dashboard
+
+[Open Streamlit](https://zippto-night-owl-mihir.streamlit.app/) without signing in. If the free app is asleep, select the wake button and allow it to restart.
+
+The dashboard opens on all 173,726 post-launch deliveries. Select **Night only** to see 29,343 orders. Change the weeks, city, hour band or experiment group to update the six measures and charts. Select one city to filter by store or use **Drill down** for a store-by-week comparison. **Ask the data** uses the scope in your question.
 
 ## Evidence and methods
 

@@ -5,7 +5,7 @@ import subprocess
 
 def test_local_plan():
     source = Path("app/local-plan.js").read_text()
-    assert source in Path("index.html").read_text()
+    assert source in Path(".github/fixtures/browser.html").read_text()
     subprocess.run(["node", "-"], input="""
 const NightOwl=require('./app/semantic'), db=require('./app/data/instant.json');
 const assert=require('node:assert/strict');
@@ -57,7 +57,7 @@ const assert=require('node:assert/strict');
 
 
 def test_review_and_fallback():
-    page = Path("index.html").read_text()
+    page = Path(".github/fixtures/browser.html").read_text()
     handler = page[page.index("let priorQuestion="):page.index("el('clearContext').onclick=")]
     subprocess.run(["node", "-"], input="""
 const assert=require('node:assert/strict');
@@ -91,7 +91,7 @@ globalThis.LanguageModel={availability:async()=>'available'};
 def test_dashboard_release_is_idempotent():
     import pytest
     from zippto.release import render_readout
-    page = Path("index.html").read_text()
+    page = Path(".github/fixtures/browser.html").read_text()
     assert render_readout(render_readout(page)) == page
     for broken in [page + "<h3>Forecast for", page.replace("<!-- END READOUT -->", "")]:
         with pytest.raises(ValueError):

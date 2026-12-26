@@ -3,7 +3,7 @@ import pandas as pd
 
 import metrics as m
 
-BLUE, ORANGE = "#1268b3", "#c74b1d"
+BLUE, ORANGE = "#006F68", "#BD501F"
 
 
 def week_label(week):
@@ -20,7 +20,7 @@ def chart(data, layers, height=290):
     import json
     return dict(data=dict(values=json.loads(data.to_json(orient="records",date_format="iso"))),
                 height=height, layer=layers,
-                config=dict(view=dict(stroke=None),axis=dict(gridColor="#e6edf5",labelFontSize=12),
+                config=dict(view=dict(stroke=None),axis=dict(gridColor="#E3EAED",labelFontSize=12),
                             legend=dict(orient="top",labelLimit=240)))
 
 
@@ -38,7 +38,7 @@ def line(data,x,y,title,group=None,interval=None,threshold=None,temporal=False):
     tooltip=[field(x,horizontal["type"]),field(y,title=title)]
     enc=dict(x=horizontal,y=vertical,tooltip=tooltip)
     if group:
-        enc["color"]=field(group,"nominal",scale=dict(range=[BLUE,ORANGE,"#087969","#7b49a0"]))
+        enc["color"]=field(group,"nominal",scale=dict(range=[BLUE,ORANGE,"#36568C","#7b49a0"]))
         tooltip.append(field(group,"nominal"))
     layers=[]
     if interval:

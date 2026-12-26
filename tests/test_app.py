@@ -259,3 +259,20 @@ def test_store_headline_matches_quick_view():
     assert not at.exception and values(at)["Orders"]=="1,111"
     at.button(key="reset").click().run()
     assert not at.exception and values(at)["Orders"]=="173,726"
+
+
+def test_public_streamlit_entry_and_night_shortcut():
+    from pathlib import Path
+    root = Path(APP).resolve().parents[1]
+    url = "https://zippto-night-owl-mihir.streamlit.app/"
+    assert url in (root / "README.md").read_text()
+    assert f'content="0; url={url}"' in (root / "index.html").read_text()
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.button(key="night_only").click().run()
+    assert not at.exception
+    assert values(at)["Orders"] == "29,343"
+    assert values(at)["Margin per order"] == "-₹21.52"
+    at.text_area[0].set_value("Q12\nHow many night orders?").run()
+    next(button for button in at.button if button.label == "Run questions").click().run()
+    assert not at.exception
+    assert "29,343" in at.session_state["batch_results"][1]["Answer"]

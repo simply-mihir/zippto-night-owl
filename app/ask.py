@@ -915,7 +915,13 @@ def common_result(result):
 
 
 def dashboard_answer(con, question: str) -> Answer:
-    result = shared_query.query(question)
+    return resolve_result(con, question, shared_query.query(question))
+
+
+def resolve_result(con, question, result):
+    """Apply identical validation and fallbacks to single and batch queries."""
+    if result and result.get("metric") == "report":
+        result = None
     if result and result['ok']:
         return common_result(result)
     if result and 'unavailable' in result:

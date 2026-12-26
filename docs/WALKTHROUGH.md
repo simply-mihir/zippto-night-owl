@@ -1,6 +1,6 @@
 # Dashboard guide
 
-[Open Night Owl](https://simply-mihir.github.io/zippto-night-owl/) · [Read the operating review](../report/zippto_report.pdf) · [View the SQL](../report/answer_table.md)
+[Open Night Owl](https://zippto-night-owl-mihir.streamlit.app/) · [Read the operating review](../report/zippto_report.pdf) · [View the SQL](../report/answer_table.md)
 
 The dashboard opens on all four cities, both experiment groups and all eight post-launch weeks. Night covers orders placed from midnight until 04:00 IST, excluding 04:00. Week 9 is the first launch week.
 
@@ -22,7 +22,7 @@ Night orders have a 15-minute promise. Day orders have a 10-minute promise. When
 1. Select **Hyderabad**, **Week 11**, **Control** and **00-04 Night**.
 2. Confirm 313 deliveries, ₹148,771.94 in GMV and an AOV of ₹475.31. The repeat rate is 18.77% and on-time performance is 81.15%.
 3. Review the ₹61.63 contribution per delivery. Experiment groups share the same premises, so the group view excludes the fixed store bill. Select both groups to assess store economics.
-4. Expand **Compare cities and drill down to stores** and choose a location. Review its weekly trend and download the weekly CSV.
+4. Choose a location under **Store filter**. Review its weekly trend under **Drill down** and expand **Download selected results** for the weekly CSV.
 
 Repeat buyers can appear in multiple weeks. The dashboard counts distinct buyers again for the combined period. Adding weekly buyer counts would double-count some customers.
 
@@ -37,7 +37,7 @@ Include the city, time period and experiment group in your question. The chat ha
 | How many Mumbai night deliveries missed the deadline or had a refund in week 15? | 261 | Orders meeting both conditions count once |
 | Refund rate in Gurugram at night in week 14 | 3.35% | Refunded GMV divided by gross GMV |
 
-Use **Ask the data** for a calculation. **Draft a question with local AI** offers optional wording assistance. On supported browsers, the on-device model checks the measure. Review the proposed scope before running it. A result labelled *Calculator* can appear while the model loads or after it declines. The [AI review record](AI_LOG.md) explains how the two paths are evaluated.
+Use **Ask the data** for a calculation. Streamlit processes questions on the server using the shared calculator and Python analysis. The optional browser model described in the [AI review record](AI_LOG.md) was evaluated on the earlier browser edition.
 
 The dashboard cannot identify payment methods, product contents or customer demographics. Ask for a supported measure when prompted. For batch review, **Ask a list of questions** accepts up to 200 lines.
 
@@ -47,4 +47,4 @@ The experiment compares waived and paid fees among all assigned users, including
 
 The [forecast](../report/bonus.md) gives 13,847 night orders under the existing offer. The staffing plan uses 13,995, the average of the policy forecast and a seasonal baseline. The forecast panel shows historical misses and a separate stress range. A change in fee or store coverage requires a different scenario.
 
-The opening page includes the experiment, forecast and SQL. **Open full Streamlit dashboard** starts the extended workspace for custom ranges and further investigation. Its first load depends on the browser and network.
+Use the **Experiment**, **Forecast** and **12 answers** tabs for the supporting analysis. Only the Dashboard tab follows the dashboard filters.

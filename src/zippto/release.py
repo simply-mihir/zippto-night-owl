@@ -145,7 +145,7 @@ def instant_bundle():
 if __name__ == "__main__":
     (ROOT / "browser-text.json").write_text(bundle(lambda name: (ROOT / name).read_bytes()))
     token = version(lambda name: (ROOT / name).read_bytes())
-    index = ROOT / "index.html"
+    index = ROOT / ".github/fixtures/browser.html"
     page = re.sub(r"\?release=[a-f0-9]{16}", "?release="+token, index.read_text())
     page = re.sub(r"// START INSTANT.*?// END INSTANT", lambda _: "// START INSTANT\n"+instant_bundle()+"\n// END INSTANT", page,flags=re.S)
     page = re.sub(r"// LOCAL PLAN START.*?// LOCAL PLAN END", lambda _: "// LOCAL PLAN START\n"+(ROOT/"app/local-plan.js").read_text()+"// LOCAL PLAN END", page, flags=re.S)

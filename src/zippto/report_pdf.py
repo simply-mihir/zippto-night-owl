@@ -21,6 +21,7 @@ from zippto.stores import PLAN, plan_value
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+DASHBOARD = "https://zippto-night-owl-mihir.streamlit.app/"
 LIVE, REPO = "https://simply-mihir.github.io/zippto-night-owl/", "https://github.com/simply-mihir/zippto-night-owl"
 INK, MUTED, GRID, BLUE, ORANGE = "#142D40", "#465E6D", "#D6E2E5", "#006D69", "#B04924"
 WIDTH = A4[0] - 36 * mm - 12  # the page frame pads 6 points on each side
@@ -259,7 +260,7 @@ def front(d) -> list:
         *grid(["Pages", "Analysis", "Supporting material"], [
             ("02–04", "CFO memo, cleaning and unit economics", f'<a href="{LIVE}report/cfo_memo.pdf" color="{BLUE}">One-page decision memo</a>'),
             ("05–06", "Business results and fee experiment", f'<a href="{REPO}/blob/main/report/experiment.md" color="{BLUE}">Statistical analysis</a>'),
-            ("07–08", "Dashboard, AI review and demand forecast", f'<a href="{LIVE}" color="{BLUE}">Interactive dashboard</a>'),
+            ("07–08", "Dashboard, AI review and demand forecast", f'<a href="{DASHBOARD}" color="{BLUE}">Interactive dashboard</a>'),
             ("09–10", "SQL for all 12 questions", f'<a href="{REPO}/blob/main/report/answer_table.md" color="{BLUE}">Queries and results</a>')], [.13,.53,.34], left=3),
         p(f'Night covers 00:00 to 03:59 IST. One lakh equals 100,000 rupees. Confidence intervals are 95% unless specified. <a href="{REPO}" color="{BLUE}">Source repository</a>', "small"),
         PageBreak(),
@@ -374,8 +375,8 @@ def dashboard(d) -> list:
     pvalues = d.t["experiment_randomization_check"].p_random
     return [PageBreak(), KeepTogether([
         p("5. Dashboard", "h1"),
-        p(f'<a href="{LIVE}" color="{BLUE}">Open the live dashboard and query the data</a>'),
-        p("Select a city, week, experiment group and hour band. Select a store to update the six measures. Group margins exclude shared store costs. Chat uses the filters in the question. Open Streamlit for custom ranges."),
+        p(f'<a href="{DASHBOARD}" color="{BLUE}">Open the live dashboard and query the data</a>'),
+        p("Select a city, week, experiment group and hour band. Select a store to update the six measures. Group margins exclude shared store costs. Chat uses the filters in the question. Use Reset filters to restore all launch weeks."),
         *grid(["View", "Try this", "Expected result"], [
             ("Dashboard","Night only, launch weeks",f"{n.orders:,.0f} orders and {rs(d.gap['Night margin per order'])} each"),
             ("Margin","Compare one ten-minute target",f"{n.ten_pct:.2f}% night vs {day.ten_pct:.2f}% day"),
@@ -404,7 +405,7 @@ def ai(d) -> list:
             ("Chat", "The native model interpreted average checkout spend as an order count. The proposed query was valid but used the wrong unit.", "Check the proposed measure against the original question. The calculator retains the filters and computes the result.")], [.15,.43,.42], left=3),
         p("How to interpret model output", "h2"),
         p(f"Check the denominator before using a percentage. The {night.refunded:,.0f} refunded night orders represent {night.incidence:.2f}% of night deliveries and {night.refunded/refunds:.2%} of all refunded orders."),
-        p(f'The optional browser model classifies eight measures. It can decline unfamiliar wording. A calculator result may still appear when the model abstains. <a href="{REPO}/blob/main/docs/AI_LOG.md" color="{BLUE}">AI review and validation record</a>'),
+        p(f'Streamlit uses a shared calculator and Python analysis with a BERT classifier. The earlier browser model was evaluated separately. <a href="{REPO}/blob/main/docs/AI_LOG.md" color="{BLUE}">AI review and validation record</a>'),
 
     ]
 

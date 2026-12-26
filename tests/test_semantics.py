@@ -141,7 +141,7 @@ def test_browser_release_stamp():
         read = lambda path: (ROOT/path).read_bytes()
         token = version(read)
     assert (ROOT/"browser-text.json").read_text() == bundle(read)
-    page = (ROOT/"index.html").read_text()
+    page = (ROOT/".github/fixtures/browser.html").read_text()
     assert "??release" not in page
     assert page.count("?release="+token) == 2
     assert "url:asset(path)" in page

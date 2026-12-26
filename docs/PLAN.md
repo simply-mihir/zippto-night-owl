@@ -6,7 +6,7 @@
 
 Use Python 3.12, Node.js 22 or later and the original [Zippto Night Owl v1.1 archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip). The importer checks the archive digest. Run the commands below from the repository root in a POSIX shell.
 
-The [public dashboard](https://simply-mihir.github.io/zippto-night-owl/) requires no local installation. For a local Streamlit session using the published aggregates, install the dependencies and run the app directly.
+The [public dashboard](https://zippto-night-owl-mihir.streamlit.app/) requires no local installation. For a local Streamlit session using the published aggregates, install the dependencies and run the app directly.
 
 ```bash
 python3.12 -m venv .venv
@@ -52,12 +52,12 @@ After updating browser assets or the published data they reference, run the rele
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m zippto.release
-shasum index.html browser-text.json
+shasum .github/fixtures/browser.html browser-text.json
 PYTHONPATH=src .venv/bin/python -m zippto.release
-shasum index.html browser-text.json
+shasum .github/fixtures/browser.html browser-text.json
 ```
 
-Check the [dashboard](../index.html) and browser bundle together. Confirm one forecast panel, one staffing table and working PDF links. Keep the raw archive, local warehouse and credentials out of release files.
+Check the [archived browser fixture](../.github/fixtures/browser.html) and browser bundle together. Confirm one forecast panel, one staffing table and working PDF links. Keep the raw archive, local warehouse and credentials out of release files.
 
 ## Prospective forecast evaluation
 

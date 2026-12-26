@@ -3,6 +3,7 @@ import sys
 import importlib
 import json
 import threading
+from subprocess import SubprocessError
 from pathlib import Path
 from dataclasses import replace
 
@@ -130,7 +131,12 @@ def dashboard() -> None:
             state.setdefault(key, value)
         if not state.get("imported"):
             st.button("Apply quick filters", key="quick_import")
-    st.button("Reset filters", on_click=reset_filters, key="reset")
+    def night_only():
+        st.session_state.bands = [m.NIGHT_BAND]
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.button("Night only", on_click=night_only, key="night_only")
+        st.button("Reset filters", on_click=reset_filters, key="reset")
+        st.caption("Filters apply to Dashboard only. Select one city to filter by store.")
     a, b, c, d = st.columns([3, 2, 2, 2])
     weeks = a.select_slider("Weeks", list(range(m.FIRST_WEEK, m.LAST_WEEK + 1)), (m.LAUNCH_WEEK, m.LAST_WEEK),
                             format_func=charts.week_label, key="weeks", help="Night delivery launched in week 9, on 28 September 2026.")
@@ -157,17 +163,22 @@ def dashboard() -> None:
         return
     row = total.iloc[0]
     margin_name = "Margin per order" if cost_included else "Margin per order, before store cost"
-    with st.container(horizontal=True, gap="medium"):  # wraps on narrow screens instead of cutting numbers off
+    with st.container(horizontal=True, gap="medium", key="summary"):  # wraps on narrow screens instead of cutting numbers off
         for metric in ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time"):
             st.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]), width="content")
-    st.caption("Repeat rate is the share of customers in this selection with 2 or more orders. "
-               "On-time is judged against the promise, which is 15 minutes at night and 10 by day, so the two are not like for like. "
-               + ("Margin is after night store cost and before refunds." if cost_included else
-                  "Night store cost cannot be split between experiment groups, so margin is shown before it."))
-
-    st.caption(f"{row.repeat_customers:,.0f} repeat buyers among {row.customers:,.0f} buyers · "
-               f"{row.on_time_count:,.0f} met the promise · {row.ten_rate:.2f}% within 10 minutes · "
-               f"{row.refund_incidence:.2f}% of orders refunded · {row.refund_rate:.2f}% of GMV refunded")
+    if not cost_included:
+        st.caption("Group margins exclude shared store costs. Compare both groups together for fully allocated margin.")
+    periods = run(filters, "period")[0]
+    if len(periods) == 2:
+        metric_table(periods, "Period")
+    st.caption("Night runs from 00:00 to 04:00 IST, excluding 04:00. The promise is 15 minutes at night and 10 by day. "
+               "Repeat buyers placed at least two orders in the selection.")
+    with st.expander("Service, refunds and margin definitions"):
+        st.write(f"{row.repeat_customers:,.0f} repeat buyers among {row.customers:,.0f} buyers · "
+                 f"{row.on_time_count:,.0f} met the promise · {row.ten_rate:.2f}% within 10 minutes · "
+                 f"{row.refund_incidence:.2f}% of orders refunded · {row.refund_rate:.2f}% of GMV refunded")
+        st.write("Contribution equals 22% of discounted GMV plus fees, less rider and packaging costs. "
+                 "The combined view also deducts ₹2,300 per scheduled store-night. Refunds are reported separately.")
     if group and m.NIGHT_BAND in filters.bands:
         both = run(filters.without_group())[0].iloc[0]
         variable = run(filters.without_group(), "group")[0].margin_total.sum()
@@ -531,8 +542,9 @@ def chat() -> None:
     if not language.MODEL.exists() or not language.MODEL.stat().st_size:
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
     st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
-    st.caption("Combine weekday or weekend order counts and one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
-    st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
+    with st.expander("Basket values and delivery filters"):
+        st.caption("Combine weekday or weekend order counts and one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
+        st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
     with st.expander("How the chat interprets your question"):
         st.markdown("""
 - **Plain English** Try “What share of all night orders that missed their promised time came from Mumbai?” The classifier suggests a metric or service outcome. Rules validate it and bind each city, period and group. If the wording is unclear, use the displayed metric name.
@@ -549,12 +561,31 @@ def chat() -> None:
 - **Scope** comes from your question. Ask for a breakdown by week, city or group. Use “combined” to pool cities. You can also exclude multiple cities.
 - **Frequency and basket ranges** count active buyers within launch weeks or orders within whole-rupee ranges. Try “How many night customers made exactly three purchases?”
 """)
-    st.caption("Ask one metric at a time. Repeat buyers have 2+ orders in the selected slice. Orders by repeat buyers include their first order. Repeat orders exclude it. For a joint share, say “of all orders”. For simple queries, follow up with “by week”, “week 12”, “control”, “AOV” or “what about Mumbai?” The dashboard filters are separate. For the experiment, try ‘night orders per assigned user’.")
+    st.caption("Dashboard filters are separate. Follow up with a city, week or group to change the scope.")
     with st.expander("Compound filters and reference groups"):
         st.write("Use AND for both outcomes, OR for either including both, and NOT to exclude. Say “but not both” for exclusive OR. Group conditions with parentheses, as in “How many orders were (late or refunded) and discounted?” Try ‘What share of discounted night orders were late?’ or ‘How many orders in week 12 had no discount and no refund?’")
         st.write("Conditional basket amounts cover network weeks only. Fee waived means ₹0 collected. For a new topic, start with a full question. Metric follow-ups reuse the previous simple selection.")
     history = st.session_state.setdefault("chat", [])
-    picked = st.pills("Examples", ask.EXAMPLES, key="example", label_visibility="collapsed")
+    if not m.BROWSER:
+        st.button("Clear conversation", on_click=lambda: st.session_state.update(chat=[], example=None, last_example=None, batch_results=[]))
+        with st.expander("Ask a list of questions"):
+            lines = st.text_area("One independent question per line, up to 200", max_chars=60200)
+            if st.button("Run questions"):
+                prompts = [q.strip() for q in lines.splitlines() if q.strip()]
+                st.session_state.batch_results = []
+                if not 1 <= len(prompts) <= 200 or any(len(q)>300 for q in prompts):
+                    st.warning("Enter 1–200 questions of up to 300 characters each.")
+                else:
+                    try:
+                        results = ask.shared_query.batch(prompts)
+                    except (OSError, ValueError, RuntimeError, SubprocessError):
+                        results = [None]*len(prompts)
+                    for q, r in zip(prompts, results):
+                        reply = ask.resolve_result(connection(), q, r)
+                        st.session_state.batch_results.append({"Question":q,"Answer":reply.text + ("\n" + reply.table.to_string(index=False) if reply.table is not None else "")})
+            if st.session_state.get("batch_results"):
+                st.dataframe(pd.DataFrame(st.session_state.batch_results), hide_index=True)
+    picked = st.pills("Examples", ask.EXAMPLES[:4], key="example", label_visibility="collapsed")
     typed = st.chat_input("Which city has the lowest AOV at night?", key="question", max_chars=300)
     previous = st.session_state.get("last_example")
     st.session_state["last_example"] = picked
@@ -563,8 +594,11 @@ def chat() -> None:
     if question := typed or picked or st.session_state.pop("startup_question",None):
         context = next((item for item in reversed(history) if item[1].understood), None)
         if typed and context:
-            if m.BROWSER:
+            try:
                 turn = ask.shared_query.follow_up(context[0], question)
+            except (OSError, ValueError, RuntimeError, SubprocessError):
+                turn = None
+            if turn:
                 if turn.get("question") != question and turn.get("ok"):
                     question = turn["question"]
                 elif turn.get("detail") == "No filters changed.":
@@ -583,18 +617,33 @@ def chat() -> None:
             show_answer(reply, f"chat_{i}_{hash(question)}")
 
 
+st.html("""
+<style>
+[data-testid="stMainBlockContainer"] {max-width: 1440px; padding-top: 3.8rem; padding-bottom: 4rem}
+[data-testid="stMain"] h1 {font-size:clamp(1.85rem,3vw,2.55rem);letter-spacing:-.035em;padding:0}
+[data-testid="stMain"] h3 {font-size:1.24rem;letter-spacing:-.015em}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-size:clamp(1.25rem,2vw,1.85rem);font-weight:600;letter-spacing:-.025em}
+[data-testid="stMetricLabel"] p {font-size:.86rem;font-weight:500}
+[data-testid="stMetric"] {padding-block:.3rem}
+.st-key-summary {border-block:1px solid #cbd9dc;background:#f4f8f8;padding:.65rem 1rem}
+.st-key-summary [data-testid="stHorizontalBlock"] {justify-content:space-between}
+[data-baseweb="tab-list"] {gap:1.45rem}
+[data-baseweb="tab"][aria-selected="true"] p {font-weight:650}
+[data-testid="stCaptionContainer"] p {line-height:1.5}
+@media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-inline:1rem}
+.st-key-summary [data-testid="stMetric"]{min-width:7rem}}
+@media(prefers-color-scheme:dark){.st-key-summary{background:rgba(70,148,141,.08)}}
+</style>
+""")
 st.title("Zippto Night Owl")
-st.caption("Public edition · aggregate data only · [Report](https://github.com/simply-mihir/zippto-night-owl/blob/main/report/zippto_report.pdf) · [CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · [Code and SQL](https://github.com/simply-mihir/zippto-night-owl)")
-# The full-history header needs one sum, not a second dashboard query.
-if m.BROWSER:
-    delivered = int(connection().orders["n"].sum())
-else:
-    delivered = int(run(m.Filters(weeks=(m.FIRST_WEEK, m.LAST_WEEK)))[0].orders.sum())
-st.caption(f"Midnight-to-4 AM delivery: {delivered:,} delivered orders, 3 August to 22 November 2026. Night delivery launched on 28 September.")
+st.caption("Overnight delivery economics  ·  3 Aug – 22 Nov 2026  ·  Launch 28 Sep  ·  IST  /  INR    ·    "
+           "[Operating review](https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf) · "
+           "[CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · "
+           "[SQL and source](https://github.com/simply-mihir/zippto-night-owl)")
 pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
          ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
          ("Audit", audit_view), ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
-st.caption("Filters apply to Dashboard only. Other views use the launch window or the period shown. Explore Daytime, Forecast and Ask the data for the bonus analyses.")
+
 if m.BROWSER:
     # Render one view at a time in Pyodide. Native Streamlit tests exercise every view.
     def open_chat():

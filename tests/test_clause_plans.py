@@ -69,7 +69,7 @@ def test_startup_reproduces_release_data():
     import json
     import numpy as np
     from zippto.release import ROOT,summary_tables
-    page=(ROOT/"index.html").read_text()
+    page=(ROOT/".github/fixtures/browser.html").read_text()
     assert summary_tables() in page
     assert json.loads(re.search(r"const quickData=(.*?); // embedded cube",page)[1])==json.loads((m.DATA/"quick.json").read_text())
     conn=browser_db.Connection()

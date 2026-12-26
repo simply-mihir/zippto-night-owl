@@ -74,7 +74,7 @@ def test_dashboard_before_python():
     import browser_db
     from zippto.release import ROOT, instant_sql
     sql = instant_sql()
-    assert sql.count("<code>")==12 and sql in (ROOT/"index.html").read_text()
+    assert sql.count("<code>")==12 and sql in (ROOT/".github/fixtures/browser.html").read_text()
     db = browser_db.Connection()
     assert int(db.orders["n"].sum())==316981
     for table in ("amounts","audiences","history","outcomes"):

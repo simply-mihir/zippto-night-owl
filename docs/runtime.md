@@ -2,9 +2,9 @@
 
 ## Public dashboard
 
-GitHub Pages serves the dashboard and calculator in one versioned release. Essential queries run directly over the embedded aggregates. The store drill-down loads separately. Weekly experiment intervals, daytime cohorts, staffing scenarios and SQL are available without a Python session. The extended Streamlit view still starts stlite on demand.
+[Streamlit Community Cloud](https://zippto-night-owl-mihir.streamlit.app/) serves the app from `main` and `app/streamlit_app.py`. It reads published aggregates. Questions run on the server with Node.js and Python. GitHub Pages redirects the root address and still hosts the PDF reports. The browser-only edition is retained as a regression fixture.
 
-## On-device query review
+## Archived browser edition · on-device query review
 
 The [native planner](../app/local-plan.js) runs only when requested. The shared calculator first resolves the previous question and computes any supported result. Chrome receives the resolved question and selects an order count, gross GMV, net GMV, AOV, contribution per order, refund rate, repeat rate, on-time rate or an abstention.
 

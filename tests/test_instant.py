@@ -68,7 +68,7 @@ def test_instant_clauses(con):
 
 
 def test_embedded_program():
-    page=(ROOT/'index.html').read_text()
+    page=(ROOT/'.github/fixtures/browser.html').read_text()
     assert instant_bundle() in page
     package=json.loads((ROOT/'browser-text.json').read_text())
     assert 'app/data/instant.json' not in package
