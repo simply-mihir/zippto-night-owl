@@ -139,6 +139,8 @@ def test_chat_box_in_the_app():
     at = AppTest.from_file(APP, default_timeout=60).run()
     at.chat_input(key="question").set_value("AOV by city at night").run()
     assert not at.exception and any("Average order value" in x.value for x in at.markdown)
+    assert [(msg.name, msg.avatar) for msg in at.chat_message] == [("user", ":material/person:"), ("assistant", "🦉")]
+    assert len([panel for panel in at.expander if panel.label.startswith("Q")]) == 12
 
 
 def test_store_planner_matches_the_analysis():

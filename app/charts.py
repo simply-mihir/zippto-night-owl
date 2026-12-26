@@ -46,7 +46,7 @@ def line(data,x,y,title,group=None,interval=None,threshold=None,temporal=False):
         tooltip.extend([field(low),field(high)])
         layers.append(mark(dict(type="area" if temporal else "rule",opacity=.17 if temporal else .75,color=BLUE),
                            x=horizontal,y=field(low,title=title),y2={"field":high}))
-    layers.append(mark(dict(type="line",point=not temporal,strokeWidth=3,color=BLUE),**enc))
+    layers.append(mark(dict(type="line",point=False if temporal else dict(filled=True,size=65,stroke="white",strokeWidth=1.3),strokeWidth=3,color=BLUE),**enc))
     if threshold is not None:
         layers.extend([rule("y",threshold),rule("y",0)])
     return chart(data,layers)
@@ -64,7 +64,8 @@ def trend(data,metric):
 
 def bars(data,metric):
     data=data.assign(label=[m.show(metric,v) for v in data[metric]])
-    return chart(data,[mark(dict(type="bar",color=BLUE,cornerRadiusEnd=3),
+    return chart(data,[mark(dict(type="bar",cornerRadiusEnd=5,height={"band":0.58}),
+        color=dict(condition=dict(test=f"datum.{metric} < 0",value=ORANGE),value=BLUE),
         x=field(metric,title=axis(metric)),y=field("dim","nominal",sort=None,axis=dict(title=None)),
         tooltip=[field("dim","nominal","Selection"),field("label","nominal",m.METRICS[metric])])],230)
 
@@ -121,8 +122,8 @@ def margin_heatmap(table):
     enc=dict(x=field("hour_band","ordinal",axis=dict(labelAngle=-25)),y=field("city","nominal"),
              tooltip=[field("city","nominal"),field("hour_band","nominal"),field("contribution_margin")])
     return chart(table,[mark("rect",color=field("contribution_margin",legend=None,
-            scale=dict(domainMid=0,range=["#f3ac89","#f8fafc","#8ac5eb"])),**enc),
-            mark(dict(type="text",color="#132749"),text=field("contribution_margin",format=".2f"),**enc)],220)
+            scale=dict(domainMid=0,range=["#ff9987","#f6faf9","#75d8b2"])),**enc),
+            mark(dict(type="text",fontSize=14,fontWeight=600,color="#132749"),text=field("contribution_margin",format=".2f"),**enc)],220)
 
 
 def return_rates(table):
