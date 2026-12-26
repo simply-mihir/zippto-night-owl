@@ -349,7 +349,7 @@ def dashboard(d) -> list:
     return [KeepTogether([
         p("5. Dashboard", "h1"),
         p(f'<a href="{LIVE}" color="{BLUE}">{LIVE}</a>'),
-        p("The opening page calculates answers and all six KPIs in the browser. Open Streamlit for charts, custom ranges and follow-ups. Python prepares in the background on fast connections. Each question has its own scope."),
+        p("The opening page calculates answers and all six KPIs in the browser. Open Streamlit for charts, custom ranges and follow-ups. Python starts only on request. Each question has its own scope."),
         *grid(["View", "Try this", "Expected result"], [
             ("Dashboard","Night only, launch weeks",f"{n.orders:,.0f} orders and {rs(d.gap['Night margin per order'])} each"),
             ("Margin","Compare one ten-minute target",f"{n.ten_pct:.2f}% night vs {day.ten_pct:.2f}% day"),
@@ -404,7 +404,7 @@ def bonus(d, con) -> list:
         p(f"<b>No sign of it.</b> Night users placed {g.day_orders_after:.2f} day orders each after launch, almost the same as everyone else ({d.s['day_orders_never_night_users']['after']:.2f}). Compared with users who never ordered at night, "
           f"their day orders changed by {g.did_vs_never:+.3f} each ({g.lo:.3f} to {g.hi:.3f}). The random offer gives a second test: it changed day orders by {offer['diff']:+.3f} per user ({offer['lo']:.3f} to {offer['hi']:.3f}), which is not significant."),
         p(f"Selecting night buyers in launch weeks 1-4 and comparing day orders in launch weeks 5-8 with the last four pre-launch weeks gives a relative change of {forward['diff']:+.3f} ({forward['lo']:.3f} to {forward['hi']:.3f}). Selection remains observational."),
-        p(f"At the current fee mix, the network forecast is <b>{network.orders:,.0f} orders</b> over four weeks (80% prediction interval {network.lo80:,.0f} to {network.hi80:,.0f}). For staffing use the equal blend of {check['ensemble']:,.0f} orders. See forecast_staffing.csv for weekly city totals. Only the fee model has an interval."),
+        p(f"At the current fee mix, the network forecast is <b>{network.orders:,.0f} orders</b> over four weeks (80% prediction interval {network.lo80:,.0f} to {network.hi80:,.0f}). For staffing use the equal blend of {check['ensemble']:,.0f} orders. See forecast_staffing.csv for weekly city totals. The interval above applies to the fee model."),
         KeepTogether([p("4-week night forecast, 23 November to 20 December 2026", "h2"),
                       p("Nightly orders if everyone pays Rs 25. Grey is history, blue is the forecast with its 80% range.", "small"), chart_forecast(d, con), Spacer(1, 4),
                       *grid(["City", "Night stores", "Orders", "80% range", "Margin if all orders move", "80% range"],
@@ -412,7 +412,7 @@ def bonus(d, con) -> list:
                              for r in sorted(plan.itertuples(), key=lambda r: order[r.city])], [0.18, 0.13, 0.12, 0.19, 0.2, 0.18])]),
         p(f"At ten stores for 28 nights, retaining half the displaced orders gives {transfer.loc[50,'orders']:,.0f} deliveries and {rs(transfer.loc[50,'margin'])} contribution. With no transfer, contribution falls to {rs(transfer.loc[0,'margin'])}. These scenarios assume equal initial store volumes and no extra rider cost."),
         p(f"Nightly coverage was {d.s['forecast_coverage_of_80pct_interval']:.0%}. The 80% fee interval covered {check['covered']} of {check['origins']} overlapping four-week targets. The primary holdout reached {check['actual']:,}, above {check['high']:,.0f}. Total error was {errors['Control rate + decaying lift']:.2f}% for fee decay and {errors['Same night last week']:.2f}% for the seasonal baseline. Margins exclude refunds."),
-        p(f"Staffing averages {check['seasonal']:,} seasonal and {check['decay_point']:,.0f} fitted orders. Across six disjoint weeks, the blend missed by {check['weekly_mae']:.0f} orders on average. Repeating its worst miss four times gives {check['stress_low']:,.0f}–{check['stress_high']:,.0f} orders, a stress test without a probability guarantee."),
+        p(f"Staffing P10–P90 scenarios span {check['staff_low']:,.0f}–{check['staff_high']:,.0f} orders using four independent draws from six weekly errors. Errors may persist. Coverage is unverified. Repeating its worst miss four times gives {check['stress_low']:,.0f}–{check['stress_high']:,.0f} orders, a stress test without a probability guarantee."),
         p(f"Four-week mean absolute errors were {d.t['forecast_horizons'].selected_mae.iloc[-1]:.0f} orders for model selection and {d.t['forecast_horizons'].blend_mae.iloc[-1]:.0f} for the fixed blend. The mean 80% interval score was {check['score80']:.1f}. Check the next 28 nights before refitting. Actuals are pending."),
         p("Ask the data", "h2"),
         p(f"Mumbai had {affected:,} refunded night orders, {affected/network_n:.2%} of all night orders and {affected/local:.2%} of Mumbai night orders. Check the denominator in the answer. Try “What share of Mumbai night buyers made at least five purchases?” List mode handles up to 200 questions. In a fresh test of 25 patterns with eight variants each, 184 matched SQL and 16 required clarification."),

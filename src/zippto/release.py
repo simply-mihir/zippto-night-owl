@@ -56,9 +56,15 @@ def summary_tables():
                 for r in csv.DictReader(file) if r["period"]=="All 28 nights"]
     forecast = grid(["Fee scenario","Night orders","80% low","80% high"],rows)
     check = json.loads((tables/"scalars.json").read_text())["forecast_check"]
+    with (tables/"forecast_staffing.csv").open() as file:
+        reader = csv.reader(file)
+        staffing = grid(next(reader), list(reader))
     return ("<h3>Free delivery experiment</h3><p>All assigned users across four cities, weeks 9–16. Differences are free minus control.</p>"
             +experiment+"<h3>Forecast for 23 November to 20 December</h3>"+forecast
-            +f"<p>At unchanged fees, plan staffing for {check['ensemble']:,.0f} orders. The policy interval covered {check['covered']} of {check['origins']} overlapping checks and missed the primary holdout.</p>")
+            +f"<p>At unchanged fees, plan staffing for {check['ensemble']:,.0f} orders. The policy interval covered {check['covered']} of {check['origins']} overlapping checks and missed the primary holdout.</p>"
+            +f"<h3>Staffing at unchanged fees</h3><p>Network P10–P90 scenario range <strong>{check['staff_low']:,.0f}–{check['staff_high']:,.0f}</strong> orders. Reusing six weekly errors independently gives {check['staff_paths']:,} possible four-week paths. Persistent errors could widen this range. The largest four-week miss was {check['staff_max_miss']:,.0f} orders.</p>"
+            +f"<p>Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss persists. Neither range guarantees coverage. Columns show Monday start dates.</p>"
+            +'<div style="overflow:auto">'+staffing+'</div><a href="report/tables/forecast_staffing.csv" download>Download staffing plan</a>')
 
 
 def preview():

@@ -353,6 +353,16 @@ def run(con, users) -> dict:
     stress = float(blend.absolute_error.max() * HORIZON / 7)
     check.update(stress_low=max(0., check["ensemble"]-stress), stress_high=check["ensemble"]+stress,
                  weekly_mae=float(blend.absolute_error.mean()), weeks_tested=len(blend))
+    # Exhaustive empirical residual bootstrap. Draw one of six network
+    # errors per week, retaining cross-city dependence within a week.
+    errors = blend.error.to_numpy()
+    paths = np.zeros(1)
+    for _ in range(HORIZON//7):
+        paths = (paths[:,None] - errors).ravel()
+    low,high = np.quantile(check["ensemble"] + paths, [.1,.9])
+    assert len(paths)==len(errors)**4 and np.isfinite([low,high]).all() and low<=high
+    check.update(staff_low=float(low), staff_high=float(high), staff_paths=len(paths),
+                 staff_max_miss=float(rolling.blend_error.abs().max()))
     # Frozen 50:50 staffing rule. Allocate integer forecasts by largest
     # remainder across city-weeks so displayed totals reconcile exactly.
     seasonal = predict(MODELS[0], counts, size, HORIZON)

@@ -370,6 +370,9 @@ def forecast_view():
                f"Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss repeats four times. "
                f"Mean absolute error across {check['weeks_tested']} separate target weeks was {check['weekly_mae']:.0f} orders. "
                "The stress range has no assigned probability.")
+    st.caption(f"Staffing blend · network P10–P90 scenarios {check['staff_low']:,.0f}–{check['staff_high']:,.0f} orders. "
+               f"All {check['staff_paths']:,} combinations of four independent draws from six weekly errors. "
+               f"The largest four-week miss was {check['staff_max_miss']:,.0f} orders. Serial dependence could widen the range. Coverage is unverified.")
     with st.expander("Staffing demand by city and week · unchanged fees only"):
         grid = saved("forecast_staffing")
         st.dataframe(grid, hide_index=True)
@@ -528,7 +531,7 @@ def chat() -> None:
     if not language.MODEL.exists() or not language.MODEL.stat().st_size:
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
     st.caption("Type Q1 through Q12 for a published answer with SQL, or write a full question for a custom calculation. Try ‘How many night orders arrived early?’ or ‘GMV per active buyer by city’.")
-    st.caption("Count orders by weekday or weekend, or combine one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
+    st.caption("Combine weekday or weekend order counts and one whole-rupee cutoff with late, on-time or refunded status. First-time buyers use the first observed purchase in the entire dataset.")
     st.caption("Try median basket value, P90 order value, a whole-rupee cutoff, or two different city and week selections using versus. Percentiles use 20+ orders in one week or a full pre-launch, post-launch or 16-week window.")
     with st.expander("How the chat interprets your question"):
         st.markdown("""

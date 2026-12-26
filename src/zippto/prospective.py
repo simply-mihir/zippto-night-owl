@@ -33,7 +33,11 @@ def evaluate(rows, tables=TABLES):
     low, high = float(model["lo80"]), float(model["hi80"])
     miss = max(low-actual, actual-high, 0)
     predictions = dict(blend=check["ensemble"], seasonal=check["seasonal"], policy=float(model["orders"]))
-    return dict(actual=actual, policy_covered=miss==0, policy_score80=high-low+10*miss,
+    # Score the separately frozen empirical staffing band on the same target.
+    lower, upper = check["staff_low"], check["staff_high"]
+    outside = max(lower-actual, actual-upper, 0)
+    return dict(actual=actual, staffing_inside=outside==0,
+                staffing_score80=upper-lower+10*outside, policy_covered=miss==0, policy_score80=high-low+10*miss,
                 errors={k:dict(forecast=v, signed=v-actual, absolute=abs(v-actual))
                         for k,v in predictions.items()})
 

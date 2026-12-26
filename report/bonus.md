@@ -104,6 +104,12 @@ Use the fixed 50:50 blend of seasonal repeat and fitted fee decay for unchanged 
 
 Monday dates mark week starts. Largest-remainder rounding preserves the network total of 13,995 orders. Use the stress range below to plan spare capacity.
 
+### Uncertainty for the staffing blend
+
+At unchanged fees the network P10–P90 scenario range is **13,809–14,227 orders**. Start from the unrounded blend and add four weekly errors (actual minus predicted). Enumerate the 1,296 equally weighted sequences from six disjoint weekly targets, with replacement. Drawing network errors preserves same-week co-movement across cities. Errors may persist across weeks, and one-week errors may understate errors at longer horizons.
+
+The largest absolute blend miss across three overlapping 28-day targets was 393 orders. Use the wider stress range below when capacity is hard to change. Neither range has verified future coverage. The simulated fee-model interval answers a separate policy question.
+
 ### Forecast accuracy by planning horizon
 
 At each weekly cutoff, select the model with the smallest mean absolute error on completed seven-night targets inside the training period. With fewer than two targets, repeat the last week. Freeze that choice and forecast each available horizon. Compare against an unchanged equal blend. No future target is used to choose its own model. This tests a weekly selection rule at longer horizons. The dataset is too short to tune on separate four-week windows.
@@ -138,7 +144,7 @@ The equal-weight seasonal and decay benchmark projects 13,995 orders at unchange
 
 ### Next independent four-week check
 
-The file ends on 22 November. At the original assignment and four open night stores per city, freeze the current forecasts for 23 November through 20 December 2026. Score these 28 nights once, before any refit. The prospective check requires all 112 city-nights including zeros. It reports signed and absolute errors for the staffing blend, seasonal baseline and fee model, plus coverage and interval score for the fee model. A changed policy or footprint requires a different forecast. No actuals for this target are available.
+The file ends on 22 November. At the original assignment and four open night stores per city, freeze the current forecasts for 23 November through 20 December 2026. Score these 28 nights once, before any refit. The prospective check requires all 112 city-nights including zeros. It reports signed and absolute errors for the staffing blend, seasonal baseline and fee model, plus the inside indicator and interval score for each of the fee and staffing ranges. A changed policy or footprint requires a different forecast. No actuals for this target are available.
 
 ### Four-week sensitivity to the training cutoff
 

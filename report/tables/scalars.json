@@ -145,7 +145,11 @@
   "stress_low": 13392.3824,
   "stress_high": 14598.1312,
   "weekly_mae": 61.4573978,
-  "weeks_tested": 6
+  "weeks_tested": 6,
+  "staff_low": 13809.3584,
+  "staff_high": 14226.7576,
+  "staff_paths": 1296,
+  "staff_max_miss": 392.510261
  },
  "forecast_coverage_of_80pct_interval": 0.810714286,
  "forecast_decay": {

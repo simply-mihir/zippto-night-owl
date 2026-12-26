@@ -57,3 +57,46 @@ def test_staffing_grid():
     assert frame.shape==(4,6)
     assert (frame.iloc[:,1:5].sum(axis=1)==frame.total).all()
     assert frame.total.sum()==round(check['ensemble'])
+
+
+def test_composed_filters(con):
+    tests = [
+        ('Count Mumbai night orders on weekends above ₹483 in week 12',
+         "city='Mumbai' and is_night and gmv>483 and week_no=12 and isodow(order_date)>5"),
+        ('How many night orders in Gurugram during week 11 were not on Sundays?',
+         "city='Gurugram' and is_night and week_no=11 and isodow(order_date)<>7"),
+        ('Count late day orders in Hyderabad excluding Fridays at most ₹601',
+         "city='Hyderabad' and not is_night and not is_on_time and isodow(order_date)<>5 and gmv<=601"),
+        ('How many Mumbai night orders were placed before 2 am in week 13?',
+         "city='Mumbai' and order_hour<2 and week_no=13"),
+        ('Count Bengaluru night orders on Mondays above ₹420 that were refunded',
+         "city='Bengaluru' and is_night and isodow(order_date)=1 and gmv>420 and refund_amount>0"),
+    ]
+    for (prompt,where),reply in zip(tests,shared_query.batch([q for q,_ in tests]),strict=True):
+        n=con.execute(f"select count(*) from fct_orders where is_post_launch and {where}").fetchone()[0]
+        assert reply.get('value')==n,(prompt,reply,n)
+
+
+def test_roles_and_followups():
+    r=shared_query.batch([
+        'How many Hyderabad night buyers made exactly four purchases at night since launch?',
+        'Which market lost the least per overnight delivery after paying for stores?',
+        'For every hundred night orders in Hyderabad, how many missed the promise?',
+        'What did we give up in margin per assigned customer by dropping the midnight fee?',
+    ])
+    assert [v['value'] for v in r]==pytest.approx([273,-1.77,19.92,-12.48],abs=.005)
+    f=shared_query.follow_up('Count night orders in Mumbai in week 14',
+                            'Same city but switch to day and go back a week')
+    assert f['value']==5472
+
+
+def test_staffing_error_distribution():
+    from itertools import product
+    import numpy as np
+    tables=ROOT/'report/tables'
+    check=json.loads((tables/'scalars.json').read_text())['forecast_check']
+    weekly=pd.read_csv(tables/'forecast_weekly.csv')
+    blend=weekly[weekly.model=='Equal seasonal and decay']
+    draws=[check['ensemble']+sum(p) for p in product(blend.actual-blend.predicted,repeat=4)]
+    assert len(draws)==check['staff_paths']==1296
+    assert np.quantile(draws,[.1,.9])==pytest.approx([check['staff_low'],check['staff_high']],abs=.001)
