@@ -111,6 +111,25 @@ def reset_filters():
                             drill_city=None, drill_store=None, pinned_store=None, metric="margin_per_order", split="period")
 
 
+def margin_columns(weekly):
+    """Draw signed weekly values against a common zero baseline."""
+    values = weekly.margin_per_order
+    high, low = max(0, values.max()), min(0, values.min())
+    span = high - low or 1
+    zero = 8 + 84 * high / span
+    bars = []
+    for item in weekly.itertuples():
+        value = item.margin_per_order
+        height = 84 * abs(value) / span
+        top = zero - height if value > 0 else zero
+        color = "#ff9987" if value < 0 else "#bbf767"
+        label = f"W{int(item.dim)}"
+        bars.append(f'<div class="z-week" title="{label} · {value:+.2f} INR per order">'
+                    f'<div class="z-plot" style="--zero:{zero}%"><i style="top:{top}%;height:{height}%;background:{color}"></i></div>'
+                    f'{label}<b>{value:+.1f}</b></div>')
+    return "".join(bars)
+
+
 def dashboard() -> None:
     if m.BROWSER:
         # Keep a separate copy because Streamlit drops unrendered widget keys.
@@ -133,11 +152,11 @@ def dashboard() -> None:
             st.button("Apply quick filters", key="quick_import")
     def night_only():
         st.session_state.bands = [m.NIGHT_BAND]
-    with st.sidebar.container(horizontal=True, vertical_alignment="center"):
+    with st.container(horizontal=True, vertical_alignment="center"):
         st.button("Night only", type="primary", on_click=night_only, key="night_only")
         st.button("Reset filters", on_click=reset_filters, key="reset")
-    st.sidebar.caption("Filters apply to Dashboard only. Choose a city to see its stores.")
-    a = b = c = d = st.sidebar
+        st.caption("Dashboard filters only · Select one city to explore its stores.")
+    a, b, c, d = st.columns([3, 2, 2, 2])
     weeks = a.select_slider("Weeks", list(range(m.FIRST_WEEK, m.LAST_WEEK + 1)), (m.LAUNCH_WEEK, m.LAST_WEEK),
                             format_func=charts.week_label, key="weeks", help="Night delivery launched in week 9, on 28 September 2026.")
     cities = b.multiselect("City", m.CITIES, placeholder="All cities", key="cities")
@@ -151,7 +170,7 @@ def dashboard() -> None:
         options = [None, *m.stores(connection(), cities[0])]
         if st.session_state.get("pinned_store") not in options:
             st.session_state.pinned_store = None
-        store = st.sidebar.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
+        store = st.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
         if store:
             filters = replace(filters,store=store)
             st.caption(f"{cities[0]} · {store} applies to every chart and the weekly export. Choose All stores to return to the city.")
@@ -168,19 +187,23 @@ def dashboard() -> None:
                         f"Weeks {weeks[0]}–{weeks[1]}", m.GROUPS.get(group,"Both groups")])
     if filters.store:
         scope += " · " + filters.store
-    st.html('<div class="owl-label">Zippto &nbsp; / &nbsp; Operating performance</div>')
-    st.title("Does overnight delivery pay for itself?" if "Night" in periods.index and cost_included else "Delivery performance")
-    st.caption(scope)
-    margin_scope = "after store costs" if cost_included else "before shared store costs"
     focus = "Night" if "Night" in periods.index else "Day"
     value = periods.loc[focus, "margin_per_order"]
-    verb = "lost" if value < 0 else "earned" if value > 0 else "broke even at"
-    finding = f"<strong>{focus} deliveries {verb} {m.rupees(abs(value))} per order</strong> {margin_scope}."
-    if focus == "Day" and cost_included:
-        finding = f"<strong>Day contribution was {m.rupees(value)} per order.</strong> Overnight store costs apply only to night deliveries."
+    bands_in_focus = tuple(b for b in filters.bands if (b == m.NIGHT_BAND) == (focus == "Night"))
+    series = run(replace(filters, bands=bands_in_focus), "week")[0].sort_values("dim")
+    basis = "after store costs" if cost_included else "before shared store costs"
+    context = f"{int(periods.loc[focus,'orders']):,} deliveries in this selection."
     if len(periods) == 2:
-        finding += f" Day contribution was <strong>{m.rupees(periods.loc['Day','margin_per_order'])}</strong> per order. Night accounted for {periods.loc['Night','orders']/row.orders:.1%} of deliveries."
-    st.html(f'<div class="owl-note">{finding}</div>')
+        context = (f"Day margin was <strong>{m.rupees(periods.loc['Day','margin_per_order'])}</strong> per order. "
+                   f"Night accounted for {periods.loc['Night','orders']/row.orders:.1%} of deliveries.")
+    color = "#ff9987" if value < 0 else "#bbf767"
+    chart = margin_columns(series)
+    st.html(f"""<section class="z-panel"><div>
+        <div class="z-label">{focus} contribution per order · {basis}</div>
+        <div class="z-money" style="color:{color}">{m.rupees(value)}</div>
+        <p>{context}</p></div><div><div class="z-label">{focus} margin by week · ₹ per order</div>
+        <div class="z-bars">{chart}</div></div></section>""")
+    st.caption(scope + " · Selected deliveries · IST")
     details = {
         "orders": f"{row.customers:,.0f} buyers",
         "gmv": f"{m.rupees(row.net_gmv)} net",
@@ -648,56 +671,54 @@ def chat() -> None:
 
 st.html("""
 <style>
-[data-testid="stMainBlockContainer"] {max-width:1480px;padding:3.8rem clamp(1rem,3.5vw,4rem) 5rem}
-[data-testid="stSidebarUserContent"] {padding-top:2.4rem}
-.owl-brand {font-size:1.65rem;font-weight:800;letter-spacing:-.04em;line-height:1.15;color:white}
-.owl-brand span {color:#ffc260}
-.owl-sub {color:#d6e2fa;font-size:1rem;margin:.4rem 0 1rem}
-.owl-label {font-size:.83rem;font-weight:750;letter-spacing:.11em;color:#5639bd;text-transform:uppercase}
-[data-testid="stSidebar"] .owl-label {color:#ffc260;border-top:1px solid #445679;padding-top:1.2rem}
-[data-testid="stCaptionContainer"] {opacity:1!important}
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#e4ecff!important}
-[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {color:#14213e;font-weight:700}
-[data-testid="stSidebar"] [data-baseweb="tag"] span {color:#14213e}
-[data-testid="stMain"] :is(h1,h2,h3,h4){letter-spacing:-.025em;line-height:1.16}
-[data-testid="stMain"] h1 {font-size:clamp(1.95rem,3.1vw,2.9rem);padding:.18rem 0 .3rem;font-weight:800}
-[data-testid="stMain"] h3 {font-size:1.55rem}
-[data-testid="stMain"] h4 {font-size:1.75rem}
-[data-testid="stMain"] [data-testid="stCaptionContainer"] p {color:#293a55!important;font-size:1rem;line-height:1.52}
-[data-testid="stWidgetLabel"] p,[role="tab"] p {font-size:1rem;font-weight:600}
-[role="tablist"] {gap:1.25rem}
-[role="tab"][aria-selected="true"] p {font-weight:800}
-[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-size:clamp(1.55rem,2.1vw,2.1rem);font-weight:750;letter-spacing:-.025em}
-[data-testid="stMetricLabel"] p {font-size:.94rem;font-weight:650}
-[data-testid="stMetric"],[data-testid="stVegaLiteChart"],[data-testid="stExpander"] details {
- background:#fff;border:1px solid #dcdfe6;border-radius:12px;padding:1rem;color:#14213e}
-[data-testid="stExpander"] details {padding:.15rem .5rem}
-.st-key-summary.stHorizontalBlock {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.st-key-summary > div {min-width:0;width:100%;background:white;border:1px solid #d9dde5;border-radius:12px;padding:15px 14px;gap:8px;color:#14213e}
-.st-key-summary > div:has(> .st-key-kpi_margin_per_order) {border-top:4px solid #6040c8;padding-top:12px}
-.st-key-summary > div:has(> .st-key-kpi_orders) {border-top:4px solid #008476;padding-top:12px}
-.st-key-summary [data-testid="stMetric"] {border:none;padding:0;min-height:0}
-.st-key-summary [data-testid="stMetricLabel"] p {font-size:.96rem;line-height:1.2;color:#36435c}
-.st-key-summary [data-testid="stMetricValue"] {font-size:clamp(1.55rem,1.85vw,2rem);overflow:visible;white-space:normal;line-height:1.3}
-.owl-detail {border-top:1px solid #e1e4eb;padding-top:.5rem;font-size:.96rem;font-variant-numeric:tabular-nums}
-.owl-detail div {display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap;line-height:1.6}
-.owl-detail b {font-weight:650}
-.owl-loss {color:#b32543}
-.owl-gain {color:#007160}
-.owl-note {background:#eeeaff;border-left:5px solid #6040c8;border-radius:0 10px 10px 0;color:#221c52;padding:1rem 1.25rem;font-size:1.1rem;line-height:1.5}
-.owl-note strong {font-weight:800}
-@media(max-width:1480px){.st-key-summary.stHorizontalBlock {grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.st-key-summary.stHorizontalBlock {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.st-key-summary > div{padding:12px 10px}
-.st-key-summary [data-testid="stMetricValue"] {font-size:1.35rem}
-[data-testid="stMainBlockContainer"]{padding-inline:1rem}
-[data-testid="stVegaLiteChart"]{padding:.45rem}}
-@media(max-width:345px){.st-key-summary.stHorizontalBlock {grid-template-columns:1fr}}
+[data-testid="stMainBlockContainer"]{max-width:1480px;padding:4rem 4vw 5rem}
+.z-head,.z-links,.z-brand{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+.z-head{justify-content:space-between}
+.z-brand{font-size:1.32rem;letter-spacing:-.03em;font-weight:600}
+.z-brand b{font-size:1.8rem;font-style:italic;letter-spacing:-.065em;color:#00665c}
+.z-brand span{border-left:1px solid #a6bfbb;padding-left:1rem}
+.z-links a{font-weight:600;color:#00665c;text-decoration:none}
+.z-links a:hover{text-decoration:underline}
+[role="tablist"]{gap:1.35rem}
+[role="tab"] p,[data-testid="stWidgetLabel"] p{font-size:1rem;font-weight:600}
+[role="tab"][aria-selected="true"] p{font-weight:800}
+[data-testid="stCaptionContainer"]{opacity:1!important}
+[data-testid="stCaptionContainer"] p{font-size:1rem;color:#354f55!important;line-height:1.5}
+.owl-label,.z-label{font-size:.84rem;letter-spacing:.09em;font-weight:750;text-transform:uppercase}
+.owl-label{color:#00665c}
+.z-panel{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;background:#082f32;color:white;padding:1.6rem 2rem;border-radius:14px;font-variant-numeric:tabular-nums}
+.z-label{color:#b7e3d8}
+.z-money{font-size:clamp(2.9rem,4vw,4.1rem);font-weight:720;letter-spacing:-.045em;line-height:1.15;margin:.35rem 0}
+.z-panel p{font-size:1.05rem;color:white;margin:0;line-height:1.5}
+.z-panel > div{min-width:0}.z-bars{overflow-x:auto;display:flex;justify-content:space-around;gap:4px;margin-top:.7rem}
+.z-week{text-align:center;flex:1;min-width:40px;font-size:.9rem;color:#d5f0ea}
+.z-plot{position:relative;height:92px;background:linear-gradient(transparent calc(var(--zero) - .5px),#91b9b7 calc(var(--zero) - .5px),#91b9b7 calc(var(--zero) + .5px),transparent calc(var(--zero) + .5px));margin-bottom:.35rem}
+.z-plot i{position:absolute;left:20%;width:60%;max-width:48px;border-radius:3px}
+.z-week b{display:block;color:white;font-size:.92rem}
+.st-key-summary.stHorizontalBlock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-bottom:2px solid #ccdedb;padding-bottom:1rem}
+.st-key-summary > div{min-width:0;width:100%;padding:0 1rem;border-left:1px solid #c5d9d6}
+.st-key-summary > div:first-child{border:0;padding-left:0}
+[data-testid="stMetricValue"]{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(1.5rem,2vw,2rem);letter-spacing:-.035em;white-space:normal;overflow:visible}
+[data-testid="stMetricLabel"] p{font-weight:600;font-size:1rem}
+.owl-detail{font-size:.96rem;font-variant-numeric:tabular-nums;color:#344f53}
+.owl-detail div{display:flex;justify-content:space-between;flex-wrap:wrap;line-height:1.65}
+.owl-loss{color:#b22e26}.owl-gain{color:#00695d}
+[data-testid="stMain"] h3{font-size:1.55rem;letter-spacing:-.02em}
+[data-testid="stMain"] h4{font-size:1.7rem;line-height:1.25}
+@media(max-width:1200px){.st-key-summary.stHorizontalBlock{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:1.5rem}
+.st-key-summary > div:nth-child(4){padding-left:0;border:0}}
+@media(max-width:900px){.z-panel{grid-template-columns:1fr;gap:1rem;padding:1.2rem}.z-head{gap:.35rem}}
+@media(max-width:680px){.st-key-summary.stHorizontalBlock{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-key-summary > div:nth-child(n){padding:0 .45rem;border-left:1px solid #c5d9d6}
+.st-key-summary > div:nth-child(odd){border:0;padding-left:0}
+.z-week b{font-size:.77rem}.z-week{font-size:.79rem;min-width:35px}.z-links{font-size:.94rem}
+.z-panel{padding:1rem}.z-bars{gap:2px}}
 </style>
+<header class="z-head"><div class="z-brand"><b>Zippto</b><span>Night Owl</span></div>
+<nav class="z-links"><a href="https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf" target="_blank">Operating review ↗</a>
+<a href="https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf" target="_blank">CFO memo ↗</a>
+<a href="https://github.com/simply-mihir/zippto-night-owl" target="_blank">SQL &amp; source ↗</a></nav></header>
 """)
-with st.sidebar:
-    st.html('<div class="owl-brand">Zippto <span>Night Owl</span></div><div class="owl-sub">Overnight delivery review<br>3 Aug – 22 Nov 2026 · IST</div>')
-    st.html('<div class="owl-label">Dashboard filters</div>')
 pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
          ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
          ("Audit", audit_view), ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
@@ -720,7 +741,3 @@ else:
             if render == chat:
                 st.title("Ask the data")
             render()
-
-with st.sidebar:
-    st.html('<div class="owl-label">Supporting material</div>')
-    st.markdown("[Operating review ↗](https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf)  \n[CFO memo ↗](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf)  \n[Source and SQL ↗](https://github.com/simply-mihir/zippto-night-owl)")

@@ -3,7 +3,7 @@ import pandas as pd
 
 import metrics as m
 
-BLUE, ORANGE = "#5338C2", "#CA4B1A"
+BLUE, ORANGE = "#006C63", "#C24128"
 
 
 def week_label(week):
