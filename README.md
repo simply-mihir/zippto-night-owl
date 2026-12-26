@@ -2,7 +2,7 @@
 
 # Zippto Night Owl
 
-### Should a 10-minute grocery service keep delivering after midnight?
+**Should a 10-minute grocery service keep delivering after midnight?**
 
 [![CI](https://github.com/simply-mihir/zippto-night-owl/actions/workflows/tests.yml/badge.svg)](https://github.com/simply-mihir/zippto-night-owl/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](src/zippto/)
@@ -17,9 +17,9 @@ Post-launch study period · 28 September to 22 November 2026
 
 </div>
 
-**Keep overnight delivery on trial, restore the ₹25 fee and test fewer stores for four weeks.** Free delivery increased night orders per assigned user by **14.85%** but reduced contribution by **₹12.48 per assigned user**. Even with the fee restored, projected demand falls short of covering all 16 stores.
+**Recommendation — Restore the ₹25 night fee and test a smaller network for four weeks.** The waiver increased night orders per assigned user by **14.85%** but reduced contribution by **₹12.48 per assigned user** before shared store costs. At the paid group’s order rate, keeping all 16 stores open would still lose money.
 
-This quick-commerce case study combines 16 weeks of order data with a randomized fee experiment involving 42,000 users. The analysis uses DuckDB SQL for order reconciliation, Python for statistical inference and forecasting, and Streamlit for interactive exploration.
+This India AI Open case study combines 16 weeks of grocery orders with a randomized experiment involving 42,000 users. DuckDB SQL reconciles order records, Python estimates treatment effects and forecasts demand, and Streamlit lets reviewers explore the results.
 
 ## Contents
 
@@ -30,8 +30,6 @@ This quick-commerce case study combines 16 weeks of order data with a randomized
 | Data and engineering | [System architecture](#architecture) · [Order reconciliation](#row-reconciliation-across-16-weeks) · [Data governance](#data-governance) |
 | Demand planning | [Four-week forecast](#forecast) · [Forecast validation plan](#prospective-forecast-check) |
 | Reproduction and review | [Local setup and rebuild](#quick-start) · [Reports, SQL and supporting evidence](#evidence) |
-
-[![Zippto dashboard showing post-launch orders, sales, service and contribution](docs/screenshots/overview.png)](https://zippto-night-owl-mihir.streamlit.app/)
 
 ## Findings
 
@@ -48,7 +46,9 @@ Of 173,726 delivered orders in the eight weeks after launch, **29,343 (16.89%)**
 
 **The delivery promise changes the comparison.** Night customers were promised 15 minutes. Applying the daytime 10-minute target to both periods reverses the apparent service advantage.
 
-**Why nights lose money.** Revenue equals 22% of GMV after discounts plus delivery fees. After rider and packaging costs, each night order contributed ₹48.71 on average. Keeping 16 stores open for 56 nights at ₹2,300 per store per night cost ₹2,060,800, including nights with no orders. That averages ₹70.23 per order, leaving **−₹21.52**. This calculation follows the cost sheet. The operating scenarios below also deduct 22% of refunded GMV.
+**Why nights lose money.** Net revenue equals 22% of (GMV − discounts) plus delivery fees. After rider and packaging costs, each night order contributed ₹48.71 on average. Keeping 16 stores open for 56 nights at ₹2,300 per store per night cost ₹2,060,800, including nights with no orders. That adds ₹70.23 in cost per order, leaving **−₹21.52**.
+
+The [city results](report/unit_economics.csv) explain the proposed trial. Bengaluru and Mumbai lost ₹1.77 and ₹9.41 per night order respectively. Gurugram and Hyderabad lost ₹50.65 and ₹52.14. These figures follow the cost sheet. The operating scenarios also deduct 22% of refunded GMV.
 
 ### What the fee experiment established
 
@@ -61,7 +61,9 @@ Both groups could order overnight. The experiment measures the effect of waiving
 | Average order value | ₹475.54 | ₹474.54 | +₹0.99 (−₹4.21 to +₹6.19) |
 | Contribution per assigned user before shared store costs | ₹27.82 | ₹40.30 | −₹12.48 (−₹14.16 to −₹10.80) |
 
-The analysis keeps users in their assigned groups, including nonbuyers. Effects use unrounded estimates. Pre-launch ordering was similar across groups. Adjusting for a three-day difference in average account age left the conclusion unchanged.
+**What changed?** After adjusting for multiple tests, the waiver increased orders per assigned user and reduced contribution per assigned user. The data show no clear change in conversion or average order value.
+
+The analysis keeps all users in their assigned groups, including nonbuyers. Average order value equals total GMV divided by delivered orders. Effects use unrounded estimates. Adjusting for a three-day difference in average account age left the conclusion unchanged.
 
 **Did the waiver build a habit?** Among 8,968 night buyers, 85.72% ordered at least twice. Across all assigned users, 2.19% of the free group and 2.20% of the paid group ordered at night in both weeks 7 and 8. Order lift over those weeks was 3.7% (95% confidence interval −2.2% to +9.9%). The waiver was still active, so persistence after withdrawal remains unknown.
 
@@ -70,6 +72,8 @@ The analysis keeps users in their assigned groups, including nonbuyers. Effects 
 [Review assignment balance, conversion, frequency, basket size and weekly effects →](report/experiment.md)
 
 ## Dashboard tour
+
+[![Zippto dashboard showing post-launch orders, sales, service and contribution](docs/screenshots/overview.png)](https://zippto-night-owl-mihir.streamlit.app/)
 
 [Open Streamlit](https://zippto-night-owl-mihir.streamlit.app/) and select **Night only** to reproduce the 29,343-order view. Use **Filters** to compare cities, weeks, hour bands and experiment groups. Filters apply only to the **Dashboard** tab. Select a city to inspect stores, or open **Drill down** for store-by-week comparisons. If the app is asleep, select the wake button and allow it to restart.
 
@@ -81,7 +85,7 @@ The analysis keeps users in their assigned groups, including nonbuyers. Effects 
 
 ## Operating trial
 
-Keep the fee fixed so the trial isolates the effect of store coverage. Pair nights by weekday within each city and randomly assign one night in each pair to reduced coverage.
+Charge ₹25 on every trial night to isolate the effect of store coverage. Pair nights by weekday within each city and randomly assign one night in each pair to reduced coverage.
 
 ```mermaid
 flowchart TD
@@ -120,7 +124,7 @@ At 50% transfer, the six-store option has higher projected contribution but ends
 The warehouse and statistical analysis run offline. Streamlit reads published aggregates, so opening the dashboard does not require downloading the source archive or recomputing the experiment.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Verified v1.1 archive"] --> B["DuckDB staging and cleaning"]
     B --> C["Delivered orders"]
     B --> D["Eligible store-nights"]
@@ -137,8 +141,8 @@ flowchart LR
 
 | Layer | Implementation | Design choice |
 |---|---|---|
-| Ingestion | [Importer](src/zippto/download.py) · [Staging](sql/01_staging.sql) | Check the archive digest and convert the 102,224 UTC rows to IST before assigning dates or hour bands. |
-| Cleaning | [Order reconciliation](sql/02_clean.sql) | Standardize city names, deduplicate by order ID and attach negative refund rows to their original orders. |
+| Ingestion | [Importer](src/zippto/download.py) · [Staging](sql/01_staging.sql) | Verify the archive checksum and load all raw rows with their original timestamps and city labels. |
+| Cleaning | [Order reconciliation](sql/02_clean.sql) | Convert 102,224 UTC timestamps to IST before assigning dates and hour bands. Resolve city names from stores, deduplicate order IDs and link refunds to orders. |
 | Warehouse | [Analytical tables](sql/03_marts.sql) · [Pipeline](src/zippto/pipeline.py) | Maintain separate order and store-night tables so empty shifts still incur cost. |
 | Analysis | [Experiment](src/zippto/experiment.py) · [Forecast](src/zippto/forecast.py) · [Reports](src/zippto/report_pdf.py) | Estimate effects at the assignment level and publish decision tables alongside the PDFs. |
 | Serving | [Aggregate export](src/zippto/public_data.py) · [Metrics](app/metrics.py) · [Streamlit](app/streamlit_app.py) | Query Parquet with DuckDB in memory and serve the interactive views from the same published release. |
@@ -163,7 +167,7 @@ Try **“Night margin by city”**. The answer shows Bengaluru closest to break-
 
 ```mermaid
 flowchart TD
-Q["Question and context"] --> R{"Request type"}
+    Q["Question and context"] --> R{"Request type"}
     R -->|Q1 to Q12| P["Published answer and SQL"]
     R -->|Business question| S["Resolve metric, filters and grouping"]
     S -->|Recognized| V{"Valid and supported?"}
@@ -175,11 +179,11 @@ Q["Question and context"] --> R{"Request type"}
 
 The [Python coordinator](app/ask.py) calls the [shared query engine](app/shared_query.py) and [JavaScript interpreter](app/semantic.js). The [fine-tuned classifier](app/language.py) helps recognize intent. Calculations use predefined metrics and validated conditions. The live app does not execute model-generated SQL or require a hosted LLM key.
 
-[Language evaluation](docs/validation/README.md) · [Deployment and trust boundaries](docs/runtime.md)
+The assistant covers predefined business metrics. Unfamiliar phrasing can lead to a clarification request or a misinterpretation. Check the returned scope before using a result. The [language evaluations](docs/validation/README.md) cover specific planner revisions and question sets. See [deployment details](docs/runtime.md) for the distinction between the live Streamlit app and the archived browser version.
 
 ## Forecast
 
-The forecast covers **23 November to 20 December 2026**. The staffing estimate combines a repeat of the latest week with a model of how demand changes after launch. A separate simulation compares fee policies while holding store coverage constant.
+The forecast covers **23 November to 20 December 2026**. The staffing estimate averages two forecasts. One repeats the latest week four times. The other models how demand declined after launch. A separate simulation compares fee policies while holding store coverage constant.
 
 | Planning question | Expected night orders over 28 nights | Uncertainty |
 |---|---:|---|
@@ -189,7 +193,7 @@ The forecast covers **23 November to 20 December 2026**. The staffing estimate c
 
 Compare the last two rows to estimate the pricing effect. The proposed trial also changes store coverage, so its volume depends on how many displaced orders transfer.
 
-Only eight weeks of night demand were available. In the 28-night backtest, actual demand exceeded the fee model’s simulated 80% range. Allow spare capacity when using the [weekly staffing plan](report/tables/forecast_staffing.csv). See the [backtests and assumptions](report/bonus.md).
+Only eight weeks of night demand were available. In the 28-night backtest, actual demand reached 14,280 orders, above the fee model’s simulated 80% range of 13,688–14,208. Allow spare capacity when using the [weekly staffing plan](report/tables/forecast_staffing.csv). See the [backtests and assumptions](report/bonus.md).
 
 ### Prospective forecast check
 
@@ -207,10 +211,12 @@ python3.12 -m venv .venv
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 
+Open the local URL printed by Streamlit (usually `http://localhost:8501`). With the default filters, the dashboard should show **173,726 orders**. Select **Night only** to check that the count changes to **29,343**.
+
 <details>
 <summary><strong>Rebuild the warehouse, reports and checks from source</strong></summary>
 
-Download the [original v1.1 archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip) and replace the example path below.
+Run these commands from the repository root in a second terminal or stop Streamlit with `Ctrl+C`. The rebuild regenerates local tables and PDFs. Download the [original v1.1 archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip) and replace the example path below.
 
 ```bash
 export PYTHONPATH=src
@@ -238,7 +244,7 @@ export PYTHONPATH=src
 | Analytical judgment | [AI assistance, the paid-margin error and its correction](docs/AI_LOG.md) |
 | Handover | [Dashboard walkthrough](docs/WALKTHROUGH.md) · [Build and verification guide](docs/PLAN.md) |
 
-## Data Governance
+## Data governance
 
 **Source and integrity.** The analysis uses the Zippto Night Owl v1.1 dataset supplied for the competition. The [importer](src/zippto/download.py) verifies the archive’s SHA-256 checksum before processing. The [data quality report](report/data_quality.md) documents each cleaning rule and reconciles raw records to delivered orders.
 
