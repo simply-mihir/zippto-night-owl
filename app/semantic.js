@@ -1065,7 +1065,9 @@ const NightOwl = (() => {
       .replace(/\b(?:treated|experimental|intervention) (users|customers|buyers)\b/g,'treatment $1')
       .replace(/\b(?:treated|test|experimental|intervention) (?:cohort|group|arm)\b|\btreated\b/g,'treatment')
       .replace(/\b(?:untreated|holdout|comparison) (users|customers|buyers)\b/g,'control $1')
-      .replace(/\b(?:untreated|holdout|comparison) (?:cohort|group|arm)\b|\buntreated\b/g,'control')
+      .replace(/\b(?:untreated|holdout|comparison) (?:cohort|group|arm)\b|\b(?:untreated|hold[ -]?outs?)\b/g,'control')
+      .replace(/\b(?:thinnest|slimmest|leanest|meagrest)\b(?= (?:(?:overnight|night|day|daytime|unit) )*(?:margin|contribution|profit))/g,'lowest')
+      .replace(/\b(?:average|mean|avg) ((?:day|night|overnight|daytime) )?(?:checkout|order|transaction|basket|ticket) (?:spend|outlay|expenditure)\b/g,'$1aov')
       .replace(/\b(?:excluding|except|without|excluding all|leaving out) (?:the )?(?:refunds?|refunded orders|orders with refunds?|reimbursements?)\b/g,'not refunded')
       .replace(/\b(?:how much (?:did|do|are|were) we (?:lose|make|earn|bleed|burn|pocket|clear|net|retain|losing|making|earning|pocketing) (?:on each|for each|per)|(?:our )?(?:loss|profit|earnings|cash burn) per) (night |overnight |day |daytime )?(?:order|delivery|basket|transaction|purchase|checkout)\b/g,'$1margin per order')
       .replace(/\b(?:across|on) all (?:seven )?days of the week\b/g,'')
@@ -1269,6 +1271,10 @@ const NightOwl = (() => {
   function run(db,input,compiled=false){
     try{
       if(typeof input!=='string'||input.length>360)reject('Use one short question.');
+      if(/\b(?:upi|wallets?|payment methods?|students?|gender|women|men|pet food|skus?|item counts?|items? (?:in|per|on)|product categories)\b/i.test(input))
+        reject('Payment methods, demographics and basket contents are unavailable. Try order value, city, week or experiment group.');
+      if(/\b(?:back into|back to|into)\b.*\bpockets?\b/i.test(input)&&!/\brefunds?\b/i.test(input))
+        reject('Do you mean refunds or discounts? For refunds as a share of gross sales, ask for refund rate with the same city and week.');
       if(!compiled){
         const frame=interpretBusiness(input);
         if(frame.measures)return pairedAnswer(db,frame);
@@ -1339,10 +1345,11 @@ const NightOwl = (() => {
       const week=q.match(/\bweek (?:[1-9]|1[0-6])\b/)?.[0]||'';
       const key=/refund.*gmv|gmv.*refund/.test(q)?'Net GMV':/late|promise|sla/.test(q)?'How many late orders':/buyer|customer/.test(q)?'How many distinct buyers':/aov|basket/.test(q)?'Average order value':'How many orders';
       const suggestion=[key,when&&'at '+when,city&&'in '+city,week&&'in '+week].filter(Boolean).join(' ')+'?';
-      const message=(/\bbuyers?\b|\bcustomers?\b/.test(q)&&e.message.includes('refund rate')?
+      const message=(/\bbuyers?\b|\bcustomers?\b/.test(q)&&e.message.includes('refund rate')&&!e.message.startsWith('Do you mean')?
         'Specify the buyer group first, then the purchase count. For example, what share of Mumbai night buyers ordered exactly twice?':e.message).replace(/“(lt|le|eq|ge|gt)”/g,(_,op)=>'the comparison '+symbol(op));
       const keep=/[₹\d]|\b(?:excluding|outside|except|and|or|exactly|between|without)\b/.test(q);
-      return {ok:false,text:message,suggestion:keep?input:suggestion,detail:keep?'Edit the original question to keep your filters.':'A simpler question may omit some filters. Check before running or open Streamlit for additional detail.'};
+      const friendly=message.replace(/^Could not place “([^”]+)”.*$/,'I could not interpret “$1”. Keep your filters and try a measure such as order count, AOV or refund rate.');
+      return {ok:false,text:friendly,suggestion:keep?input:suggestion,detail:keep?'Edit the original question to keep your filters.':'A simpler question may omit some filters. Check before running or open Streamlit for additional detail.'};
     }
   }
   // A follow-up is a patch on one previous, explicit selection. Require

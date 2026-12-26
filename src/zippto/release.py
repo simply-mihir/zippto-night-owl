@@ -38,6 +38,17 @@ def instant_sql():
         for (title, sql), answer in zip(queries, answers, strict=True))
 
 
+def render_readout(page):
+    start, end = "<!-- BEGIN READOUT -->", "<!-- END READOUT -->"
+    if page.count(start) != 1 or page.count(end) != 1 or page.index(start) >= page.index(end):
+        raise ValueError("Expected one ordered pair of readout markers")
+    html = page.partition(start)[0] + start + '\n<div id="readout">' + summary_tables() + '</div>\n' + end + page.partition(end)[2]
+    for marker in ('id="readout"', '<h3>Forecast for', '<h3>Staffing at unchanged fees', 'Download staffing plan'):
+        if html.count(marker) != 1:
+            raise ValueError(f"Missing or duplicated dashboard content: {marker}")
+    return html
+
+
 def summary_tables():
     """Make the actual experiment and forecast readouts available before Python starts."""
     tables = ROOT/"report/tables"
@@ -56,6 +67,10 @@ def summary_tables():
                 for r in csv.DictReader(file) if r["period"]=="All 28 nights"]
     forecast = grid(["Fee scenario","Night orders","80% low","80% high"],rows)
     check = json.loads((tables/"scalars.json").read_text())["forecast_check"]
+    with (tables/"forecast_rolling.csv").open() as file:
+        validation = grid(["Training nights", "Actual", "Seasonal", "Blend", "Policy 80% interval"],
+                          [[r["training"], r["actual"], r["seasonal"], f"{float(r['blend']):,.0f}",
+                            f"{float(r['low']):,.0f}–{float(r['high']):,.0f}"] for r in csv.DictReader(file)])
     with (tables/"forecast_staffing.csv").open() as file:
         reader = csv.reader(file)
         staffing = grid(next(reader), list(reader))
@@ -73,6 +88,7 @@ def summary_tables():
             +f'<details><summary>Did night buyers order more during the day?</summary><p>Eight weeks before and after launch per buyer. Self-selected groups. The intervals include zero.</p><div style="overflow:auto">{daytime}</div></details>'
             +"<h3>Forecast for 23 November to 20 December</h3>"+forecast
             +f"<p>At unchanged fees, plan staffing for {check['ensemble']:,.0f} orders. The policy interval covered {check['covered']} of {check['origins']} overlapping checks and missed the primary holdout.</p>"
+            +'<details><summary>How reliable are the ranges?</summary><p>Only 56 nights are available. Each 28-night test starts seven days later, so targets overlap by 21 nights. Coverage is descriptive. The last seasonal baseline beat the blend. Use the stress range for contingency planning.</p>'+validation+'</details>'
             +f"<h3>Staffing at unchanged fees</h3><p>Network P10–P90 scenario range <strong>{check['staff_low']:,.0f}–{check['staff_high']:,.0f}</strong> orders. Reusing six weekly errors independently gives {check['staff_paths']:,} possible four-week paths. Persistent errors could widen this range. The largest four-week miss was {check['staff_max_miss']:,.0f} orders.</p>"
             +f"<p>Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss persists. Neither range guarantees coverage. Columns show Monday start dates.</p>"
             +'<div style="overflow:auto">'+staffing+'</div><a href="report/tables/forecast_staffing.csv" download>Download staffing plan</a>')
@@ -141,7 +157,7 @@ if __name__ == "__main__":
     change = float(effects["Night margin per user, before store cost (Rs)"]["diff"])
     headline = (f"Free delivery changed night orders per user by {lift:+.2%} and night contribution "
                 f"by ₹{change:+.2f} per user. Restore the ₹25 fee and test fewer stores.")
-    page = re.sub(r'<div id="readout">.*?</div>',lambda _: '<div id="readout">'+summary_tables()+'</div>',page)
+    page = render_readout(page)
     page = re.sub(r'<div id="examples">.*?</div>', '<div id="examples">'+preview()+'</div>', page)
     page = re.sub(r'<div id="answers">.*?</div>', lambda _: '<div id="answers">'+instant_sql()+'</div>', page, flags=re.S)
     index.write_text(re.sub(r'<p id="headline">.*?</p>', '<p id="headline">'+headline+'</p>', page))

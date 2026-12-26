@@ -164,3 +164,9 @@ Codex also added an independent future forecast scorer. The tests supply synthet
 ### Numeric filters and language evaluation
 
 The opening calculator had interpreted “₹471 or more than ₹829” as a single cutoff. The AI-generated first revision also mishandled singular “one order” and several comparison phrases. A new evaluator compared returned values and group labels with queries over the cleaned order facts. The [evaluation log](validation/README.md#numeric-and-language-audit) preserves both sets of first attempts. The updated planner combines Boolean numeric predicates over disjoint price intervals or active-buyer counts. No new model training was used. The published aggregates cannot answer arbitrary joint conditions.
+
+### Native planner review
+
+A real browser model proposed order count for “mean checkout spend in Mumbai”. Both computations were valid, but one measured transactions and the other measured rupees per order. The first design checked query syntax without independently verifying that distinction. The revised interaction asks the model to classify the measure and checks it against the compiler and a limited set of safe interpretations. The model cannot rewrite filters. A conflicting response is rejected. Automated tests deliberately supply wrong labels, which checks rejection behavior but cannot measure real inference accuracy.
+
+A separate browser review found repeated staffing tables after successive builds. Nested HTML had been replaced only up to the first closing div. Explicit boundaries and repeated-render tests now check that the dashboard contains one generated section.
