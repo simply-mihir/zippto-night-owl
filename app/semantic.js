@@ -1186,11 +1186,38 @@ const NightOwl = (() => {
     if(!/\bsales\b/.test(t)||/\b(?:gmv|netgmv|aov|margin|average|per|rate|growth|change|refunds?|refunded|before|after)\b/.test(t))return [];
     return ['gmv','net gmv'].map(metric=>input.replace(/\bsales(?: figure| value| amount)?\b/i,metric));
   }
+  function draftText(input){
+    return normalize(paraphrase(input)).replace(/\bmidnight\b/g,'night')
+      .replace(/\btypical (?:shopping )?(?:basket|cart|ticket)(?: size| value)?\b/g,'aov');
+  }
+  // Remove only recognized slots. Unconsumed words can carry restrictions.
+  function residual(t){
+    return t.replace(/\bweek \d+\b/g,' ')
+      .replace(/\b(?:by|each|across|per) (?:city|cities|week|group)s?\b/g,' ')
+      .replace(/\b(?:bengaluru|mumbai|hyderabad|gurugram|treatment|control|night|day|what|was|is|are|were|did|does|the|a|an|in|for|during|at|please|show|tell|me|give|break down|calculate|find)\b/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function modelPhrase(input){
+    const phrase=residual(draftText(input));
+    const words=phrase.split(' ');
+    if(words.length<2||words.length>10||!words.every(w=>
+      /^(?:average|order|basket|size|mean|purchase|amount|per|spend|ticket|transaction|gross|value|of|merchandise|total|orders|volume|profit|unit|margin|contribution|delivery|earnings|on|each|repeat|rate|buyer|customer|returning|percentage|buying|shopper)$/.test(w)))return '';
+    return phrase;
+  }
+  function supportedMetric(phrase,metric){
+    const matches=[
+      ['aov',/\b(?:mean|average)\b/,/\b(?:order|basket|purchase|transaction|ticket)\b/],
+      ['gmv',/\b(?:gross|total)\b/,/\b(?:value|amount)\b/],
+      ['margin per order',/\b(?:margin|profit|contribution|earnings)\b/,/\b(?:per|unit|each)\b/],
+      ['repeat rate',/\b(?:returning|repeat)\b/,/\b(?:rate|percentage)\b/]
+    ].filter(([,a,b])=>a.test(phrase)&&b.test(phrase));
+    return matches.length===1&&matches[0][0]===metric&&!/\b(?:average|mean)\b.*\b(?:total|gross|margin|profit|repeat)\b/.test(phrase);
+  }
   function grounded(db,input,model){
     try{
       if(/\bsales\b/.test(normalize(input)))return null;
       if(model!==undefined&&!proposal(db,model))return null;
-      const t=normalize(paraphrase(input)).replace(/\bmidnight\b/g,'night');
+      const t=draftText(input);
       if(/\b(?:outside|except|excluding|not|without|vs|versus|before|after|between|last|first|previous|median|weeks|percent|rs|gt|lt|ge|le|prelaunch|fullperiod|weekend|weekday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(t))return null;
       const p={};
       for(const field of ['city','arm','period']){
@@ -1205,13 +1232,20 @@ const NightOwl = (() => {
       if(by.length>1)return null;
       if(by.length)p.by=by[0][1]==='cities'?'city':by[0][1];
       const metrics=[
-        ['aov',/\baov\b|\b(?:average|mean)\b.{0,24}\b(?:basket|cart|order|ticket)s?\b.{0,12}\b(?:cost|worth|spend|value|size)\b/],
+        ['aov',/\baov\b|\b(?:average|mean) (?:(?:night|day) )?(?:basket|cart|order|ticket)s? (?:cost|worth|spend|value|size)\b/],
         ['gmv',/\bgmv\b/],['net gmv',/\bnetgmv\b/],
         ['margin per order',/\b(?:margin|profit) per (?:order|delivery)\b/],
         ['repeat rate',/\brepeatrate\b/],['refund rate',/\brefundrate\b/],['on time rate',/\bontime rate\b/],
         ['orders',/\b(?:count|how many|number of)\b.*\borders\b/]
       ].filter(([,re])=>re.test(t));
       if(metrics.length>1)return null;
+      if(metrics.length){
+        const remaining=residual(t.replace(metrics[0][1],m=>metrics[0][0]==='orders'?
+          m.replace(/\b(?:count|how many|number of|orders)\b/g,' '):' '));
+        const extra=metrics[0][0]==='orders'?remaining
+          .replace(/\b(?:reached buyers|late|refunded|arrived|placed|delivered|that|and|or)\b/g,'').trim():remaining;
+        if(extra)return null;
+      }else if(!model||!supportedMetric(modelPhrase(input),model.metric))return null;
       p.metric=metrics[0]?.[0]||model?.metric;
       const outcomes=t.match(/\b(?:late|refunded)\b/g)||[];
       if(outcomes.length>1&&!/\b(late (?:or|and) refunded|refunded (?:or|and) late)\b/.test(t))return null;
@@ -1219,6 +1253,6 @@ const NightOwl = (() => {
       return proposal(db,p);
     }catch{return null}
   }
-  return {run,normalize,compile,resolve,turn,schema,proposal,grounded,salesChoices};
+  return {run,normalize,compile,resolve,turn,schema,proposal,grounded,salesChoices,modelPhrase};
 })();
 if(typeof module!=='undefined')module.exports=NightOwl;

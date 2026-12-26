@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: zippto-night-owl
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PORT
+        value: "8501"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

@@ -4,11 +4,11 @@
 
 GitHub Pages serves the dashboard and calculator in one versioned release. Essential queries run directly over the embedded aggregates. The store drill-down loads separately. Weekly experiment intervals, daytime cohorts, staffing scenarios and SQL are available without a Python session. The extended Streamlit view still starts stlite on demand.
 
-## Optional local generation
+## Local intent classification
 
-Open **Draft a question with local AI** after typing a single question. Transformers.js 3.8.1 runs [Qwen2.5 0.5B Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/tree/22942cb7d7ba4cc81bb4673549ca4d4614469b5e) with ONNX Runtime WASM and 4-bit weights in a dedicated worker. This is a pretrained model with a closed set of metric labels. The separately trained intent classifier remains in extended chat.
+Explicit measures use the calculator directly. The optional drafting worker uses the same [fine-tuned BERT checkpoint](../app/model/README.md) as Streamlit. It downloads about 781 KiB from this site on the first eligible request and verifies the SHA-256 digest before decoding the pinned NumPy archive. Browser inference uses typed arrays and native decompression. No external model service, CDN runtime or API key is needed for drafting.
 
-Explicit measurements bypass inference. The model can suggest only the measure. The local parser keeps control of filters and grouping. The worker receives one question and the allowed field vocabulary. It downloads third-party runtime and model files on request. No inference service receives the question. Use a desktop browser with sufficient free memory and bandwidth. Unloading stops the worker. Browser caches can retain downloaded files.
+The worker sees only a metric phrase. The parser handles the scope and rejects unsupported words, conflicting fields and missing business evidence. The score threshold is 0.90, an uncalibrated classifier score. Low-confidence or unsupported phrases receive no draft. Ambiguous sales requests require a choice between gross and net GMV. The model is a classifier, not a general conversational generator.
 
 The calculator accepts a closed set of metric, city, period, week, arm, outcome and grouping values. It rejects unsupported combinations. A valid plan can still miss a condition. The user sees the original and proposed scope, edits the draft and submits it separately. The model cannot submit SQL or supply numeric answers. Drafts start a new conversation. The ordinary Ask button remains available even if inference times out.
 
@@ -24,3 +24,6 @@ docker run --rm -p 127.0.0.1:8501:8501 zippto
 ```
 
 Open http://localhost:8501 and check /_stcore/health. For a managed host, route TLS and WebSockets to port 8501 with session affinity and keep one instance warm to avoid scale-to-zero cold starts. A container build alone does not create a public server endpoint.
+
+
+[Deploy the Docker service on Render](https://render.com/deploy?repo=https://github.com/simply-mihir/zippto-night-owl) using the repository blueprint. This opens hosting setup and requires an authorized account. The free instance can sleep. Keep the Pages dashboard as the submission entry point.
