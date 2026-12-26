@@ -59,8 +59,19 @@ def summary_tables():
     with (tables/"forecast_staffing.csv").open() as file:
         reader = csv.reader(file)
         staffing = grid(next(reader), list(reader))
+    with (tables/"experiment_weekly.csv").open() as file:
+        weekly = grid(["Launch week","Lift per assigned user","95% low","95% high"],
+                      [[r["week"], *[f"{float(r[k]):.1%}" for k in ("lift","lift_lo","lift_hi")]]
+                       for r in csv.DictReader(file)])
+    with (tables/"day_orders_groups.csv").open() as file:
+        daytime = grid(["Night cohort","Users","Day orders before","After","Change vs never","95% low","95% high"],
+                       [[r["group"],r["users"],*[f"{float(r[k]):.3f}" for k in
+                         ("day_orders_before","day_orders_after","did_vs_never","lo","hi")]]
+                        for r in csv.DictReader(file)])
     return ("<h3>Free delivery experiment</h3><p>All assigned users across four cities, weeks 9–16. Differences are free minus control.</p>"
-            +experiment+"<h3>Forecast for 23 November to 20 December</h3>"+forecast
+            +experiment+f'<details><summary>Weekly night order lift · exploratory intervals</summary>{weekly}</details>'
+            +f'<details><summary>Did night buyers order more during the day?</summary><p>Eight weeks before and after launch per buyer. Self-selected groups. The intervals include zero.</p><div style="overflow:auto">{daytime}</div></details>'
+            +"<h3>Forecast for 23 November to 20 December</h3>"+forecast
             +f"<p>At unchanged fees, plan staffing for {check['ensemble']:,.0f} orders. The policy interval covered {check['covered']} of {check['origins']} overlapping checks and missed the primary holdout.</p>"
             +f"<h3>Staffing at unchanged fees</h3><p>Network P10–P90 scenario range <strong>{check['staff_low']:,.0f}–{check['staff_high']:,.0f}</strong> orders. Reusing six weekly errors independently gives {check['staff_paths']:,} possible four-week paths. Persistent errors could widen this range. The largest four-week miss was {check['staff_max_miss']:,.0f} orders.</p>"
             +f"<p>Stress range {check['stress_low']:,.0f}–{check['stress_high']:,.0f} if the worst weekly miss persists. Neither range guarantees coverage. Columns show Monday start dates.</p>"

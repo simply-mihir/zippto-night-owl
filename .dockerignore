@@ -1,0 +1,15 @@
+**
+!app/
+!app/*.py
+!app/requirements.txt
+!app/semantic.js
+!app/data/
+!app/data/*.parquet
+!app/data/*.json
+!app/model/
+!app/model/intent.bin
+!report/
+!report/*.md
+!report/tables/
+!report/tables/*.csv
+!report/tables/*.json

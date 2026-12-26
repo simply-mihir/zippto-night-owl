@@ -100,3 +100,44 @@ def test_staffing_error_distribution():
     draws=[check['ensemble']+sum(p) for p in product(blend.actual-blend.predicted,repeat=4)]
     assert len(draws)==check['staff_paths']==1296
     assert np.quantile(draws,[.1,.9])==pytest.approx([check['staff_low'],check['staff_high']],abs=.001)
+
+
+def test_semantic_composition(con):
+    queries = [
+            "Which city came closest to breaking even per order overnight including store overhead?",
+            "What portion of the money spent on night baskets in Mumbai came back as refunds?",
+            "If we scrap the delivery charge, how much contribution do we forfeit per randomized user?",
+            "Did the waiver still boost night volume in the final fortnight?",
+            "Count Mumbai night orders that were late in week 16 across all days of the week.",
+            "How many Mumbai night orders after 1 am but before 3 am were late in week 12?",
+            "GMV for Hyderabad night orders in week 14 → keep the same week but make it Mumbai daytime",
+            "Count Hyderabad night orders placed on weekdays or refunded in week 15",
+            "What was the total GMV of late night orders over ₹733 in Gurugram in week 9?"
+    ]
+    answers = shared_query.batch(queries)
+    answers[6] = shared_query.follow_up(*queries[6].split(' → '))
+    sql = [
+        "count(*) FROM fct_orders WHERE city='Mumbai' AND week_no=16 AND is_night AND NOT is_on_time",
+        "count(*) FROM fct_orders WHERE city='Mumbai' AND week_no=12 AND hour(created_ist) IN (1,2) AND NOT is_on_time",
+        "sum(gmv) FROM fct_orders WHERE city='Mumbai' AND week_no=14 AND NOT is_night",
+        "count(*) FROM fct_orders WHERE city='Hyderabad' AND week_no=15 AND is_night AND (isodow(order_date)<=5 OR refund_amount>0)",
+        "sum(gmv) FROM fct_orders WHERE city='Gurugram' AND week_no=9 AND is_night AND gmv>733 AND NOT is_on_time",
+    ]
+    expected = [-1.77,2.82,-12.48,3.665] + [float(con.execute("SELECT "+s).fetchone()[0]) for s in sql]
+    assert [r['value'] for r in answers] == pytest.approx(expected, abs=.005)
+    assert 'Inconclusive' in answers[3]['text']
+
+
+def test_generated_plans_are_untrusted():
+    import subprocess
+    subprocess.run(['node','-e',"""
+      const api=require('./app/semantic.js'),db=require('./app/data/instant.json');
+      const assert=require('node:assert/strict');
+      for(const metric of api.schema.metric){
+        const q=api.proposal(db,{metric,city:'Mumbai',week:13,period:'night',arm:'control'});
+        assert(q && api.run(db,q).ok);
+      }
+      for(const p of [null,{},[],{metric:'gmv',sql:'SELECT 1'},{metric:'orders',week:99},
+        {metric:'orders',city:'Delhi'},{metric:'gmv',outcome:'late'},{metric:'orders',week:13,by:'week'}])
+        assert.equal(api.proposal(db,p),null);
+    """],cwd=ROOT,check=True)

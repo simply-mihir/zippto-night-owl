@@ -76,6 +76,8 @@ Install Node.js 22 or later for local chat parity and calculator tests. Without 
 
 ## Check the chat
 
+See [runtime architecture and deployment](docs/runtime.md) for optional local AI drafting, validation, and the server-hosted Streamlit image.
+
 Try “What share of all late and discounted orders came from Mumbai?” The reference population is 9,603 orders across all cities. In contrast, “What share of discounted orders in Mumbai arrived late?” starts with 9,499 Mumbai orders. Both questions count the same 2,896 orders in the numerator.
 
 The chat evaluates joint conditions on counts of mutually exclusive outcomes. “Or” includes orders matching both conditions once. A waived fee means ₹0 on that order. Assignment to the free-delivery arm also includes daytime purchases with a fee. Conditional GMV and AOV use network totals across all hours and both arms, with singleton amounts withheld. Requests outside the published aggregates can require clarification.

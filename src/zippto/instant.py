@@ -195,7 +195,29 @@ def publish(con, folder):
                f"({free[2]:.4f} vs {control[2]:.4f}). Orders per night buyer were "
                f"{free[2]/free[1]:.2f} vs {control[2]/control[1]:.2f}. "
                "This does not establish a lasting habit.")
-    data = dict(armMargin=[float(control[3]),float(free[3])],effects=effects,medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
+    windows = {}
+    for label, start in (("first",9),("last",15)):
+        paid, waived = con.execute("""
+            WITH buyer AS (
+              SELECT e.experiment_group arm,e.customer_id,count(f.order_id) n
+              FROM dim_experiment e LEFT JOIN fct_orders f ON e.customer_id=f.customer_id
+                AND f.is_night AND f.week_no BETWEEN ? AND ?
+              GROUP BY ALL)
+            SELECT avg(n),var_samp(n)/count(*) FROM buyer GROUP BY arm ORDER BY arm
+        """,[start,start+1]).fetchall()
+        import math
+        ratio = waived[0]/paid[0]
+        error = math.sqrt(sum(v/m**2 for m,v in [paid,waived]))
+        windows[label] = [round(100*(ratio*math.exp(z*error)-1),5) for z in [0,-1.96,1.96]]
+    # Release price bands only for sufficiently large groups. The client
+    # checks exact matched counts before returning any sum.
+    bands = con.execute("""
+        SELECT city,week_no,is_night,NOT is_on_time,floor(least(min(gmv),750)/250)*250,if(max(gmv)>=750,1e9,(floor(max(gmv)/250)+1)*250),
+               count(*),sum(gmv::decimal(18,2))::double
+        FROM fct_orders GROUP BY city,week_no,is_night,is_on_time,floor(least(gmv,750)/250)
+        HAVING count(*)>=5 ORDER BY ALL
+    """).fetchall()
+    data = dict(windows=windows,bands=[[CITIES.index(c),w,int(n),int(l),*r] for c,w,n,l,*r in bands],armMargin=[float(control[3]),float(free[3])],effects=effects,medians=service['medians'],mix=[[*key(c,w,n,a),mask,k,float(gmv)] for c,w,n,a,mask,k,gmv in mix],
                 assigned=[[CITIES.index(c),int(g=="free_delivery"),n] for c,g,n in assigned],amounts=amounts, late=[[CITIES.index(c),int(a=="free_delivery"),int(n),w,v] for c,a,n,w,v in audiences],
                 hours=[[CITIES.index(c),int(a=="free_delivery"),w,h,v,*flags]
                        for (c,a,w,h,v),flags in zip(service["hours"],service["outcomes"],strict=True)],
