@@ -3,7 +3,7 @@ import pandas as pd
 
 import metrics as m
 
-BLUE, ORANGE = "#006F68", "#BD501F"
+BLUE, ORANGE = "#5338C2", "#CA4B1A"
 
 
 def week_label(week):
@@ -20,8 +20,8 @@ def chart(data, layers, height=290):
     import json
     return dict(data=dict(values=json.loads(data.to_json(orient="records",date_format="iso"))),
                 height=height, layer=layers,
-                config=dict(view=dict(stroke=None),axis=dict(gridColor="#E3EAED",labelFontSize=12),
-                            legend=dict(orient="top",labelLimit=240)))
+                config=dict(view=dict(stroke=None),axis=dict(gridColor="#E3EAED",labelFontSize=14,titleFontSize=14,labelColor="#253553",titleColor="#14213E",titlePadding=12),
+                            legend=dict(orient="top",labelLimit=240,labelFontSize=14,titleFontSize=14,symbolSize=130)))
 
 
 def mark(kind, **encoding):
@@ -38,7 +38,7 @@ def line(data,x,y,title,group=None,interval=None,threshold=None,temporal=False):
     tooltip=[field(x,horizontal["type"]),field(y,title=title)]
     enc=dict(x=horizontal,y=vertical,tooltip=tooltip)
     if group:
-        enc["color"]=field(group,"nominal",scale=dict(range=[BLUE,ORANGE,"#36568C","#7b49a0"]))
+        enc["color"]=field(group,"nominal",scale=dict(range=[BLUE,ORANGE,"#007866","#B22860"]))
         tooltip.append(field(group,"nominal"))
     layers=[]
     if interval:
@@ -46,7 +46,7 @@ def line(data,x,y,title,group=None,interval=None,threshold=None,temporal=False):
         tooltip.extend([field(low),field(high)])
         layers.append(mark(dict(type="area" if temporal else "rule",opacity=.17 if temporal else .75,color=BLUE),
                            x=horizontal,y=field(low,title=title),y2={"field":high}))
-    layers.append(mark(dict(type="line",point=not temporal,strokeWidth=2.4,color=BLUE),**enc))
+    layers.append(mark(dict(type="line",point=not temporal,strokeWidth=3,color=BLUE),**enc))
     if threshold is not None:
         layers.extend([rule("y",threshold),rule("y",0)])
     return chart(data,layers)

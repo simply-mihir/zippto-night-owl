@@ -133,11 +133,11 @@ def dashboard() -> None:
             st.button("Apply quick filters", key="quick_import")
     def night_only():
         st.session_state.bands = [m.NIGHT_BAND]
-    with st.container(horizontal=True, vertical_alignment="center"):
-        st.button("Night only", on_click=night_only, key="night_only")
+    with st.sidebar.container(horizontal=True, vertical_alignment="center"):
+        st.button("Night only", type="primary", on_click=night_only, key="night_only")
         st.button("Reset filters", on_click=reset_filters, key="reset")
-        st.caption("Filters apply to Dashboard only. Select one city to filter by store.")
-    a, b, c, d = st.columns([3, 2, 2, 2])
+    st.sidebar.caption("Filters apply to Dashboard only. Choose a city to see its stores.")
+    a = b = c = d = st.sidebar
     weeks = a.select_slider("Weeks", list(range(m.FIRST_WEEK, m.LAST_WEEK + 1)), (m.LAUNCH_WEEK, m.LAST_WEEK),
                             format_func=charts.week_label, key="weeks", help="Night delivery launched in week 9, on 28 September 2026.")
     cities = b.multiselect("City", m.CITIES, placeholder="All cities", key="cities")
@@ -151,7 +151,7 @@ def dashboard() -> None:
         options = [None, *m.stores(connection(), cities[0])]
         if st.session_state.get("pinned_store") not in options:
             st.session_state.pinned_store = None
-        store = st.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
+        store = st.sidebar.selectbox("Store filter", options, format_func=lambda s:s or "All stores", key="pinned_store")
         if store:
             filters = replace(filters,store=store)
             st.caption(f"{cities[0]} · {store} applies to every chart and the weekly export. Choose All stores to return to the city.")
@@ -163,16 +163,47 @@ def dashboard() -> None:
         return
     row = total.iloc[0]
     margin_name = "Margin per order" if cost_included else "Margin per order, before store cost"
-    with st.container(horizontal=True, gap="medium", horizontal_alignment="distribute", key="summary"):  # wraps on narrow screens instead of cutting numbers off
+    periods = run(filters, "period")[0].set_index("dim")
+    scope = " · ".join([", ".join(cities) or "All cities", ", ".join(bands) or "All hours",
+                        f"Weeks {weeks[0]}–{weeks[1]}", m.GROUPS.get(group,"Both groups")])
+    if filters.store:
+        scope += " · " + filters.store
+    st.html('<div class="owl-label">Zippto &nbsp; / &nbsp; Operating performance</div>')
+    st.title("Does overnight delivery pay for itself?" if "Night" in periods.index and cost_included else "Delivery performance")
+    st.caption(scope)
+    margin_scope = "after store costs" if cost_included else "before shared store costs"
+    focus = "Night" if "Night" in periods.index else "Day"
+    value = periods.loc[focus, "margin_per_order"]
+    verb = "lost" if value < 0 else "earned" if value > 0 else "broke even at"
+    finding = f"<strong>{focus} deliveries {verb} {m.rupees(abs(value))} per order</strong> {margin_scope}."
+    if focus == "Day" and cost_included:
+        finding = f"<strong>Day contribution was {m.rupees(value)} per order.</strong> Overnight store costs apply only to night deliveries."
+    if len(periods) == 2:
+        finding += f" Day contribution was <strong>{m.rupees(periods.loc['Day','margin_per_order'])}</strong> per order. Night accounted for {periods.loc['Night','orders']/row.orders:.1%} of deliveries."
+    st.html(f'<div class="owl-note">{finding}</div>')
+    details = {
+        "orders": f"{row.customers:,.0f} buyers",
+        "gmv": f"{m.rupees(row.net_gmv)} net",
+        "aov": f"{row.refund_rate:.2f}% of GMV refunded",
+        "margin_per_order": f"{m.rupees(row.margin_total)} total",
+        "repeat_rate": f"{row.repeat_customers:,.0f} repeat buyers",
+        "on_time": f"{row.ten_rate:.2f}% within 10 min",
+    }
+    with st.container(horizontal=True, key="summary"):
         for metric in ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time"):
-            st.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]), width="content")
+            with st.container(key="kpi_"+metric):
+                st.metric(margin_name if metric == "margin_per_order" else m.METRICS[metric], m.show(metric, row[metric]))
+                comparison = ""
+                for period in ("Night", "Day"):
+                    if period in periods.index:
+                        amount = periods.loc[period, metric]
+                        tone = ("owl-loss" if amount < 0 else "owl-gain") if metric == "margin_per_order" else ""
+                        comparison += f'<div><span>{period}</span><b class="{tone}">{m.show(metric, amount)}</b></div>'
+                st.html(f'<div class="owl-detail">{comparison}</div>' if len(periods)==2 else
+                        f'<div class="owl-detail">{details[metric]}</div>')
     if not cost_included:
         st.caption("Group margins exclude shared store costs. Compare both groups together for fully allocated margin.")
-    periods = run(filters, "period")[0]
-    if len(periods) == 2:
-        metric_table(periods, "Period")
-    st.caption("Night runs from 00:00 to 04:00 IST, excluding 04:00. The promise is 15 minutes at night and 10 by day. "
-               "Repeat buyers placed at least two orders in the selection.")
+    st.caption("Night covers 00:00–04:00 IST, excluding 04:00. The delivery promise is 15 minutes at night and 10 by day. Repeat buyers placed at least two orders in the selection.")
     with st.expander("Service, refunds and margin definitions"):
         st.write(f"{row.repeat_customers:,.0f} repeat buyers among {row.customers:,.0f} buyers · "
                  f"{row.on_time_count:,.0f} met the promise · {row.ten_rate:.2f}% within 10 minutes · "
@@ -188,17 +219,13 @@ def dashboard() -> None:
                    "Use margin per assigned user for the experiment.")
     names = {k:m.METRICS[k] for k in ("orders","gmv","aov","margin_per_order","repeat_rate","on_time",
                                       "early_rate","promise_rate","full_rate","partial_rate","gmv_per_buyer","ten_rate","refund_rate","refund_incidence","net_gmv","margin_total","margin_pct")}
-    left, right, _ = st.columns([2, 2, 4])
+    st.subheader("Weekly trends")
+    left, right = st.columns(2)
     metric = left.selectbox("Metric", names, format_func=names.get, key="metric", index=3)
     split = right.selectbox("Split the trend by", [None, "city", "period", "group"],
                             index=2,
                             format_func=lambda s: {"period": "Night and day"}.get(s, m.DIMENSIONS[s][0]) if s else "No split", key="split")
-    scope = " · ".join([", ".join(cities) or "All cities", ", ".join(bands) or "All hours",
-                        f"Weeks {weeks[0]}–{weeks[1]}", m.GROUPS.get(group,"Both arms")])
-    if filters.store:
-        scope += " · " + filters.store
     st.markdown(f"**{names[metric]} by week**")
-    st.caption(scope)
     if split == "group" and metric.startswith("margin"):
         st.caption("Shown before night store cost, because that cost cannot be split between groups.")
     plot(charts.trend(trend_data(filters, split), metric), "trend")
@@ -619,25 +646,54 @@ def chat() -> None:
 
 st.html("""
 <style>
-[data-testid="stMainBlockContainer"] {max-width: 1440px; padding-top: 3.8rem; padding-bottom: 4rem}
-[data-testid="stMain"] h1 {font-size:clamp(1.85rem,3vw,2.55rem);letter-spacing:-.035em;padding:0}
-[data-testid="stMain"] h3 {font-size:1.24rem;letter-spacing:-.015em}
-[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-size:clamp(1.25rem,2vw,1.85rem);font-weight:600;letter-spacing:-.025em}
-[data-testid="stMetricLabel"] p {font-size:.86rem;font-weight:500}
-[data-testid="stMetric"] {padding-block:.3rem}
-.st-key-summary {border-block:1px solid #cbd9dc;background:rgba(70,148,141,.07);padding:.65rem 1rem}
-[data-baseweb="tab-list"] {gap:1.45rem}
-[data-baseweb="tab"][aria-selected="true"] p {font-weight:650}
-[data-testid="stCaptionContainer"] p {line-height:1.5}
-@media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-inline:1rem}
-.st-key-summary [data-testid="stMetric"]{min-width:7rem}}
+[data-testid="stMainBlockContainer"] {max-width:1480px;padding:3.8rem clamp(1rem,3.5vw,4rem) 5rem}
+[data-testid="stSidebarUserContent"] {padding-top:2.4rem}
+.owl-brand {font-size:1.65rem;font-weight:800;letter-spacing:-.04em;line-height:1.15;color:white}
+.owl-brand span {color:#ffc260}
+.owl-sub {color:#d6e2fa;font-size:1rem;margin:.4rem 0 1rem}
+.owl-label {font-size:.83rem;font-weight:750;letter-spacing:.11em;color:#5639bd;text-transform:uppercase}
+[data-testid="stSidebar"] .owl-label {color:#ffc260;border-top:1px solid #445679;padding-top:1.2rem}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#e4ecff!important}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {color:#14213e;font-weight:700}
+[data-testid="stSidebar"] [data-baseweb="tag"] span {color:#14213e}
+[data-testid="stMain"] :is(h1,h2,h3,h4){letter-spacing:-.025em;line-height:1.16}
+[data-testid="stMain"] h1 {font-size:clamp(1.95rem,3.1vw,2.9rem);padding:.18rem 0 .3rem;font-weight:800}
+[data-testid="stMain"] h3 {font-size:1.55rem}
+[data-testid="stMain"] h4 {font-size:1.75rem}
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p {color:#293a55!important;font-size:1rem;line-height:1.52}
+[data-testid="stWidgetLabel"] p,[role="tab"] p {font-size:1rem;font-weight:600}
+[role="tablist"] {gap:1.25rem}
+[role="tab"][aria-selected="true"] p {font-weight:800}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-size:clamp(1.55rem,2.1vw,2.1rem);font-weight:750;letter-spacing:-.025em}
+[data-testid="stMetricLabel"] p {font-size:.94rem;font-weight:650}
+[data-testid="stMetric"],[data-testid="stVegaLiteChart"],[data-testid="stExpander"] details {
+ background:#fff;border:1px solid #dcdfe6;border-radius:12px;padding:1rem;color:#14213e}
+[data-testid="stExpander"] details {padding:.15rem .5rem}
+.st-key-summary.stHorizontalBlock {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.st-key-summary > div {min-width:0;width:100%;background:white;border:1px solid #d9dde5;border-radius:12px;padding:15px 14px;gap:8px;color:#14213e}
+.st-key-summary > div.st-key-kpi-margin_per_order {border-top:4px solid #6040c8;padding-top:12px}
+.st-key-summary > div.st-key-kpi-orders {border-top:4px solid #008476;padding-top:12px}
+.st-key-summary [data-testid="stMetric"] {border:none;padding:0;min-height:0}
+.st-key-summary [data-testid="stMetricLabel"] p {font-size:.96rem;line-height:1.2;color:#36435c}
+.st-key-summary [data-testid="stMetricValue"] {font-size:clamp(1.4rem,1.8vw,1.95rem);overflow:visible;white-space:normal;line-height:1.3}
+.owl-detail {border-top:1px solid #e1e4eb;padding-top:.5rem;font-size:.96rem;font-variant-numeric:tabular-nums}
+.owl-detail div {display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap;line-height:1.6}
+.owl-detail b {font-weight:650}
+.owl-loss {color:#b32543}
+.owl-gain {color:#007160}
+.owl-note {background:#eeeaff;border-left:5px solid #6040c8;border-radius:0 10px 10px 0;color:#221c52;padding:1rem 1.25rem;font-size:1.1rem;line-height:1.5}
+.owl-note strong {font-weight:800}
+@media(max-width:1480px){.st-key-summary.stHorizontalBlock {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.st-key-summary.stHorizontalBlock {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.st-key-summary > div{padding:12px 10px}
+[data-testid="stMainBlockContainer"]{padding-inline:1rem}
+[data-testid="stVegaLiteChart"]{padding:.45rem}}
+@media(max-width:345px){.st-key-summary.stHorizontalBlock {grid-template-columns:1fr}}
 </style>
 """)
-st.title("Zippto Night Owl")
-st.caption("Overnight delivery economics  ·  3 Aug – 22 Nov 2026  ·  Launch 28 Sep  ·  IST  /  INR    ·    "
-           "[Operating review](https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf) · "
-           "[CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · "
-           "[SQL and source](https://github.com/simply-mihir/zippto-night-owl)")
+with st.sidebar:
+    st.html('<div class="owl-brand">Zippto <span>Night Owl</span></div><div class="owl-sub">Overnight delivery review<br>3 Aug – 22 Nov 2026 · IST</div>')
+    st.html('<div class="owl-label">Dashboard filters</div>')
 pages = (("Dashboard", dashboard), ("Margin", margin), ("Decision", decision), ("Experiment", experiment),
          ("Daytime", daytime), ("Forecast", forecast_view), ("Ask the data", chat),
          ("Audit", audit_view), ("12 answers", lambda: st.markdown((REPORT / "answer_table.md").read_text().split("\n", 1)[1])))
@@ -653,6 +709,14 @@ if m.BROWSER:
     selected = st.radio("View", list(dict(pages)), horizontal=True, label_visibility="collapsed", key="page")
     dict(pages)[selected]()
 else:
-    for tab, (_, render) in zip(st.tabs([name for name, _ in pages]), pages):
+    for tab, (view_name, render) in zip(st.tabs([name for name, _ in pages]), pages):
         with tab:
+            if render != dashboard:
+                st.html(f'<div class="owl-label">Zippto Night Owl &nbsp; / &nbsp; {view_name}</div>')
+            if render == chat:
+                st.title("Ask the data")
             render()
+
+with st.sidebar:
+    st.html('<div class="owl-label">Supporting material</div>')
+    st.markdown("[Operating review ↗](https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf)  \n[CFO memo ↗](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf)  \n[Source and SQL ↗](https://github.com/simply-mihir/zippto-night-owl)")
