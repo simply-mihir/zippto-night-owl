@@ -183,7 +183,7 @@ def publish(con, folder):
     arms = con.execute("""
         SELECT e.experiment_group,count(DISTINCT f.customer_id)/count(DISTINCT e.customer_id),
                count(f.order_id)/count(DISTINCT e.customer_id),
-               sum(f.margin_before_store)/count(DISTINCT e.customer_id)
+               sum(f.margin_before_store::decimal(18,4))/count(DISTINCT e.customer_id)
         FROM dim_experiment e LEFT JOIN fct_orders f
           ON e.customer_id=f.customer_id AND f.is_night AND f.is_post_launch
         GROUP BY 1 ORDER BY 1
