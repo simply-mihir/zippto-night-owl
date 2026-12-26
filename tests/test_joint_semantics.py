@@ -158,7 +158,9 @@ def test_explicit_scope_beats_generated_scope():
         assert.equal(api.grounded(db,q),expected);
         assert.equal(api.grounded(db,q,wrong),expected);
       }
-      assert.equal(api.grounded(db,'Sales in Hyderabad at night',{metric:'gmv'}),'Hyderabad night gmv');
+      assert.equal(api.grounded(db,'Sales in Hyderabad at night',{metric:'aov'}),null);
+      const options=api.salesChoices('What was the sales figure in Bengaluru during week 11?');
+      assert.deepEqual(options.map(q=>api.grounded(db,q)),['Bengaluru gmv in week 11','Bengaluru net gmv in week 11']);
       assert.equal(api.grounded(db,'Sales in week 13 except Mumbai',{metric:'gmv'}),null);
       assert.equal(api.grounded(db,'Sales by city',{metric:'unsupported'}),null);
     """],cwd=ROOT,check=True)

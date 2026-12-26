@@ -1181,8 +1181,14 @@ const NightOwl = (() => {
   }
   // Keep explicit scope authoritative even when a generator supplies a
   // syntactically valid but conflicting plan. Only infer an unresolved metric.
+  function salesChoices(input){
+    const t=normalize(input);
+    if(!/\bsales\b/.test(t)||/\b(?:gmv|netgmv|aov|margin|average|per|rate|growth|change|refunds?|refunded|before|after)\b/.test(t))return [];
+    return ['gmv','net gmv'].map(metric=>input.replace(/\bsales(?: figure| value| amount)?\b/i,metric));
+  }
   function grounded(db,input,model){
     try{
+      if(/\bsales\b/.test(normalize(input)))return null;
       if(model!==undefined&&!proposal(db,model))return null;
       const t=normalize(paraphrase(input)).replace(/\bmidnight\b/g,'night');
       if(/\b(?:outside|except|excluding|not|without|vs|versus|before|after|between|last|first|previous|median|weeks|percent|rs|gt|lt|ge|le|prelaunch|fullperiod|weekend|weekday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(t))return null;
@@ -1213,6 +1219,6 @@ const NightOwl = (() => {
       return proposal(db,p);
     }catch{return null}
   }
-  return {run,normalize,compile,resolve,turn,schema,proposal,grounded};
+  return {run,normalize,compile,resolve,turn,schema,proposal,grounded,salesChoices};
 })();
 if(typeof module!=='undefined')module.exports=NightOwl;
