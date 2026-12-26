@@ -4,11 +4,22 @@
 
 **Should a 10-minute grocery service keep delivering after midnight?**
 
-[![CI](https://github.com/simply-mihir/zippto-night-owl/actions/workflows/tests.yml/badge.svg)](https://github.com/simply-mihir/zippto-night-owl/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](src/zippto/)
 [![DuckDB](https://img.shields.io/badge/DuckDB-SQL-FFF000?logo=duckdb&logoColor=black)](sql/)
+[![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)](src/zippto/public_data.py)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](app/language.py)
+[![SciPy](https://img.shields.io/badge/SciPy-2458A6?logo=scipy&logoColor=white)](src/zippto/experiment.py)
+
 [![Streamlit](https://img.shields.io/badge/Streamlit-Live_app-FF4B4B?logo=streamlit&logoColor=white)](https://zippto-night-owl-mihir.streamlit.app/)
-[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](app/semantic.js)
+[![JavaScript](https://img.shields.io/badge/JavaScript-333333?logo=javascript&logoColor=white)](app/semantic.js)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)](app/shared_query.py)
+[![PyTorch](https://img.shields.io/badge/PyTorch-BC361F?logo=pytorch&logoColor=white)](src/zippto/train_language.py)
+[![BERT intent classifier](https://img.shields.io/badge/BERT-Intent_classifier-48538A)](app/model/README.md)
+
+[![pytest](https://img.shields.io/badge/pytest-14648B?logo=pytest&logoColor=white)](tests/)
+[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-205FC1?logo=githubactions&logoColor=white)](.github/workflows/tests.yml)
+[![CI](https://github.com/simply-mihir/zippto-night-owl/actions/workflows/tests.yml/badge.svg)](https://github.com/simply-mihir/zippto-night-owl/actions/workflows/tests.yml)
+[![Docker](https://img.shields.io/badge/Docker-0866C5?logo=docker&logoColor=white)](Dockerfile)
 
 **[Live dashboard](https://zippto-night-owl-mihir.streamlit.app/) · [CFO memo](https://simply-mihir.github.io/zippto-night-owl/report/cfo_memo.pdf) · [Operating review](https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf) · [12 answers with SQL](report/answer_table.md)**
 
@@ -27,7 +38,7 @@ This India AI Open case study combines 16 weeks of grocery orders with a randomi
 |---|---|
 | Business decision | [Night vs. day economics](#findings) · [Fee experiment and repeat use](#what-the-fee-experiment-established) · [Four-week store trial](#operating-trial) |
 | Interactive dashboard | [Dashboard tour and filters](#dashboard-tour) · [Ask the data](#ask-the-data) |
-| Data and engineering | [System architecture](#architecture) · [Order reconciliation](#row-reconciliation-across-16-weeks) · [Data governance](#data-governance) |
+| Data and engineering | [Technology stack](#technology-stack) · [System architecture](#architecture) · [Order reconciliation](#row-reconciliation-across-16-weeks) · [Data governance](#data-governance) |
 | Demand planning | [Four-week forecast](#forecast) · [Forecast validation plan](#prospective-forecast-check) |
 | Reproduction and review | [Local setup and rebuild](#quick-start) · [Reports, SQL and supporting evidence](#evidence) |
 
@@ -118,6 +129,19 @@ The first row uses observed orders. The other rows project eight weeks under a s
 At 50% transfer, the six-store option has higher projected contribution but ends overnight service in Hyderabad and Gurugram. The ten-store option preserves access in all four cities and overtakes six above **81.3% transfer** at current rider costs. The trial tests whether continued service in each city can cover its costs.
 
 </details>
+
+## Technology stack
+
+| Area | Tools and responsibilities |
+|---|---|
+| Data processing | Python 3.12, DuckDB SQL, pandas and NumPy transform source CSV files into analytical tables. Parquet and JSON store the dashboard aggregates. |
+| Statistical analysis | SciPy and statsmodels support experiment analysis and robustness checks. NumPy powers forecast simulations. |
+| Dashboard | Streamlit Community Cloud hosts the app. PyArrow handles columnar data, Vega-Lite renders charts, and HTML and CSS style the interface. |
+| Natural-language queries | JavaScript runs under Node.js alongside Python. The [BERT classifier](app/model/README.md) uses NumPy for inference. PyTorch and Safetensors are needed only for offline fine-tuning. |
+| Reporting | Matplotlib and ReportLab generate the PDFs served through GitHub Pages. Mermaid renders the diagrams in this README. |
+| Verification and packaging | GitHub Actions runs pytest and artifact checks, including PDF comparisons with pypdfium2. The [Dockerfile](Dockerfile) provides an optional self-hosting configuration. |
+
+[Dashboard dependencies](app/requirements.txt) · [Analysis and test dependencies](requirements.txt) · [Model training details](app/model/README.md#model-and-training)
 
 ## Architecture
 
