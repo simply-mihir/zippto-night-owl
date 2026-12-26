@@ -189,6 +189,8 @@ def dashboard() -> None:
         "repeat_rate": f"{row.repeat_customers:,.0f} repeat buyers",
         "on_time": f"{row.ten_rate:.2f}% within 10 min",
     }
+    if row.margin_per_order < 0:
+        st.html('<style>.st-key-kpi_margin_per_order [data-testid="stMetricValue"] {color:#ac1f40}</style>')
     with st.container(horizontal=True, key="summary"):
         for metric in ("orders", "gmv", "aov", "margin_per_order", "repeat_rate", "on_time"):
             with st.container(key="kpi_"+metric):
@@ -653,6 +655,7 @@ st.html("""
 .owl-sub {color:#d6e2fa;font-size:1rem;margin:.4rem 0 1rem}
 .owl-label {font-size:.83rem;font-weight:750;letter-spacing:.11em;color:#5639bd;text-transform:uppercase}
 [data-testid="stSidebar"] .owl-label {color:#ffc260;border-top:1px solid #445679;padding-top:1.2rem}
+[data-testid="stCaptionContainer"] {opacity:1!important}
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#e4ecff!important}
 [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {color:#14213e;font-weight:700}
 [data-testid="stSidebar"] [data-baseweb="tag"] span {color:#14213e}
@@ -671,11 +674,11 @@ st.html("""
 [data-testid="stExpander"] details {padding:.15rem .5rem}
 .st-key-summary.stHorizontalBlock {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .st-key-summary > div {min-width:0;width:100%;background:white;border:1px solid #d9dde5;border-radius:12px;padding:15px 14px;gap:8px;color:#14213e}
-.st-key-summary > div.st-key-kpi-margin_per_order {border-top:4px solid #6040c8;padding-top:12px}
-.st-key-summary > div.st-key-kpi-orders {border-top:4px solid #008476;padding-top:12px}
+.st-key-summary > div:has(> .st-key-kpi_margin_per_order) {border-top:4px solid #6040c8;padding-top:12px}
+.st-key-summary > div:has(> .st-key-kpi_orders) {border-top:4px solid #008476;padding-top:12px}
 .st-key-summary [data-testid="stMetric"] {border:none;padding:0;min-height:0}
 .st-key-summary [data-testid="stMetricLabel"] p {font-size:.96rem;line-height:1.2;color:#36435c}
-.st-key-summary [data-testid="stMetricValue"] {font-size:clamp(1.4rem,1.8vw,1.95rem);overflow:visible;white-space:normal;line-height:1.3}
+.st-key-summary [data-testid="stMetricValue"] {font-size:clamp(1.55rem,1.85vw,2rem);overflow:visible;white-space:normal;line-height:1.3}
 .owl-detail {border-top:1px solid #e1e4eb;padding-top:.5rem;font-size:.96rem;font-variant-numeric:tabular-nums}
 .owl-detail div {display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap;line-height:1.6}
 .owl-detail b {font-weight:650}
@@ -686,6 +689,7 @@ st.html("""
 @media(max-width:1480px){.st-key-summary.stHorizontalBlock {grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.st-key-summary.stHorizontalBlock {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .st-key-summary > div{padding:12px 10px}
+.st-key-summary [data-testid="stMetricValue"] {font-size:1.35rem}
 [data-testid="stMainBlockContainer"]{padding-inline:1rem}
 [data-testid="stVegaLiteChart"]{padding:.45rem}}
 @media(max-width:345px){.st-key-summary.stHorizontalBlock {grid-template-columns:1fr}}
