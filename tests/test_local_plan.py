@@ -27,9 +27,15 @@ const assert=require('node:assert/strict');
   for(const wrong of ['B','C','D','E','F','G','H','X','AA','constructor',''])assert.equal(await simulate(wrong),null);
   assert.equal(await simulate('A','move back three weeks and change to Hyderabad',q),'mean checkout spend in hyderabad night week 9');
   const tally=await simulate('B','tally of purchases in Hyderabad night week 10');
+  assert.equal(NightOwl.run(db,tally).metric,'orders');
   assert.ok(tally.includes('Hyderabad')&&tally.includes('night')&&tally.includes('week 10'));
   assert.equal(await simulate('B','mean checkout spend in Mumbai'),null);
-  for(const suffix of [' excluding control',' under 300',' without refunds',' in Delhi',' and week 14',' with a wallet'])
+  for(const [suffix,scope] of [[' excluding control','free delivery'],[' without refunds','not refunded']]){
+    const scoped='tally of purchases in Mumbai week 13'+suffix;
+    assert.equal(await simulate('B',scoped),scoped);
+    assert.ok(NightOwl.run(db,scoped).detail.includes(scope));
+  }
+  for(const suffix of [' under 300',' in Delhi',' and week 14',' with a wallet'])
     assert.equal(await simulate('B','tally of purchases in Mumbai week 13'+suffix),null);
   for(const [label,query] of Object.entries({A:'aov',B:'orders',C:'gmv',D:'net gmv',E:'margin per order',F:'refund rate',G:'repeat rate',H:'on time rate'})){
     for(const id of 'ABCDEFGH')assert.equal(await simulate(id,query),label===id?query:null);
@@ -61,7 +67,7 @@ const document={createElement(){return {}}};
 const question={value:'current',addEventListener(){}};
 let ran=null, fallback=0;
 const submitQuestion=q=>{ran=q},draft={click(){fallback++}},instantData={};
-const NightOwl={run:()=>({detail:'scope'})};
+const NightOwl={run:()=>({detail:'scope'}),turn:()=>({ok:false})};
 const LocalPlan={suggest:async(db,q,prev)=>prev+' '+q};
 globalThis.LanguageModel={availability:async()=>'available'};
 """ + handler + """

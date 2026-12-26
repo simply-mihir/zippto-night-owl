@@ -61,6 +61,7 @@ const NightOwl = (() => {
     [/gmv (?:was |is )?refunded as (?:a )?(?:percentage|percent|fraction|share)/g,'refundrate'],
     [/delay|delays|late arrival/g,'late'],
     [/how many (?:of the )?(?:night|day) stores/g,'storecount'],
+    [/tally (?:up )?(?:the )?(?:of )?(?=(?:(?:night|day|late|refunded|overnight|control|treatment) )*(?:orders|purchases|transactions|deliveries|checkouts)\b)/g,'count '],
     [/order volume|order count|volume of orders|total number of orders/g,'orders'],
     [/completed deliveries|fulfilled deliveries/g,'orders'],
     [/week number|week no\./g,'week'],
