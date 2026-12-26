@@ -278,3 +278,15 @@ def test_public_streamlit_entry_and_night_shortcut():
     next(button for button in at.button if button.label == "Run questions").click().run()
     assert not at.exception
     assert "29,343" in at.session_state["batch_results"][1]["Answer"]
+
+
+def test_decision_sensitivity_and_question_search():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.select_slider(key="pilot_transfer").set_value(0)
+    app.radio(key="pilot_extra").set_value(5)
+    app.text_input(key="sql_search").set_value("Q1").run()
+    assert not app.exception
+    assert any("₹34,137 saved" in item.proto.body for item in app.get("html"))
+    assert [x.label.split(".")[0] for x in app.expander if x.label.startswith("Q")] == ["Q1"]
+    app.text_input(key="sql_search").set_value("refund").run()
+    assert [x.label.split(".")[0] for x in app.expander if x.label.startswith("Q")] == ["Q9"]

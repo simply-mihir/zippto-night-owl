@@ -212,6 +212,10 @@ def dashboard() -> None:
     start = pd.Timestamp("2026-08-03") + pd.Timedelta(weeks=int(weeks[0])-1)
     end = pd.Timestamp("2026-08-03") + pd.Timedelta(weeks=int(weeks[1])) - pd.Timedelta(days=1)
     st.caption(f"{scope} · {start:%d %b} – {end:%d %b %Y} · IST")
+    if len(periods) == 2:
+        share = 100 * periods.loc["Night","orders"] / row.orders
+        st.html(f"""<div class="mix"><div><strong>Night · {share:.1f}%</strong><b>Day · {100-share:.1f}%</b></div>
+            <div class="track"><i style="width:{share:.4f}%"></i></div></div>""")
     details = {
         "orders": f"{row.customers:,.0f} buyers",
         "gmv": f"{m.rupees(row.net_gmv)} net",
@@ -354,13 +358,52 @@ def drill_down(filters: m.Filters) -> None:
     metric_table(run(in_store, "hour_band")[0], "Hour band")
 
 
+def strip(label, headline, explanation, cells):
+    """One observation plus its supporting quantities. Inputs come from fixed dataset labels."""
+    from html import escape
+    blocks = "".join(f'<div><span>{escape(str(k))}</span><strong>{escape(str(v))}</strong></div>' for k,v in cells)
+    st.html(f"""<section class="shift"><div><small>{escape(label)}</small>
+        <div class="shift-title">{escape(headline)}</div><p>{escape(explanation)}</p></div>
+        <div class="shift-values">{blocks}</div></section>""")
+
+
+def receipt():
+    city = st.segmented_control("Night economics by city", m.CITIES, default=m.CITIES[0], key="receipt_city") or m.CITIES[0]
+    r = saved("economics_build_up").query("city == @city and hour_band == '00-04 Night'").iloc[0]
+    costs = [("Rider", r.rider_cost), ("Packaging", r.packaging_cost), ("Store", r.store_cost)]
+    outlay = sum(v for _,v in costs)
+    extent = max(outlay, r.net_revenue)
+    segments = "".join(f'<i style="width:{v/extent:.3%}" title="{k} · ₹{v:.2f}"></i>' for k,v in costs)
+    legend = "".join(f'<span>{k} ₹{v:.2f}</span>' for k,v in costs)
+    st.html(f"""<section class="bill"><div class="ticket"><small>{city} · Night receipt</small>
+        <div>Average basket <b>₹{r.gmv:.2f}</b></div><div>Discount <b>−₹{r.discount:.2f}</b></div>
+        <div>22% of discounted value <b>₹{r.net_revenue-r.delivery_fee:.2f}</b></div>
+        <div>Delivery fee <b>+₹{r.delivery_fee:.2f}</b></div><div>Net revenue <b>₹{r.net_revenue:.2f}</b></div></div>
+        <div class="outlay"><small>Per delivery · before refunds</small>
+        <div class="shift-title">{m.rupees(r.contribution_margin)} contribution</div>
+        Net revenue · ₹{r.net_revenue:.2f}<div class="track"><i style="width:{r.net_revenue/extent:.3%}"></i></div>
+        Fulfilment · ₹{outlay:.2f}<div class="track costs">{segments}</div>
+        <div class="legend">{legend}</div></div></section>""")
+
+
+def staffing():
+    data = saved("forecast_staffing")
+    cols = list(data.columns[1:5])
+    high = data[cols].max().max()
+    cells = '<b>Market</b>' + ''.join(f'<b>{pd.Timestamp(c):%d %b}</b>' for c in cols) + '<b>Total</b>'
+    for _, r in data.sort_values("total",ascending=False).iterrows():
+        cells += f'<b>{r.city}</b>' + ''.join(f'<span style="background:rgba(36,197,156,{.08+.48*r[c]/high:.2f})">{r[c]:,.0f}</span>' for c in cols) + f'<b>{r.total:,.0f}</b>'
+    st.html(f'<div class="schedule"><div>{cells}</div></div>')
+
+
 def margin() -> None:
     st.subheader("Every city earns a positive contribution by day and loses money at night")
+    receipt()
     st.markdown("**Contribution margin per order by city and hour band, weeks 9 to 16**")
     st.caption("After store cost and before refunds. No orders fall between 04:00 and 06:00.")
     build_up = saved("economics_build_up")
     plot(charts.margin_heatmap(build_up), "margin_heatmap")
-    st.markdown("**How each margin is built (₹ per order)**")
+    st.markdown("**All markets · contribution by time of day (₹ per order)**")
     st.caption("Net revenue = 22% × (GMV − discount) + delivery fee. Margin = net revenue − rider − packaging − store cost.")
     names = {"hour_band": "Hour band", "city": "City", "orders": "Orders", "gmv": "GMV", "discount": "Discount", "delivery_fee": "Fee",
              "net_revenue": "Net revenue", "rider_cost": "Rider", "packaging_cost": "Packaging", "store_cost": "Store cost",
@@ -368,7 +411,7 @@ def margin() -> None:
     st.dataframe(build_up[list(names)].rename(columns=names), hide_index=True, width="stretch", height=460, column_config={
         n: st.column_config.NumberColumn(format="localized" if n == "Orders" else "%.2f") for n in list(names.values())[2:]})
     promo = scalars()["habit_promo"]
-    st.markdown(f"**NIGHT15 promo:** baskets are no bigger with it (₹{promo['basket_with']:.0f} against ₹{promo['basket_without']:.0f}). "
+    st.markdown(f"**NIGHT15 promo** · Average basket value with and without the promotion (₹{promo['basket_with']:.0f} against ₹{promo['basket_without']:.0f}). "
                 f"Ending it could save up to {m.rupees(promo['saving_if_no_orders_lost'])} over 8 weeks if no orders are lost, so test it first.")
     with st.expander("Common delivery target and paid basket losses"):
         st.dataframe(saved("economics_service").round(2), hide_index=True)
@@ -407,12 +450,13 @@ def decision() -> None:
     st.subheader("Restore the ₹25 fee and test a ten-store network")
     st.write("For four weeks, give each city 14 nights at full coverage and 14 at reduced coverage. On reduced nights, open three stores each in Bengaluru and Mumbai and two each in Hyderabad and Gurugram.")
     pilot = saved("stores_pilot")
-    base = pilot.query("transfer_pct == 50 and extra_rider == 0").iloc[0]
-    st.markdown("**Four-week trial · projected contribution after refund adjustment**")
-    for col, label, value in zip(st.columns(3, border=True), ("Full coverage", "Trial", "Savings vs. full coverage"),
-                                 (base.baseline, base.contribution, base.incremental)):
-        col.metric(label, f"{'−' if value < 0 else '+'}₹{abs(value):,.0f}")
-    st.caption("Both options charge ₹25. The trial assumes half of displaced orders transfer to open stores and rider rates stay unchanged. Savings reduce the loss. They do not eliminate it.")
+    left, right = st.columns(2)
+    transfer_pct = left.select_slider("Displaced orders retained", [0, 50, 100], value=50, format_func=lambda v: f"{v}%", key="pilot_transfer")
+    extra_cost = right.radio("Extra rider cost on reduced nights", [0, 5], horizontal=True, format_func=lambda v: f"₹{v} per delivery", key="pilot_extra")
+    base = pilot.query("transfer_pct == @transfer_pct and extra_rider == @extra_cost").iloc[0]
+    strip("Four-week trial · ₹25 fee", f"₹{base.incremental:,.0f} saved",
+          "The trial still runs at a loss. Both estimates include the refund adjustment and assume closed store costs are avoidable.",
+          [("16 stores", f"−₹{-base.baseline:,.0f}"), ("Trial", f"−₹{-base.contribution:,.0f}"), ("Loss reduction", f"{base.incremental/-base.baseline:.1%}")])
     with st.expander("Trial costs and stop rules", icon=":material/policy:"):
         st.dataframe(pilot.round(0), hide_index=True)
         st.write("Review rider spend weekly. Restore coverage if late or cancellation rates rise by over two percentage points versus paired nights at two consecutive weekly reviews. Stop a trial city at week four if reduced nights miss cost coverage.")
@@ -455,7 +499,9 @@ def forecast_view():
     city = right.selectbox("City", m.CITIES, key="fc_city")
     network = saved("forecast_network").query("scenario == @scenario")
     overall = network.iloc[0]
-    st.markdown(f"**Fee scenario · all cities · {overall.orders:,.0f} orders over 28 nights** · 80% prediction interval {overall.lo80:,.0f}–{overall.hi80:,.0f}")
+    strip("Network forecast · 28 nights", f"{overall.orders:,.0f} orders",
+          "The interval reflects uncertainty under the selected fee policy. The city selector changes the chart below.",
+          [("80% lower", f"{overall.lo80:,.0f}"), ("80% upper", f"{overall.hi80:,.0f}"), ("Per night", f"{overall.orders/28:,.0f}")])
     st.markdown(f"**{city} · nightly demand**")
     if m.BROWSER:
         daily = connection().history
@@ -470,7 +516,11 @@ def forecast_view():
     st.markdown(f"**{line.orders:,.0f} night orders** expected from 23 November to 20 December (80% range {line.lo80:,.0f} to {line.hi80:,.0f}), "
                 f"with a margin of **{m.rupees(line.margin)}** after store cost and before refunds, "
                 "with all 4 night stores in the city open.")
-    st.subheader(":material/analytics: Forecast reliability and staffing")
+    st.subheader(f"Staffing plan · {int(saved('forecast_staffing').total.sum()):,} orders at unchanged fees")
+    st.caption("Expected deliveries by week starting Monday. Darker cells indicate more orders. This plan blends the fee model with seasonal demand and stays fixed when the policy changes.")
+    staffing()
+    st.download_button("Download staffing plan", saved("forecast_staffing").to_csv(index=False), "staffing.csv", icon=":material/download:")
+    st.subheader(":material/analytics: Forecast reliability")
     check = scalars()["forecast_check"]
     st.caption(f"One-week 80% intervals covered {check['weekly_covered']} of {check['weeks_tested']} separate target weeks. "
                "Forecast validation uses the historical fee mix.")
@@ -483,11 +533,6 @@ def forecast_view():
     st.caption(f"Staffing blend · network P10–P90 scenarios {check['staff_low']:,.0f}–{check['staff_high']:,.0f} orders. "
                f"All {check['staff_paths']:,} combinations of four independent draws from six weekly errors. "
                f"The largest four-week miss was {check['staff_max_miss']:,.0f} orders. Serial dependence could widen the range. Coverage is unverified.")
-    with st.expander("Staffing demand by city and week · unchanged fees only", icon=":material/groups:"):
-        grid = saved("forecast_staffing")
-        st.dataframe(grid, hide_index=True)
-        st.caption("Delivered orders by Monday start date. Largest-remainder rounding preserves the network total. Fee scenarios use the separate policy model.")
-        st.download_button("Download staffing plan", grid.to_csv(index=False), "staffing.csv")
     st.caption(f"Blend calculation · ({check['seasonal']:,} seasonal + {check['decay_point']:,.2f} fitted decay) ÷ 2. "
                "The separate policy forecast averages 2,000 simulated paths. Its interval applies only to that model.")
     st.caption(f"Unchanged fees · the weekday trend projects {check['trend_orders']:,} orders. "
@@ -535,7 +580,9 @@ def experiment() -> None:
     money, late = s["experiment_economics"], s["experiment_novelty"]["weeks_7_8"]
     main = saved("experiment_primary").set_index("metric")
     orders, conversion = main.loc["Night orders per user"], main.loc["Night conversion (share of users)"]
-    st.subheader("Free delivery increased orders but reduced contribution")
+    strip("Randomised fee experiment", "More orders, lower contribution",
+          "Additional purchases replaced only part of the delivery fees waived. The lift weakened over the eight weeks.",
+          [("Free · orders/user", f"{orders.treatment:.4f}"), ("Paid · orders/user", f"{orders.control:.4f}"), ("Break-even lift", f"{money['lift_needed_to_pay_back']:.1%}")])
     st.caption("42,000 assigned users · 28 September – 22 November 2026 · Includes users who placed no orders")
     tiles = st.container(horizontal=True, gap="medium", key="effects")
     tiles.metric("Lift in night orders per user", f"{orders.lift:+.2%}", width="content", help=f"95% range {orders.lift_lo:.1%} to {orders.lift_hi:.1%}")
@@ -591,10 +638,16 @@ def daytime():
         cohorts = cohorts.loc[cohorts.city == city]
     groups = cohorts.groupby("night_buyer")[["day_orders", "assigned"]].sum()
     rates = groups.day_orders / groups.assigned
-    left, middle, right = st.columns(3, border=True)
-    left.metric("Night buyers", f"{rates.loc[True]:.3f}", help=f"{groups.loc[True,'assigned']:,} users")
-    middle.metric("No night purchases", f"{rates.loc[False]:.3f}", help=f"{groups.loc[False,'assigned']:,} users")
-    right.metric("Difference per user", f"{rates.loc[True]-rates.loc[False]:+.3f}")
+    strip(f"{city} · day orders per user", f"{rates.loc[True]-rates.loc[False]:+.3f} orders",
+          f"{groups.loc[True,'assigned']:,} night buyers compared with {groups.loc[False,'assigned']:,} users who never ordered at night.",
+          [("Night buyers", f"{rates.loc[True]:.3f}"), ("No night orders", f"{rates.loc[False]:.3f}")])
+    by_city = saved("day_orders_cohorts").groupby(["city","night_buyer"])[["day_orders","assigned"]].sum()
+    compare = (by_city.day_orders/by_city.assigned).unstack()
+    st.caption("Difference in day orders per user · night buyers minus other users")
+    for market, row in compare.iterrows():
+        delta = row[True] - row[False]
+        w = 49 * abs(delta) / max(.001, (compare[True]-compare[False]).abs().max())
+        st.html(f'<div class="z-row"><strong>{market}</strong><span>{row[True]:.3f} vs {row[False]:.3f}</span><div class="z-track"><i class="z-{"loss" if delta<0 else "gain"}" style="left:{50-w if delta<0 else 50}%;width:{w}%"></i></div><b>{delta:+.3f}</b></div>')
     st.subheader("All cities · before and after launch")
     st.markdown((REPORT / "bonus.md").read_text().split("## Do night")[1].split("\n",1)[1].split("## 4-week")[0])
 
@@ -628,6 +681,13 @@ def show_answer(reply: "ask.Answer", key: str) -> None:
 
 def audit_view() -> None:
     st.subheader(":material/fact_check: Data quality and AI checks")
+    audit_source = (REPORT / "data_quality.md").read_text().split("## Row waterfall",1)[1].split("## Issues")[0]
+    steps = [[v.strip() for v in l.split("|")[1:-1]] for l in audit_source.splitlines() if l.startswith("|") and l.split("|")[1].strip().isdigit()]
+    raw, final = [int(r[-1].replace(",","")) for r in (steps[0], steps[-1])]
+    strip("Order reconciliation · 16 weeks", f"{final:,} delivered orders", "Each exclusion applies to the rows remaining from the preceding step.",
+          [("Raw records",f"{raw:,}"), ("Removed",f"{raw-final:,}"), ("Retained", f"{final/raw:.1%}")])
+    for _, name, removed, remaining in steps[1:]:
+        st.progress(int(remaining.replace(",",""))/raw, text=f"{name} · −{removed} rows · {remaining} remaining")
     st.markdown("**Where AI helped**  Claude Code and Codex drafted SQL, tests and the dashboard. A local BERT model interprets phrases. SQL and public aggregates supply the numbers.")
     st.markdown("**What went wrong**  A previous parser returned a count for a share. It also rejected nine questions copied from the data brief. Tests now check the wording, numeric answers and denominators in both engines.")
     st.markdown("**How to check**  Compare Q3 with the night order count divided by all launch orders. The independent [raw-file check](https://github.com/simply-mihir/zippto-night-owl/blob/main/tests/verify_answers.py) recomputes all 12 answers. See the [AI log](https://github.com/simply-mihir/zippto-night-owl/blob/main/docs/AI_LOG.md) for failures and corrections.")
@@ -649,7 +709,9 @@ def chat() -> None:
         st.warning("Language model unavailable. Use direct metric names such as AOV, on-time or refunded orders.")
     history = st.session_state.setdefault("chat", [])
     typed = st.chat_input("Ask about your data, or enter Q1–Q12 for the SQL…", key="question", max_chars=300)
-    picked = st.pills("Examples", ["Night margin by city", "Night repeat rate", "Night orders per assigned user", "Q12"], key="example", label_visibility="collapsed")
+    topics = {"Performance":["Night margin by city","Night repeat rate","Night AOV by city"], "Experiment":["Q12","Night orders per assigned user"], "Service":["Q5","Q9","Night on-time rate by city"]}
+    topic = st.segmented_control("Explore a topic", list(topics), default="Performance",key="chat_topic") or "Performance"
+    picked = st.pills("Examples", topics[topic], key="example", label_visibility="collapsed")
     previous = st.session_state.get("last_example")
     st.session_state["last_example"] = picked
     if picked == previous:
@@ -741,11 +803,22 @@ def answer_library():
     sections = text.split("\n## Q")
     st.subheader(":material/database: Business results and SQL")
     st.caption("Select a question to inspect the result and the query that produced it.")
-    st.markdown(sections[0].split("## Summary")[-1])
+    query = st.text_input("Search by question number or topic", placeholder="Try Q6, refunds or delivery", key="sql_search").strip().lower()
+    if not query:
+        st.markdown(sections[0].split("## Summary")[-1])
+    matches = 0
     for section in sections[1:]:
         title, body = section.split("\n", 1)
-        with st.expander("Q"+title, icon=":material/code:"):
+        number = query.removeprefix("q")
+        if number.isdigit() and title.split(".",1)[0] != number:
+            continue
+        if not number.isdigit() and query and query not in ("Q"+title).lower():
+            continue
+        matches += 1
+        with st.expander("Q"+title, expanded=bool(query), icon=":material/code:"):
             st.markdown(body)
+    if not matches:
+        st.info("No matching question. Try a number from Q1 to Q12 or clear the search.")
 
 
 st.html("""
@@ -835,6 +908,41 @@ st.html("""
 [class*="st-key-incoming_"] [data-testid="stChatMessage"] {width:100%;padding:.75rem}
 .st-key-effects > div {padding:.6rem}}
 @media(prefers-reduced-motion:reduce){[class*="st-key-turn_"] [data-testid="stChatMessage"],.z-plot i {animation:none}}
+.shift,.bill{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:2rem;border-radius:16px;padding:1.6rem 1.8rem;font-variant-numeric:tabular-nums}
+.shift{background:#0a3437;color:#fff}
+.shift small,.bill small{font-size:.82rem;font-weight:750;letter-spacing:.095em;text-transform:uppercase}
+.shift small{color:#c3f884}
+.shift-title{font-size:clamp(1.65rem,2.5vw,2.45rem);font-weight:750;line-height:1.12;letter-spacing:-.035em;margin:.4rem 0 .65rem}
+.shift p{color:#d8f2ec;margin:0;line-height:1.45}
+.shift-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1rem}
+.shift-values>div{border-left:2px solid #4a7876;padding-left:1rem;display:flex;flex-direction:column;justify-content:space-between}
+.shift-values span{font-size:.97rem;color:#d9f1ee}
+.shift-values strong{font-size:clamp(1.25rem,1.9vw,1.85rem);color:#fff;letter-spacing:-.025em}
+.bill{background:#edf5f1;grid-template-columns: .85fr 1.4fr}
+.ticket{padding:1.35rem;background:white;box-shadow:0 5px 12px #1745370a;border-bottom:4px dotted #a9c6bd}
+.ticket div{display:flex;justify-content:space-between;gap:.5rem;margin-top:.55rem}
+.ticket div:last-child{border-top:1px dashed #91aca3;padding-top:.5rem}
+.track{display:flex;height:20px;margin:5px 0 16px;border-radius:5px;overflow:hidden;background:#d9e7e3}
+.mix>div:first-child{display:flex;justify-content:space-between;color:#153e42}.mix .track{height:9px;background:#94dacf;margin-bottom:0}.mix .track i{background:#082f32}
+.track i{background:#007567;transform-origin:left;animation:extend .42s ease-out}
+@keyframes extend{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.94rem}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:.35rem}
+.costs i:first-child,.legend span:first-child:before{background:#307896}
+.costs i:nth-child(2),.legend span:nth-child(2):before{background:#df9a1f}
+.costs i:last-child,.legend span:last-child:before{background:#d6533a}
+.schedule{overflow:auto}
+.schedule>div{display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:5px;min-width:550px;text-align:center;font-variant-numeric:tabular-nums}
+.schedule span,.schedule b{padding:.8rem .4rem;border-radius:6px;color:#123b39}
+.schedule b:nth-child(6n+1){text-align:left}
+.schedule span:hover{outline:2px solid #00695d;outline-offset:-2px}
+.z-brand b:before{content:"";display:inline-block;width:1.4rem;height:1.4rem;border-radius:50%;box-shadow:-7px 5px 0 #007567;transform:rotate(-22deg);margin-right:.65rem;vertical-align:5px}
+[role=tab]{transition:color .16s ease}
+[role=tab]:hover{color:#007567}
+[data-testid="stMain"] [data-testid="stVegaLiteChart"]{padding-top:.5rem}
+.chat-intro h2{margin:0!important}
+@media(max-width:900px){.shift,.bill{grid-template-columns:1fr;gap:1.1rem;padding:1.15rem}.shift-values>div{padding-left:.7rem}}
+@media(prefers-reduced-motion:reduce){.track i{animation:none}}
 </style>
 <header class="z-head"><div class="z-brand"><b>Zippto</b><span>Night Owl</span></div>
 <nav class="z-links"><a href="https://simply-mihir.github.io/zippto-night-owl/report/zippto_report.pdf" target="_blank">Operating review ↗</a>
