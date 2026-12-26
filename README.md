@@ -21,9 +21,17 @@ Post-launch study period · 28 September to 22 November 2026
 
 This quick-commerce case study combines 16 weeks of order data with a randomized fee experiment involving 42,000 users. The analysis uses DuckDB SQL for order reconciliation, Python for statistical inference and forecasting, and Streamlit for interactive exploration.
 
-[![Zippto dashboard showing post-launch orders, sales, service and contribution](docs/screenshots/overview.png)](https://zippto-night-owl-mihir.streamlit.app/)
+## Contents
 
-[Findings](#findings) · [Dashboard tour](#dashboard-tour) · [Operating trial](#operating-trial) · [Architecture](#architecture) · [Ask the data](#ask-the-data) · [Forecast](#forecast) · [Quick start](#quick-start) · [Evidence](#evidence) · [Data governance](#data-governance)
+| Topic | Sections |
+|---|---|
+| Business decision | [Night vs. day economics](#findings) · [Fee experiment and repeat use](#what-the-fee-experiment-established) · [Four-week store trial](#operating-trial) |
+| Interactive dashboard | [Dashboard tour and filters](#dashboard-tour) · [Ask the data](#ask-the-data) |
+| Data and engineering | [System architecture](#architecture) · [Order reconciliation](#row-reconciliation-across-16-weeks) · [Data governance](#data-governance) |
+| Demand planning | [Four-week forecast](#forecast) · [Forecast validation plan](#prospective-forecast-check) |
+| Reproduction and review | [Local setup and rebuild](#quick-start) · [Reports, SQL and supporting evidence](#evidence) |
+
+[![Zippto dashboard showing post-launch orders, sales, service and contribution](docs/screenshots/overview.png)](https://zippto-night-owl-mihir.streamlit.app/)
 
 ## Findings
 
