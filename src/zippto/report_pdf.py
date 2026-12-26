@@ -188,39 +188,49 @@ def chart_forecast(d, con):
 
 # ---------------------------------------------------------------- content
 def memo(d) -> list:
-    o, late, money = d.orders, d.s["experiment_novelty"]["weeks_7_8"], d.s["experiment_economics"]
+    """Decision request and comparable four-week exposures, in whole INR."""
     fee = d.s["stores_fee_test"]
-    pilot = d.t["stores_pilot"].query("transfer_pct == 50 and extra_rider == 0").iloc[0]
-    stress = d.t["stores_sensitivity"].query("transfer_pct == 50 and extra_rider == 5").set_index("stores")
+    cases = d.t["stores_pilot"].set_index(["transfer_pct", "extra_rider"])
+    base = cases.loc[50, 0]
+    effect = d.s["experiment_economics"]
+    def amount(value):
+        return f"({-value:,.0f})" if value < 0 else f"{value:,.0f}"
+
+    def section(label):
+        return Paragraph(label, ParagraphStyle("section", parent=STYLES["h2"],
+                         fontSize=12, leading=16, spaceBefore=12, spaceAfter=6))
+
+    def para(text):
+        return Paragraph(text, ParagraphStyle("memo", parent=BODY, fontSize=10.2,
+                         leading=14.6, spaceAfter=6))
+
+    scenarios = [(0, 0, "No displaced orders retained"), (50, 0, "Base case at 50% transfer"),
+                 (100, 0, "All displaced orders retained"), (50, 5, "50% transfer, INR 5 extra rider cost")]
+    rows = [(label, amount(cases.loc[t, r].contribution), amount(cases.loc[t, r].incremental))
+            for t, r, label in scenarios]
     return [
-        p("Night delivery pricing and store coverage", "title"),
-        p("DECISION MEMO     /     Chief Financial Officer     /     28 September – 22 November 2026", "small"),
-        p("<b>Decision.</b> Restore the Rs 25 fee and approve a four-week trial. Reduce overnight coverage from four stores per city to three in Bengaluru and Mumbai and two in Hyderabad and Gurugram. Evaluate each city separately."),
-        p("Financial case", "h2"),
-        p(f"<b>1. Free delivery reduced contribution.</b> Among {d.assigned:,} assigned users, the waiver raised night orders by {o.lift:.1%} (95% CI {o.lift_lo:.1%} to {o.lift_hi:.1%}) "
-          f"but cut night margin by {rs(-money['net_per_user'])} per user, about {rs(money['cost_over_8_weeks'])} in total. Breaking even required a {money['lift_needed_to_pay_back']:.0%} lift "
-          f"to break even. By weeks 7 and 8 the lift was {late['lift']:.1%} ({late['lift_lo']:.1%} to {late['lift_hi']:.1%})."),
-        p(f"<b>2. The store cost exceeds variable contribution.</b> A night order earns {rs(d.before_store)} before store cost. The Rs 2,300 nightly store charge "
-          f"averages {rs(d.store_cost)} per order, leaving a loss of {rs(-d.gap['Night margin per order'])}. A day order makes {rs(d.gap['Day margin per order'])}."),
-        p(f"<b>3. Fewer stores limit the downside.</b> At 50% transfer, an extra Rs 5 per delivery leaves Bengaluru and Mumbai alone earning {rs(stress.loc[6,'margin'])}. "
-          f"Keeping the two trial cities turns that into a loss of {rs(-stress.loc[10,'margin'])}. Store switching is common, but the data cannot establish transfer rates."),
-        p("Projected contribution over eight weeks (Rs)", "h2"),
-        p(f"Transfer is the share of displaced orders that remaining stores fulfil. At 50% transfer, six stores contribute {rs(d.start.after_refunds_half_kept)} and ten contribute {rs(d.plan.after_refunds_half_kept)}. Ten overtake six above {d.s['stores_crossover']['0']:.1%} transfer if closing stores saves the full nightly charge."),
-        *grid(["City", "Coverage", "Four stores", "50% transfer", "100% transfer"],
-              [(c, f"4 to {n}{'' if n == 3 else ' (trial)'}", f"{a:,.0f}", f"{b:,.0f}", f"{e:,.0f}") for c, n, a, b, e in d.city_plan], [0.18, 0.19, 0.25, 0.2, 0.18], left=2),
-        p("Eight weeks at Rs 25 with current rider costs. Refund sensitivity deducts 22% of refunded GMV.", "small"),
-        p(f"<b>Habit remains unproven.</b> Of all assigned users, {d.both['treatment']:.2%} with free delivery and {d.both['control']:.2%} with paid delivery ordered in both final weeks. Both groups had night access."),
-        p("Pilot budget and stop rules", "h2"),
-        p(f"Pair nights by weekday in each city. Randomly assign 14 nights to reduced coverage and 14 to full coverage. At 50% transfer, the trial would lose {rs(-pilot.contribution)}, improving on full paid coverage by {rs(pilot.incremental)} after the refund adjustment."),
-        p("Risks", "h2"),
-        *bullets(
-            f"<b>Orders may not move.</b> Hyderabad needs {d.kept[('Hyderabad', 2)]:.0%} and Gurugram {d.kept[('Gurugram', 2)]:.0%} of the closed stores' orders to move to break even "
-            f"after refunds. Target {fee['stop_hyderabad']:.0f} orders per store-night in Hyderabad and {fee['stop_gurugram']:.0f} in Gurugram. "
-            "Pause service in a trial city if it misses its threshold.",
-            "<b>Deliveries may get slower.</b> Travel distances are unavailable. Check rider spend weekly. Restore coverage if late or cancellation rates rise by over two percentage points versus paired nights for two consecutive weekly reviews. At week four, stop trial cities whose reduced nights miss cost coverage.",
-            "<b>Users who lose free delivery may order less</b> than those who always paid. The projection assumes they behave the same.",
-            "<b>Eight weeks is short.</b> It cannot show seasonal swings or slow habit building."),
-        p("<b>Next.</b> Review city contribution and service levels after week four before testing a Rs 35 fee in Bengaluru and Mumbai."),
+        p("Overnight delivery pricing and coverage", "title"),
+        para("<b>For approval by the Chief Financial Officer</b> &nbsp;&nbsp; / &nbsp;&nbsp; Four-week operating trial"),
+        Spacer(1, 5),
+        para("<b>Decision.</b> Reinstate the INR 25 delivery fee from midnight to 04:00 and authorize a four-week trial of reduced store coverage. Test ten stores against the current sixteen across all four cities."),
+        para(f"With the fee restored, keeping all 16 stores open would cost "
+             f"<b>INR {-base.baseline:,.0f}</b> in projected losses over four weeks. If remaining stores retain half the displaced orders, the trial reduces that loss to <b>INR {-base.contribution:,.0f}</b>. "
+             f"That saves <b>INR {base.incremental:,.0f}</b> at current rider costs."),
+        section("Basis for the decision"),
+        para(f"<b>1. Free delivery reduced contribution.</b> Across {d.assigned:,} assigned users, the waiver raised night orders per user by {d.orders.lift:.2%} but reduced contribution by INR {-effect['net_per_user']:.2f} per user before shared store costs. "
+             f"Only {d.both['treatment']:.2%} of the free group and {d.both['control']:.2%} of controls ordered in both final weeks."),
+        para(f"<b>2. The store cost turns a positive average margin into a loss.</b> A night order contributed INR {d.before_store:.2f} before fixed costs. The nightly store charge averaged INR {d.store_cost:.2f} per order, leaving a loss of INR {-d.gap['Night margin per order']:.2f}."),
+        para(f"<b>3. Fewer stores reduce exposure to fixed costs.</b> Even with no transfer of displaced orders, the projected saving is INR {cases.loc[0,0].incremental:,.0f} over four weeks. This assumes the full INR 2,300 cost of each closed store-night is avoidable."),
+        section("Four-week contribution scenarios"),
+        *grid(["Reduced coverage on 14 of 28 nights", "Contribution (INR)", "Saving vs. 16 stores (INR)"],
+              rows, [.46, .23, .31]),
+        p("Parentheses indicate losses. Both options charge INR 25. Estimates deduct 22% of refunded GMV. Transfer is the share of displaced orders fulfilled by remaining stores. Extra rider cost applies only on reduced nights.", "small"),
+        section("Risks and approval conditions"),
+        para("<b>Trial design.</b> Pair nights by weekday within each city. Randomly select one night per pair for reduced coverage. On those nights, operate three stores each in Bengaluru and Mumbai and two each in Hyderabad and Gurugram."),
+        para("<b>Weekly service review.</b> Restore coverage if the late delivery or cancellation rate exceeds the paired full-coverage rate by more than two percentage points at two consecutive reviews."),
+        para(f"<b>Week four decision.</b> Recalculate contribution using actual rider costs. Require each city to cover its costs on reduced nights. At current rates, Hyderabad needs {fee['stop_hyderabad']:.0f} orders per open store per night and Gurugram needs {fee['stop_gurugram']:.0f}. Pause overnight service in either trial city that falls short."),
+        Spacer(1, 5),
+        p(f'<a href="{REPO}/blob/main/report/decision.md" color="{BLUE}">City economics and pilot assumptions</a> &nbsp;&nbsp; / &nbsp;&nbsp; <a href="{REPO}/blob/main/report/experiment.md" color="{BLUE}">Experiment results</a>', "small"),
     ]
 
 
@@ -228,7 +238,7 @@ def front(d) -> list:
     o = d.orders
     return [
         p("Night delivery in four Indian cities", "title"),
-        p("OPERATING REVIEW     /     28 September – 22 November 2026     /     Finance and Growth", "small"),
+        p("OPERATING REVIEW     /     Finance and Growth     /     Bengaluru, Mumbai, Hyderabad and Gurugram", "small"),
         Spacer(1, 10),
         p("Restore the Rs 25 fee and test a smaller overnight network", "h1"),
         p(f"Each overnight order lost {rs(-d.gap['Night margin per order'])}. Removing the fee increased orders per assigned user by {o.lift:.2%}, yet reduced contribution before shared store costs by {rs(-d.s['experiment_economics']['net_per_user'])} per user. Both groups could order at night, so the trial cannot establish whether access itself created a habit."),
@@ -446,7 +456,7 @@ def write(path: Path, title: str, story: list, margin: float) -> None:
         canvas.setFillColor(colors.HexColor(BLUE))
         canvas.setFont("Helvetica-Bold", 8)
         canvas.drawString(x, A4[1]-29, "ZIPPTO    /    NIGHT OWL")
-        canvas.drawRightString(right, A4[1]-29, "FINANCE & OPERATIONS     /     NOV 2026")
+        canvas.drawRightString(right, A4[1]-29, "POST-LAUNCH PERIOD     /     28 September – 22 November 2026")
         canvas.setStrokeColor(colors.HexColor(GRID))
         canvas.line(x,A4[1]-36,right,A4[1]-36)
         canvas.line(x,36,right,36)
@@ -462,7 +472,7 @@ def main(folder: Path = REPORT) -> None:
     with duckdb.connect() as con:
         build(con)
         d = Data(con)
-        write(folder / "cfo_memo.pdf", "Night delivery  /  Decision memo", memo(d), 15 * mm)
+        write(folder / "cfo_memo.pdf", "Overnight delivery  /  CFO decision memo", memo(d), 15 * mm)
         story = [*front(d), *memo(d), PageBreak(), *quality(d), PageBreak(), *economics(d), *questions(d), *experiment(d), *dashboard(d), *ai(d), PageBreak(), *bonus(d, con), *appendix()]
         write(folder / "zippto_report.pdf", "Night delivery  /  Operating review", story, 15 * mm)
     print(f"Wrote cfo_memo.pdf and zippto_report.pdf to {folder}")
