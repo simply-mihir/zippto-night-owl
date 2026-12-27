@@ -1,0 +1,52 @@
+name: Dashboard availability
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency: zippto-dashboard-check
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install browser driver
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Check the public dashboard in a fresh Chrome session
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright-core');
+          (async () => {
+            const browser = await chromium.launch({channel: 'chrome'});
+            try {
+              const page = await browser.newPage();
+              await page.goto('https://zippto-night-owl-mihir.streamlit.app/', {
+                waitUntil: 'domcontentloaded', timeout: 60000
+              });
+              const dashboard = page.frameLocator('iframe[title="streamlitApp"]');
+              const orders = dashboard.getByText('173,726', {exact: true}).first();
+              const deadline = Date.now() + 150000;
+              let woke = false;
+              while (Date.now() < deadline) {
+                if (await orders.isVisible().catch(() => false)) {
+                  console.log('Dashboard rendered with 173,726 orders.');
+                  return;
+                }
+                for (const frame of page.frames()) {
+                  const wake = frame.getByRole('button', {name: /get this app back up|wake (this )?app/i});
+                  if (!woke && await wake.isVisible().catch(() => false)) {
+                    await wake.click({timeout: 10000});
+                    woke = true;
+                    console.log('Requested app wake-up.');
+                  }
+                }
+                await page.waitForTimeout(2000);
+              }
+              throw new Error('Dashboard did not render the expected order count within 150 seconds.');
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
